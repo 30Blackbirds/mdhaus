@@ -6,6 +6,7 @@ import {
   stripYamlFrontMatter,
 } from "./headings";
 import { renderMathInMarkdown } from "./katexMath";
+import { escapeHtml, sanitizeHtml } from "./sanitizeHtml";
 import { replaceWikilinks, type WikilinkRenderContext } from "./wikilinks";
 
 const HEADING_SIZES = ["", "3xl", "2xl", "xl", "lg", "base", "sm"];
@@ -80,19 +81,20 @@ renderer.checkbox = ({ checked }) =>
   `<input type="checkbox" class="task-list-checkbox" disabled${checked ? " checked" : ""} />`;
 
 renderer.codespan = ({ text }) =>
-  `<code class="font-mono text-sm bg-surface rounded-sm px-1">${text}</code>`;
+  `<code class="font-mono text-sm bg-surface rounded-sm px-1">${escapeHtml(text)}</code>`;
 
-renderer.code = ({ text, lang }) => {
-  const language = lang ? ` data-language="${lang}"` : "";
+renderer.code = ({ text, lang, escaped }) => {
+  const language = lang ? ` data-language="${escapeHtml(lang)}"` : "";
   const mermaidClass = lang === "mermaid" ? " mermaid" : "";
-  return `<pre class="font-mono text-sm bg-surface border rounded-md p-4 overflow-x-auto mb-4${mermaidClass}"${language}><code>${text}</code></pre>`;
+  const body = escaped ? text : escapeHtml(text);
+  return `<pre class="font-mono text-sm bg-surface border rounded-md p-4 overflow-x-auto mb-4${mermaidClass}"${language}><code>${body}</code></pre>`;
 };
 
 renderer.blockquote = ({ tokens }) =>
   `<blockquote class="border-l-4 border-primary pl-4 italic text-secondary mb-4">${renderer.parser.parse(tokens)}</blockquote>`;
 
 renderer.link = ({ href, tokens }) =>
-  `<a href="${href}" class="text-primary underline">${renderer.parser.parseInline(tokens)}</a>`;
+  `<a href="${escapeHtml(href)}" class="text-primary underline">${renderer.parser.parseInline(tokens)}</a>`;
 
 renderer.hr = () => `<hr class="my-6 border-t" />`;
 
@@ -143,5 +145,5 @@ export async function renderMarkdown(
   atxOutlineIds = outline.filter((entry) => entry.kind === "atx").map((entry) => entry.id);
   atxOutlineIndex = 0;
 
-  return marked.parse(preparedBody);
+  return sanitizeHtml(await marked.parse(preparedBody));
 }

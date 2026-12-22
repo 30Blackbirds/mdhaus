@@ -1,16 +1,9 @@
 import { renderMarkdown } from "./markdown";
+import { escapeHtml } from "./sanitizeHtml";
 
 export const PRINT_ROOT_ID = "mdhaus-print-root";
 export const PRINT_BODY_CLASS = "mdhaus-printing";
 export const MARKDOWN_CONTENT_CLASS = "container-prose prose markdown-content";
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 function getPrintRoot(): HTMLDivElement {
   let root = document.getElementById(PRINT_ROOT_ID) as HTMLDivElement | null;

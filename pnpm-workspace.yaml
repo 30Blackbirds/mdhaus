@@ -10,3 +10,6 @@ onlyBuiltDependencies:
 allowBuilds:
   "@parcel/watcher": true
   esbuild: true
+
+overrides:
+  "mermaid>katex": ^0.18.2

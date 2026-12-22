@@ -1,3 +1,5 @@
+import { escapeHtml } from "./sanitizeHtml";
+
 export interface ParsedWikilink {
   target: string;
   alias: string | null;
@@ -12,18 +14,6 @@ export interface WikilinkRenderContext {
 const WIKILINK_PATTERN = /\[\[([^\]\n]+)\]\]/g;
 const CODE_REGION_PATTERN = /(```[\s\S]*?```|`[^`\n]+`)/g;
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function escapeAttribute(text: string): string {
-  return escapeHtml(text).replace(/'/g, "&#39;");
-}
 
 function dirname(filePath: string): string {
   const lastSlash = filePath.lastIndexOf("/");
@@ -191,10 +181,10 @@ function renderWikilinkHtml(parsed: ParsedWikilink, context: WikilinkRenderConte
     return `<span class="markdown-wikilink markdown-wikilink--missing">${display}</span>`;
   }
 
-  const pathAttr = escapeAttribute(resolvedPath);
+  const pathAttr = escapeHtml(resolvedPath);
   const headingAttr =
     parsed.heading !== null && parsed.heading.length > 0
-      ? ` data-wikilink-heading="${escapeAttribute(parsed.heading)}"`
+      ? ` data-wikilink-heading="${escapeHtml(parsed.heading)}"`
       : "";
 
   return `<a href="#" class="markdown-wikilink" data-wikilink-path="${pathAttr}"${headingAttr}>${display}</a>`;
