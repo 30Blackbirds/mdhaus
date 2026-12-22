@@ -64,7 +64,8 @@ jobs:
 
   tauri-build:
     name: Tauri build (macOS)
-    runs-on: macos-latest
+    # Intel runner: the arm64 pool queued past its limit on the first runs.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
