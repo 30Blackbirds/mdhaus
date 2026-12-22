@@ -25,7 +25,7 @@ function ensureMermaid() {
   mermaid.initialize({
     startOnLoad: false,
     theme,
-    securityLevel: "loose",
+    securityLevel: "strict",
     fontFamily: "var(--font-family-base, system-ui, sans-serif)",
   });
   initialized = true;

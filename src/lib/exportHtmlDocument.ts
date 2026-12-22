@@ -2,14 +2,7 @@ import exportHtmlStyles from "../styles/export-html.css?raw";
 import { parseFrontMatterDocument } from "./frontMatter";
 import { renderMarkdown } from "./markdown";
 import { MARKDOWN_CONTENT_CLASS } from "./printDocument";
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+import { escapeHtml } from "./sanitizeHtml";
 
 export class ExportHtmlDocumentError extends Error {
   constructor(message: string) {

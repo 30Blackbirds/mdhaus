@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { renderMarkdown } from "./markdown";
+
+function parse(html: string): HTMLElement {
+  const root = document.createElement("div");
+  root.innerHTML = html;
+  return root;
+}
+
+describe("renderMarkdown output is safe", () => {
+  it("drops script tags written as raw HTML", async () => {
+    const root = parse(await renderMarkdown("Hello\n\n<script>window.pwned = 1</script>"));
+    expect(root.querySelector("script")).toBeNull();
+  });
+
+  it("drops inline event handlers", async () => {
+    const root = parse(await renderMarkdown('<img src="x.png" onerror="window.pwned = 1">'));
+    const img = root.querySelector("img");
+    expect(img).not.toBeNull();
+    expect(img?.hasAttribute("onerror")).toBe(false);
+  });
+
+  it("removes javascript: URLs from markdown links", async () => {
+    const root = parse(await renderMarkdown("[click](javascript:alert(1))"));
+    const href = root.querySelector("a")?.getAttribute("href") ?? "";
+    expect(href.toLowerCase()).not.toContain("javascript:");
+  });
+
+  it("cannot break out of a link href with a quote", async () => {
+    const root = parse(await renderMarkdown('[x](https://example.com/"onmouseover="alert(1))'));
+    const link = root.querySelector("a");
+    expect(link?.hasAttribute("onmouseover")).toBe(false);
+  });
+
+  it("drops iframes, forms and style blocks", async () => {
+    const root = parse(
+      await renderMarkdown(
+        '<iframe src="https://example.com"></iframe>\n\n<form action="https://example.com"><input name="q"></form>\n\n<style>body{display:none}</style>',
+      ),
+    );
+    expect(root.querySelector("iframe")).toBeNull();
+    expect(root.querySelector("form")).toBeNull();
+    expect(root.querySelector("style")).toBeNull();
+  });
+
+  it("cannot inject markup through a fenced code language", async () => {
+    const root = parse(await renderMarkdown('```x"><img src=x onerror=alert(1)>\ncode\n```'));
+    expect(root.querySelector("img")).toBeNull();
+  });
+});
+
+describe("renderMarkdown keeps code as text", () => {
+  it("shows HTML inside a fenced code block literally", async () => {
+    const root = parse(await renderMarkdown("```html\n<b>bold</b>\n```"));
+    expect(root.querySelector("pre code")?.textContent).toBe("<b>bold</b>");
+    expect(root.querySelector("pre b")).toBeNull();
+  });
+
+  it("shows HTML inside inline code literally", async () => {
+    const root = parse(await renderMarkdown("Use `<em>tag</em>` here"));
+    expect(root.querySelector("code")?.textContent).toBe("<em>tag</em>");
+    expect(root.querySelector("code em")).toBeNull();
+  });
+
+  it("keeps the mermaid marker on diagram blocks", async () => {
+    const root = parse(await renderMarkdown("```mermaid\ngraph TD; A-->B\n```"));
+    const pre = root.querySelector("pre");
+    expect(pre?.dataset.language).toBe("mermaid");
+    expect(pre?.textContent).toContain("A-->B");
+  });
+});
+
+describe("renderMarkdown keeps preview features", () => {
+  it("keeps heading anchors used by the outline", async () => {
+    const root = parse(await renderMarkdown("# Setlist\n\n## Encore\n\n## Location"));
+    const ids = Array.from(root.querySelectorAll("[id]")).map((el) => el.id);
+    expect(ids).toEqual(expect.arrayContaining(["setlist", "encore", "location"]));
+  });
+
+  it("still strips clobbering ids outside headings", async () => {
+    const root = parse(await renderMarkdown('<div id="location">x</div>\n\n<img name="cookie" src="a.png">'));
+    expect(root.querySelector("div#location")).toBeNull();
+    expect(root.querySelector("img")?.hasAttribute("name")).toBe(false);
+  });
+
+  it("keeps task list checkboxes", async () => {
+    const root = parse(await renderMarkdown("- [x] Tune guitar\n- [ ] Load van"));
+    const boxes = root.querySelectorAll<HTMLInputElement>("input[type='checkbox']");
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0].checked).toBe(true);
+  });
+
+  it("keeps wikilink data attributes", async () => {
+    const root = parse(
+      await renderMarkdown("See [[tour-notes]]", {
+        workspaceFiles: ["/docs/tour-notes.md"],
+        currentFilePath: "/docs/index.md",
+      }),
+    );
+    const link = root.querySelector<HTMLAnchorElement>("a.markdown-wikilink");
+    expect(link?.dataset.wikilinkPath).toBe("/docs/tour-notes.md");
+  });
+
+  it("keeps KaTeX math output", async () => {
+    const root = parse(await renderMarkdown("Energy $E = mc^2$"));
+    expect(root.querySelector(".katex")).not.toBeNull();
+  });
+
+  it("keeps normal https links", async () => {
+    const root = parse(await renderMarkdown("[site](https://example.com/page)"));
+    expect(root.querySelector("a")?.getAttribute("href")).toBe("https://example.com/page");
+  });
+});
