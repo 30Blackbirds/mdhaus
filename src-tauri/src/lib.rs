@@ -3,20 +3,19 @@ mod git_info;
 mod watcher;
 mod workspace_scan;
 
+use git_info::{
+    get_file_content_at_head, get_file_last_author, get_repository_contributors,
+    get_workspace_git_changed_paths, get_workspace_git_info,
+    git_commit_file as run_git_commit_file, git_commit_workspace as run_git_commit_workspace,
+    git_pull_workspace as run_git_pull_workspace, git_push_workspace as run_git_push_workspace,
+    FileGitAuthor, GitCommitResult, GitContributor, WorkspaceGitInfo,
+};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem, Submenu},
     AppHandle, Emitter, Manager,
-};
-use git_info::{
-    get_file_content_at_head, get_file_last_author, get_repository_contributors,
-    get_workspace_git_changed_paths, get_workspace_git_info,
-    git_commit_file as run_git_commit_file, git_commit_workspace as run_git_commit_workspace,
-    git_pull_workspace as run_git_pull_workspace,
-    git_push_workspace as run_git_push_workspace, FileGitAuthor, GitCommitResult, GitContributor,
-    WorkspaceGitInfo,
 };
 use watcher::{notify_file_saved, start_workspace_watch, stop_workspace_watch, WatcherState};
 use workspace_scan::{build_markdown_tree, collect_markdown_file_paths};
@@ -61,7 +60,11 @@ fn write_binary_file(path: String, bytes: Vec<u8>) -> Result<String, String> {
 
 /// Write markdown content to disk, creating parent directories when needed.
 #[tauri::command]
-fn write_markdown_file(path: String, content: String, backup: bool) -> Result<MarkdownDocument, String> {
+fn write_markdown_file(
+    path: String,
+    content: String,
+    backup: bool,
+) -> Result<MarkdownDocument, String> {
     if let Some(parent) = std::path::Path::new(&path).parent() {
         std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
@@ -215,25 +218,43 @@ fn git_pull_workspace(workspace_path: String) -> Result<String, String> {
 
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let open_item = MenuItem::with_id(app, "open", "Open…", true, Some("CmdOrCtrl+O"))?;
-    let open_folder_item =
-        MenuItem::with_id(app, "open_folder", "Open Folder…", true, Some("CmdOrCtrl+Shift+O"))?;
+    let open_folder_item = MenuItem::with_id(
+        app,
+        "open_folder",
+        "Open Folder…",
+        true,
+        Some("CmdOrCtrl+Shift+O"),
+    )?;
     let save_item = MenuItem::with_id(app, "save", "Save", true, Some("CmdOrCtrl+S"))?;
     let save_as_item =
         MenuItem::with_id(app, "save_as", "Save As…", true, Some("CmdOrCtrl+Shift+S"))?;
     let print_item = MenuItem::with_id(app, "print", "Print…", true, Some("CmdOrCtrl+P"))?;
     let export_html_item =
         MenuItem::with_id(app, "export_html", "Export HTML…", true, None::<&str>)?;
-    let export_pdf_item =
-        MenuItem::with_id(app, "export_pdf", "Export PDF…", true, None::<&str>)?;
-    let export_toc_item =
-        MenuItem::with_id(app, "export_toc", "Export TOC…", true, None::<&str>)?;
+    let export_pdf_item = MenuItem::with_id(app, "export_pdf", "Export PDF…", true, None::<&str>)?;
+    let export_toc_item = MenuItem::with_id(app, "export_toc", "Export TOC…", true, None::<&str>)?;
 
-    let prev_file_item =
-        MenuItem::with_id(app, "prev_file", "Previous File", true, Some("Alt+CmdOrCtrl+Up"))?;
-    let next_file_item =
-        MenuItem::with_id(app, "next_file", "Next File", true, Some("Alt+CmdOrCtrl+Down"))?;
-    let toggle_syntax_item =
-        MenuItem::with_id(app, "toggle_syntax", "Toggle Syntax Guide", true, Some("CmdOrCtrl+\\"))?;
+    let prev_file_item = MenuItem::with_id(
+        app,
+        "prev_file",
+        "Previous File",
+        true,
+        Some("Alt+CmdOrCtrl+Up"),
+    )?;
+    let next_file_item = MenuItem::with_id(
+        app,
+        "next_file",
+        "Next File",
+        true,
+        Some("Alt+CmdOrCtrl+Down"),
+    )?;
+    let toggle_syntax_item = MenuItem::with_id(
+        app,
+        "toggle_syntax",
+        "Toggle Syntax Guide",
+        true,
+        Some("CmdOrCtrl+\\"),
+    )?;
     let instructions_item =
         MenuItem::with_id(app, "instructions", "Instructions…", true, None::<&str>)?;
 
@@ -270,12 +291,8 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         ],
     )?;
 
-    let navigate_menu = Submenu::with_items(
-        app,
-        "Navigate",
-        true,
-        &[&prev_file_item, &next_file_item],
-    )?;
+    let navigate_menu =
+        Submenu::with_items(app, "Navigate", true, &[&prev_file_item, &next_file_item])?;
 
     let view_menu = Submenu::with_items(
         app,
