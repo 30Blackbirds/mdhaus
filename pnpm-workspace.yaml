@@ -13,3 +13,4 @@ allowBuilds:
 
 overrides:
   "mermaid>katex": ^0.18.2
+  "mermaid>es-toolkit": ^1.53.1
