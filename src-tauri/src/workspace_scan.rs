@@ -17,7 +17,15 @@ pub fn is_markdown_file(path: &Path) -> bool {
 pub fn should_skip_dir(name: &str) -> bool {
     matches!(
         name,
-        ".git" | ".idea" | ".vscode" | ".turbo" | ".pnpm-store" | "node_modules" | "target" | "dist" | "src-tauri"
+        ".git"
+            | ".idea"
+            | ".vscode"
+            | ".turbo"
+            | ".pnpm-store"
+            | "node_modules"
+            | "target"
+            | "dist"
+            | "src-tauri"
     )
 }
 
@@ -32,9 +40,7 @@ fn walk_workspace(root: &Path) -> Result<WorkspaceScan, String> {
         return Err("Selected path is not a directory.".to_string());
     }
 
-    let root = root
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
+    let root = root.canonicalize().map_err(|error| error.to_string())?;
 
     let mut directories = BTreeSet::new();
     directories.insert(root.clone());
@@ -45,7 +51,7 @@ fn walk_workspace(root: &Path) -> Result<WorkspaceScan, String> {
         .git_global(true)
         .git_exclude(true)
         .hidden(false)
-        .filter_entry(|entry| filter_workspace_entry(entry))
+        .filter_entry(filter_workspace_entry)
         .build();
 
     for entry in walker {
@@ -123,7 +129,11 @@ fn build_tree_at(directory: &Path, scan: &WorkspaceScan) -> Vec<FileTreeNode> {
         });
     }
 
-    for path in scan.files.iter().filter(|candidate| candidate.parent() == Some(directory)) {
+    for path in scan
+        .files
+        .iter()
+        .filter(|candidate| candidate.parent() == Some(directory))
+    {
         let name = path
             .file_name()
             .map(|value| value.to_string_lossy().to_string())

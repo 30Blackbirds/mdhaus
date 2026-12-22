@@ -135,10 +135,7 @@ pub fn get_workspace_git_info(workspace_path: &str) -> Result<Option<WorkspaceGi
         }
     };
 
-    let remote_url = run_git(
-        &workspace_canonical,
-        &["remote", "get-url", &remote_name],
-    )?;
+    let remote_url = run_git(&workspace_canonical, &["remote", "get-url", &remote_name])?;
 
     let (github_repo, github_url) = parse_github_repo(&remote_url)
         .map(|(repo, url)| (Some(repo), Some(url)))
@@ -147,7 +144,10 @@ pub fn get_workspace_git_info(workspace_path: &str) -> Result<Option<WorkspaceGi
     Ok(Some(WorkspaceGitInfo {
         repository_root: repository_canonical.to_string_lossy().to_string(),
         workspace_path: workspace_canonical.to_string_lossy().to_string(),
-        workspace_relative_path: relative_workspace_path(&repository_canonical, &workspace_canonical),
+        workspace_relative_path: relative_workspace_path(
+            &repository_canonical,
+            &workspace_canonical,
+        ),
         branch,
         remote_name,
         remote_url,
@@ -194,7 +194,9 @@ pub fn get_workspace_git_changed_paths(workspace_path: &str) -> Result<Vec<Strin
 
         let full_path = repository_canonical.join(relative);
         let full_string = full_path.to_string_lossy().to_string();
-        if full_string == workspace_prefix || full_string.starts_with(&format!("{workspace_prefix}/")) {
+        if full_string == workspace_prefix
+            || full_string.starts_with(&format!("{workspace_prefix}/"))
+        {
             changed.push(full_string);
         }
     }
@@ -207,7 +209,11 @@ pub fn repository_root_for_path(path: &Path) -> Result<Option<PathBuf>, String> 
         return Ok(None);
     }
 
-    let lookup_path = if path.is_dir() { path } else { path.parent().unwrap_or(path) };
+    let lookup_path = if path.is_dir() {
+        path
+    } else {
+        path.parent().unwrap_or(path)
+    };
 
     match run_git(lookup_path, &["rev-parse", "--show-toplevel"]) {
         Ok(value) => Ok(Some(PathBuf::from(value))),
@@ -308,10 +314,8 @@ pub fn get_repository_contributors(workspace_path: &str) -> Result<Vec<GitContri
     let repo_canonical = canonicalize_path(&repository_root)?;
     let output = run_git(&repo_canonical, &["shortlog", "-sn", "--all"])?;
 
-    let mut contributors: Vec<GitContributor> = output
-        .lines()
-        .filter_map(parse_shortlog_line)
-        .collect();
+    let mut contributors: Vec<GitContributor> =
+        output.lines().filter_map(parse_shortlog_line).collect();
 
     contributors.sort_by(|left, right| {
         right
@@ -405,10 +409,7 @@ pub fn git_commit_file(file_path: &str, message: &str) -> Result<String, String>
     };
 
     run_git(&repo_canonical, &["add", "--", &relative])?;
-    run_git(
-        &repo_canonical,
-        &["commit", "-m", trimmed, "--", &relative],
-    )?;
+    run_git(&repo_canonical, &["commit", "-m", trimmed, "--", &relative])?;
 
     let summary = run_git(
         &repo_canonical,
@@ -467,10 +468,7 @@ pub fn git_push_workspace(workspace_path: &str) -> Result<String, String> {
         return Err("Not a git repository with a remote.".to_string());
     };
 
-    run_git(
-        &ctx.repository,
-        &["push", &ctx.remote_name, &ctx.branch],
-    )?;
+    run_git(&ctx.repository, &["push", &ctx.remote_name, &ctx.branch])?;
 
     Ok(format!("Pushed to {}/{}", ctx.remote_name, ctx.branch))
 }
@@ -531,9 +529,10 @@ mod tests {
 
     #[test]
     fn parses_git_log_author_line() {
-        let parsed = parse_file_git_author("Allan\ta@example.com\t2 days ago\t2026-06-23 10:00:00 +0200")
-            .unwrap()
-            .unwrap();
+        let parsed =
+            parse_file_git_author("Allan\ta@example.com\t2 days ago\t2026-06-23 10:00:00 +0200")
+                .unwrap()
+                .unwrap();
         assert_eq!(parsed.name, "Allan");
         assert_eq!(parsed.email, "a@example.com");
         assert_eq!(parsed.committed_relative, "2 days ago");

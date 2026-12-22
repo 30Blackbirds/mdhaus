@@ -69,7 +69,10 @@ fn is_ignored_write(state: &WatcherState, path: &Path) -> bool {
 
 /// Ignore filesystem events for a path after the app writes to disk.
 #[tauri::command]
-pub fn notify_file_saved(path: String, state: State<'_, Mutex<WatcherState>>) -> Result<(), String> {
+pub fn notify_file_saved(
+    path: String,
+    state: State<'_, Mutex<WatcherState>>,
+) -> Result<(), String> {
     let key = canonical_key(Path::new(&path));
     let watcher = state.lock().map_err(|error| error.to_string())?;
     watcher
@@ -164,9 +167,7 @@ pub fn start_workspace_watch(
             if tree_changed {
                 let _ = app_handle.emit(
                     "workspace-tree-changed",
-                    WorkspaceTreeChanged {
-                        root: watch_root,
-                    },
+                    WorkspaceTreeChanged { root: watch_root },
                 );
             }
         },
