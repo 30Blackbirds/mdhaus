@@ -1,5 +1,5 @@
 use notify::RecursiveMode;
-use notify_debouncer_full::{new_debouncer, DebounceEventResult, Debouncer, FileIdMap};
+use notify_debouncer_full::{new_debouncer, DebounceEventResult, Debouncer, RecommendedCache};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 pub struct WatcherState {
-    debouncer: Option<Debouncer<notify::RecommendedWatcher, FileIdMap>>,
+    debouncer: Option<Debouncer<notify::RecommendedWatcher, RecommendedCache>>,
     ignored_writes: Mutex<HashMap<PathBuf, Instant>>,
 }
 
