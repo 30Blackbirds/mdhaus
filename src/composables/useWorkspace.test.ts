@@ -23,7 +23,7 @@ const notify = vi.fn();
 function tree(root: string): FileTreeNode[] {
   return Object.keys(disk)
     .filter((path) => path.startsWith(`${root}/`))
-    .map((path) => ({ name: path.split("/").pop()!, path, isDirectory: false, children: [] }) as never);
+    .map((path) => ({ name: path.split("/").pop()!, path, kind: "file", children: [] }));
 }
 
 function handle(command: string, args: Record<string, string>): unknown {
@@ -36,6 +36,9 @@ function handle(command: string, args: Record<string, string>): unknown {
     case "list_markdown_tree":
       return tree(args.root!);
     case "read_markdown_file":
+      if (!(args.path! in disk)) {
+        throw new Error("No such file or directory");
+      }
       return { path: args.path, content: disk[args.path!] };
     case "write_markdown_file":
       disk[args.path!] = args.content!;

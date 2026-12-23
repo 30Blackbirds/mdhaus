@@ -538,6 +538,8 @@ export function createCommands(ctx: CommandContext): Command[] {
 
 /** Events from the native menu (src-tauri/src/lib.rs) and the command each one runs. */
 export const NATIVE_MENU_COMMANDS: Record<string, string> = {
+  "menu-new-file": "file.new",
+  "menu-settings": "settings.open",
   "menu-open": "file.open",
   "menu-open-folder": "folder.open",
   "menu-next-file": "file.next",

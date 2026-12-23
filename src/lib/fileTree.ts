@@ -162,3 +162,29 @@ export function nextAvailablePath(root: string, existingPaths: string[], fileNam
     counter += 1;
   }
 }
+
+export interface TreeRow {
+  node: FileTreeNode;
+  depth: number;
+  expanded: boolean;
+  /** Files in the folder and its subfolders; 0 for a file. */
+  fileCount: number;
+}
+
+const DEFAULT_OPEN_DEPTH = 2;
+
+/** The visible rows of the tree, top to bottom. `toggled` holds folders the user opened or closed. */
+export function buildTreeRows(
+  nodes: FileTreeNode[],
+  toggled: Readonly<Record<string, boolean>>,
+  depth = 0,
+): TreeRow[] {
+  return nodes.flatMap((node) => {
+    if (node.kind === "file") {
+      return [{ node, depth, expanded: false, fileCount: 0 }];
+    }
+    const expanded = toggled[node.path] ?? depth < DEFAULT_OPEN_DEPTH;
+    const row = { node, depth, expanded, fileCount: flattenMarkdownFiles(node.children).length };
+    return expanded ? [row, ...buildTreeRows(node.children, toggled, depth + 1)] : [row];
+  });
+}

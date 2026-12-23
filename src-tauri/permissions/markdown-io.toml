@@ -82,3 +82,8 @@ commands.allow = ["create_markdown_folder"]
 identifier = "allow-delete-markdown-path"
 description = "Enables the delete_markdown_path command."
 commands.allow = ["delete_markdown_path"]
+
+[[permission]]
+identifier = "allow-open-in-app"
+description = "Enables the open_in_app command."
+commands.allow = ["open_in_app"]

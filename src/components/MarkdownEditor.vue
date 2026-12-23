@@ -8,6 +8,7 @@ import { languages } from "@codemirror/language-data";
 import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { createEditorTheme } from "../lib/editorTheme";
+import type { LineRange } from "../lib/aiReference";
 import { getScrollRatio, setScrollRatio } from "../lib/scrollSync";
 
 const { fontSize } = useEditorFontSize();
@@ -34,6 +35,8 @@ const emit = defineEmits<{
   "update:modelValue": [value: string];
   scroll: [ratio: number];
   "image-drop": [file: File];
+  /** The lines with selected text; null when nothing is selected. */
+  selection: [lines: LineRange | null];
 }>();
 
 const host = ref<HTMLDivElement | null>(null);
@@ -122,6 +125,15 @@ defineExpose({
   },
 });
 
+function selectedLines(state: EditorState): LineRange | null {
+  const { main } = state.selection;
+  if (main.empty) {
+    return null;
+  }
+  // Selecting a whole line ends at the start of the next one, which is not part of it.
+  return { from: state.doc.lineAt(main.from).number, to: state.doc.lineAt(main.to - 1).number };
+}
+
 function createState(doc: string) {
   return EditorState.create({
     doc,
@@ -146,6 +158,9 @@ function createState(doc: string) {
         const isExternal = update.transactions.some((tr) => tr.annotation(externalUpdate));
         if (update.docChanged && !isExternal) {
           emit("update:modelValue", update.state.doc.toString());
+        }
+        if (update.docChanged || update.selectionSet) {
+          emit("selection", selectedLines(update.state));
         }
       }),
     ],
@@ -177,6 +192,7 @@ watch(
     if (id !== previousId) {
       // A new state, not an edit: undo must never bring back the previous document's text.
       view.setState(createState(value));
+      emit("selection", null);
       return;
     }
 
@@ -255,8 +271,8 @@ onBeforeUnmount(() => {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--color-surface-raised, #ffffff);
-  color: var(--color-text, #111118);
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 .markdown-editor :deep(.cm-editor) {

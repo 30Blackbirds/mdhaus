@@ -26,6 +26,7 @@
     "allow-workspace-watch",
     "allow-rename-markdown-path",
     "allow-create-markdown-folder",
-    "allow-delete-markdown-path"
+    "allow-delete-markdown-path",
+    "allow-open-in-app"
   ]
 }

@@ -1,499 +1,573 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, toRef, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { GTButton, GTOverflowMenu, useTheme, type OverflowMenuItem } from "@grundtone/vue";
-import ExternalChangeModal from "./ExternalChangeModal.vue";
-import FileTreeSidebar from "./FileTreeSidebar.vue";
-import FrontMatterSidebar from "./FrontMatterSidebar.vue";
-import InstructionsModal from "./InstructionsModal.vue";
-import LayoutSwitcher from "./LayoutSwitcher.vue";
-import LanguageSwitcher from "./LanguageSwitcher.vue";
-import GitStatusBadge from "./GitStatusBadge.vue";
-import GitDetailsModal from "./GitDetailsModal.vue";
-import ThemeSwitcher from "./ThemeSwitcher.vue";
-import EditorFontSizeControl from "./EditorFontSizeControl.vue";
-import MarkdownEditor from "./MarkdownEditor.vue";
-import MarkdownPreview from "./MarkdownPreview.vue";
-import RenameFileModal from "./RenameFileModal.vue";
-import CreateFolderModal from "./CreateFolderModal.vue";
-import NewFileModal from "./NewFileModal.vue";
-import type { FileTemplateId } from "../lib/fileTemplates";
-import CommandPalette from "./CommandPalette.vue";
-import ShortcutsModal from "./ShortcutsModal.vue";
-import SyntaxSidebar from "./SyntaxSidebar.vue";
-import SplitPane from "./SplitPane.vue";
-import FileTabsBar from "./FileTabsBar.vue";
-import BacklinksSidebar from "./BacklinksSidebar.vue";
-import DiffModal from "./DiffModal.vue";
-import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
-import TagsSidebar from "./TagsSidebar.vue";
-import { createCommands, MORE_MENU_COMMANDS, NATIVE_MENU_COMMANDS } from "../commands/registry";
-import { commandLabel, isCommandEnabled, runCommand } from "../commands/types";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { GTButton, GTConfirmDialog, GTIcon, useTheme } from "@grundtone/vue";
+import { createCommands, NATIVE_MENU_COMMANDS } from "../commands/registry";
+import { runCommand } from "../commands/types";
+import { useAiApp } from "../composables/useAiApp";
+import { useColorMode } from "../composables/useColorMode";
+import { provideCommands } from "../composables/useCommands";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
+import { useNotice } from "../composables/useNotice";
+import { usePreferences } from "../composables/usePreferences";
 import { useWorkspace } from "../composables/useWorkspace";
-import { formatDocumentStats, getDocumentStats } from "../lib/documentStats";
-import { findHeadingLineNumber, findHeadingReference } from "../lib/headings";
-import {
-  markdownImageReference,
-  readFileAsBytes,
-  suggestImageDestination,
-} from "../lib/imageDrop";
-import { FILES_SIDEBAR_OPEN_KEY, loadSidebarOpen, saveSidebarOpen } from "../types/sidebar";
-import { loadPaneLayout, savePaneLayout, type PaneLayout } from "../types/layout";
-import { loadPreferences, savePreferences } from "../types/preferences";
 import { useI18n } from "../i18n/useI18n";
+import type { LineRange } from "../lib/aiReference";
+import { formatDocumentStats, getDocumentStats } from "../lib/documentStats";
+import type { FileTemplateId } from "../lib/fileTemplates";
+import { findHeadingLineNumber, findHeadingReference } from "../lib/headings";
+import { markdownImageReference, readFileAsBytes, suggestImageDestination } from "../lib/imageDrop";
+import { basename, relativePath } from "../lib/paths";
+import { loadPaneLayout, savePaneLayout, type PaneLayout } from "../types/layout";
+import {
+  type DialogId,
+  type DocumentTab,
+  type LeftPanel,
+} from "../types/shell";
+import {
+  DOCUMENT_PANEL_OPEN_KEY,
+  FILES_SIDEBAR_OPEN_KEY,
+  loadSidebarOpen,
+  saveSidebarOpen,
+} from "../types/sidebar";
+import type { MenuSection } from "./ActionMenu.vue";
+import ActivityRail from "./ActivityRail.vue";
+import AppDialog from "./AppDialog.vue";
+import CommandPalette from "./CommandPalette.vue";
+import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
+import DiffModal, { type DiffCompareMode } from "./DiffModal.vue";
+import DocumentPanel from "./DocumentPanel.vue";
+import DocumentTabs from "./DocumentTabs.vue";
+import ExternalChangeModal from "./ExternalChangeModal.vue";
+import FilesPanel from "./FilesPanel.vue";
+import GitPanel from "./GitPanel.vue";
+import InstructionsModal from "./InstructionsModal.vue";
+import MarkdownEditor from "./MarkdownEditor.vue";
+import MarkdownGuide from "./MarkdownGuide.vue";
+import MarkdownPreview from "./MarkdownPreview.vue";
+import NameDialog from "./NameDialog.vue";
+import NewFileModal from "./NewFileModal.vue";
+import NoticeToast from "./NoticeToast.vue";
+import PdfModal from "./PdfModal.vue";
+import SearchPanel from "./SearchPanel.vue";
+import SelectionToolbar from "./SelectionToolbar.vue";
+import SettingsModal from "./SettingsModal.vue";
+import ShortcutsModal from "./ShortcutsModal.vue";
+import SplitPane from "./SplitPane.vue";
+import StartScreen from "./StartScreen.vue";
+import StatusBar from "./StatusBar.vue";
+import TagsPanel from "./TagsPanel.vue";
+import TopBar from "./TopBar.vue";
 
 const { t, setLocale } = useI18n();
 const { setMode } = useTheme();
-const { canIncreaseFontSize, canDecreaseFontSize, increaseFontSize, decreaseFontSize } =
+const { isDark } = useColorMode();
+const { fontSize, canIncreaseFontSize, canDecreaseFontSize, increaseFontSize, decreaseFontSize } =
   useEditorFontSize();
+const preferences = usePreferences();
+const { notice, notify, dismiss } = useNotice();
 
 const {
-  content,
+  backlinks,
+  backlinksLoading,
   cacheRevision,
+  closeFolder,
+  closeTab,
+  commitWorkspace,
+  content,
   createNewFile,
   createNewFolder,
-  suggestNewFolderName,
   deleteFile,
   dirty,
   dirtyPathMap,
+  diskContentByPath,
+  documentId,
+  exportCurrentDocumentToHtml,
+  exportDocumentToc,
   externalChange,
+  favouriteFiles,
+  fileGitAuthor,
   filePath,
   fileTree,
   getCachedContents,
+  gitContributors,
+  gitSyncing,
   keepExternalChanges,
   loadingPath,
   openFile,
   openFileFromTree,
   openFolder,
-  openRecentFolder,
-  openRecentFile,
   openNextFile,
   openPreviousFile,
-  exportCurrentDocumentToHtml,
-  exportCurrentDocumentToPdf,
-  exportDocumentToc,
+  openRecentFile,
+  openRecentFolder,
+  openTabs,
   printCurrentDocument,
+  pullWorkspace,
+  pushWorkspace,
+  readSources,
   recentFiles,
   recentFolders,
+  refreshBacklinks,
+  refreshWorkspaceGitChangedPaths,
   reloadExternalChanges,
   renameFile,
   saveFile,
   setContent,
-  documentId,
   status,
+  suggestNewFolderName,
+  tagsLoading,
   title,
-  workspaceLabel,
-  workspaceRoot,
+  toggleFavourite,
   workspaceFiles,
   workspaceGitChangedPaths,
   workspaceGitInfo,
-  fileGitAuthor,
-  gitContributors,
+  workspaceLabel,
+  workspaceRoot,
   workspaceTags,
-  tagsLoading,
-  commitWorkspace,
-  refreshWorkspaceGitChangedPaths,
-  pushWorkspace,
-  pullWorkspace,
-  gitSyncing,
-  favouriteFiles,
-  toggleFavourite,
-  openTabs,
-  closeTab,
-  diskContentByPath,
-  backlinks,
-  backlinksLoading,
-  refreshBacklinks,
-} = useWorkspace();
+} = useWorkspace({ notify });
 
-const syntaxOpen = ref(false);
-const frontMatterOpen = ref(false);
-const paletteOpen = ref(false);
-const shortcutsOpen = ref(false);
-const instructionsOpen = ref(false);
-const paneLayout = ref<PaneLayout>(loadPaneLayout());
-const filesSidebarOpen = ref(loadSidebarOpen(FILES_SIDEBAR_OPEN_KEY));
-const renameTarget = ref<{ path: string; name: string } | null>(null);
-const createFolderOpen = ref(false);
-const newFileOpen = ref(false);
-const createFolderDefaultName = ref("untitled-folder");
+const ai = useAiApp({ preferences, workspaceRoot, notify });
+
+// --- What is on screen
+
 const editorRef = ref<InstanceType<typeof MarkdownEditor> | null>(null);
 const previewRef = ref<InstanceType<typeof MarkdownPreview> | null>(null);
-const previewReadOnly = ref(false);
+const searchRef = ref<InstanceType<typeof SearchPanel> | null>(null);
+
+const layout = ref<PaneLayout>(loadPaneLayout());
+const leftPanel = ref<LeftPanel>("files");
+const leftPanelOpen = ref(loadSidebarOpen(FILES_SIDEBAR_OPEN_KEY));
+const documentTab = ref<DocumentTab>("outline");
+const documentPanelOpen = ref(loadSidebarOpen(DOCUMENT_PANEL_OPEN_KEY));
+const searchQuery = ref("");
+const activeTag = ref<string | null>(null);
+const readOnly = ref(false);
 const focusMode = ref(false);
-const backlinksOpen = ref(false);
-const diffOpen = ref(false);
-const gitDetailsOpen = ref(false);
-const commitOpen = ref(false);
-const committing = ref(false);
-const tagsOpen = ref(false);
-const activeTagFilter = ref<string | null>(null);
-const spellcheckEnabled = ref(loadPreferences().spellcheck);
-const autoBackupEnabled = ref(loadPreferences().autoBackup);
+const paletteOpen = ref(false);
+const selection = ref<LineRange | null>(null);
 
-watch(spellcheckEnabled, (value) => {
-  savePreferences({ spellcheck: value });
-});
+watch(layout, savePaneLayout);
+watch(leftPanelOpen, (open) => saveSidebarOpen(FILES_SIDEBAR_OPEN_KEY, open));
+watch(documentPanelOpen, (open) => saveSidebarOpen(DOCUMENT_PANEL_OPEN_KEY, open));
 
-watch(autoBackupEnabled, (value) => {
-  savePreferences({ autoBackup: value });
-});
-
-watch(paneLayout, (value) => {
-  savePaneLayout(value);
-});
-
-watch(filesSidebarOpen, (value) => {
-  saveSidebarOpen(FILES_SIDEBAR_OPEN_KEY, value);
-});
-
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
-
-function workspaceRelativePath(path: string): string {
-  if (!workspaceRoot.value) {
-    return basename(path);
-  }
-
-  const prefix = `${workspaceRoot.value}/`;
-  if (path.startsWith(prefix)) {
-    return path.slice(prefix.length);
-  }
-
-  return basename(path);
-}
-
-function onRenameRequest(path: string) {
-  renameTarget.value = { path, name: workspaceRelativePath(path) };
-}
-
-async function onRenameConfirm(newName: string) {
-  if (!renameTarget.value) {
-    return;
-  }
-
-  const from = renameTarget.value.path;
-  renameTarget.value = null;
-  await renameFile(from, newName);
-}
-
-function onRenameClose() {
-  renameTarget.value = null;
-}
-
-function onCreateFolderRequest() {
-  createFolderDefaultName.value = suggestNewFolderName();
-  createFolderOpen.value = true;
-}
-
-function onCreateFolderClose() {
-  createFolderOpen.value = false;
-}
-
-async function onCreateFolderConfirm(name: string) {
-  createFolderOpen.value = false;
-  await createNewFolder(name);
-}
-
-async function onNewFileConfirm(templateId: FileTemplateId) {
-  newFileOpen.value = false;
-  await createNewFile(templateId);
-}
-
-function onEditorScroll(ratio: number) {
-  if (paneLayout.value !== "split") {
-    return;
-  }
-
-  previewRef.value?.setScrollRatio(ratio);
-}
-
-function onPreviewScroll(ratio: number) {
-  if (paneLayout.value !== "split") {
-    return;
-  }
-
-  editorRef.value?.setScrollRatio(ratio);
-}
-
-function onPreviewHeadingClick(id: string) {
-  if (paneLayout.value === "preview") {
-    paneLayout.value = "split";
-  }
-
-  nextTick(() => {
-    const line = findHeadingLineNumber(content.value, id);
-    if (line !== null) {
-      editorRef.value?.scrollToLine(line);
-    }
-  });
-}
-
-async function onPreviewWikilinkClick(payload: { path: string; heading: string | null }) {
-  if (paneLayout.value === "preview") {
-    paneLayout.value = "split";
-  }
-
-  await nextTick();
-  const opened = await openFileFromTree(payload.path);
-  if (!opened) {
-    status.value = t("status.wikilinkNotFound");
-    return;
-  }
-
-  if (!payload.heading) {
-    return;
-  }
-
-  await nextTick();
-  const reference = findHeadingReference(content.value, payload.heading);
-  if (reference === null) {
-    return;
-  }
-
-  editorRef.value?.scrollToLine(reference.line);
-  previewRef.value?.scrollToHeading(reference.id);
-}
-
-const documentStatsLabel = computed(() =>
-  formatDocumentStats(getDocumentStats(content.value), t),
-);
+const hasFile = computed(() => filePath.value !== null);
 const hasWorkspace = computed(() => workspaceRoot.value !== null);
+const isEmpty = computed(() => !hasFile.value && !hasWorkspace.value);
+const visibleLayout = computed<PaneLayout>(() => {
+  if (focusMode.value) {
+    return "editor";
+  }
+  return readOnly.value ? "preview" : layout.value;
+});
+const showDocumentPanel = computed(
+  () => hasFile.value && documentPanelOpen.value && !focusMode.value,
+);
+const showSelectionToolbar = computed(
+  () => selection.value !== null && visibleLayout.value !== "preview" && !focusMode.value,
+);
+const stats = computed(() => formatDocumentStats(getDocumentStats(content.value), t));
 
-watch(title, (value) => {
-  getCurrentWindow().setTitle(value).catch(() => undefined);
+watch(
+  title,
+  (value) => {
+    getCurrentWindow().setTitle(value).catch(() => undefined);
+  },
+  { immediate: true },
+);
+
+watch(hasFile, (open) => {
+  if (!open) {
+    readOnly.value = false;
+    focusMode.value = false;
+  }
 });
 
-function openShortcutsFromInstructions() {
-  instructionsOpen.value = false;
-  shortcutsOpen.value = true;
+watch(workspaceRoot, () => {
+  activeTag.value = null;
+  searchQuery.value = "";
+});
+
+watch(
+  [showDocumentPanel, documentTab, filePath],
+  ([open, tab]) => {
+    if (open && tab === "links") {
+      void refreshBacklinks();
+    }
+  },
+);
+
+function setLayout(next: PaneLayout) {
+  layout.value = next;
+  readOnly.value = false;
+  focusMode.value = false;
 }
 
-function togglePreviewReadOnly() {
-  previewReadOnly.value = !previewReadOnly.value;
-  if (previewReadOnly.value && paneLayout.value !== "preview") {
-    paneLayout.value = "preview";
+function toggleReadOnly() {
+  if (readOnly.value) {
+    // Back to a view with the editor: "edit" must not lead to preview only.
+    setLayout(layout.value === "preview" ? "split" : layout.value);
+    return;
   }
+  focusMode.value = false;
+  readOnly.value = true;
 }
 
 function toggleFocusMode() {
+  readOnly.value = false;
   focusMode.value = !focusMode.value;
-  if (focusMode.value) {
-    paneLayout.value = "editor";
-    filesSidebarOpen.value = false;
-    syntaxOpen.value = false;
-    frontMatterOpen.value = false;
-    backlinksOpen.value = false;
-    tagsOpen.value = false;
+}
+
+function showLeftPanel(panel: LeftPanel) {
+  focusMode.value = false;
+  leftPanel.value = panel;
+  leftPanelOpen.value = true;
+  if (panel === "search") {
+    void nextTick(() => searchRef.value?.focus());
   }
 }
 
-function toggleDiffView() {
-  if (!filePath.value) {
+function toggleLeftPanel(panel: LeftPanel = leftPanel.value) {
+  if (leftPanelOpen.value && leftPanel.value === panel) {
+    leftPanelOpen.value = false;
+  } else {
+    showLeftPanel(panel);
+  }
+}
+
+function showDocumentTab(tab: DocumentTab) {
+  documentTab.value = tab;
+  documentPanelOpen.value = true;
+}
+
+const syntaxOpen = computed(() => showDocumentPanel.value && documentTab.value === "syntax");
+
+function toggleSyntax() {
+  if (syntaxOpen.value) {
+    documentPanelOpen.value = false;
+  } else {
+    showDocumentTab("syntax");
+  }
+}
+
+// --- Files
+
+const favouritePaths = computed(() =>
+  Object.fromEntries(favouriteFiles.value.map((path) => [path, true])),
+);
+const favouritesInTree = computed(() =>
+  workspaceFiles.value.filter((path) => favouritePaths.value[path]),
+);
+const tagPaths = computed(() => {
+  const entry = workspaceTags.value.find((candidate) => candidate.tag === activeTag.value);
+  return entry ? new Set(entry.paths) : null;
+});
+const paletteFiles = computed(() =>
+  workspaceFiles.value.map((path) => ({
+    path,
+    name: basename(path),
+    relativePath: relativePath(path, workspaceRoot.value),
+  })),
+);
+
+function fileActions(path: string): MenuSection[] {
+  return [
+    {
+      items: [
+        { label: t("files.copyRelativePath"), icon: "copy", run: () => ai.copyPath(path) },
+        { label: t("files.copyFullPath"), icon: "copy", run: () => ai.copyPath(path, true) },
+        {
+          label: t("ai.send", { app: ai.appName.value }),
+          icon: "send",
+          run: () => ai.send(path),
+        },
+      ],
+    },
+    {
+      items: [
+        {
+          label: t(favouritePaths.value[path] ? "files.removeFavourite" : "files.addFavourite"),
+          run: () => toggleFavourite(path),
+        },
+        { label: t("files.rename"), icon: "pencil", run: () => openDialog("rename", path) },
+        {
+          label: t("files.delete"),
+          icon: "trash",
+          danger: true,
+          run: () => openDialog("delete", path),
+        },
+      ],
+    },
+  ];
+}
+
+async function openSearchResult(path: string, line: number | null) {
+  if ((await openFileFromTree(path)) && line !== null) {
+    await goToLine(line);
+  }
+}
+
+/** Shows a line in the editor, which has to be on screen first. */
+async function goToLine(line: number) {
+  if (visibleLayout.value === "preview") {
+    if (readOnly.value) {
+      return;
+    }
+    layout.value = "split";
+  }
+  await nextTick();
+  editorRef.value?.scrollToLine(line);
+}
+
+async function onImageDrop(file: File) {
+  if (!workspaceRoot.value) {
+    notify("error", t("status.chooseFolderFirst"));
     return;
   }
 
-  diffOpen.value = true;
+  const first = suggestImageDestination(file.name, workspaceRoot.value, filePath.value);
+  const dot = first.lastIndexOf(".");
+  const [stem, extension] = dot === -1 ? [first, ""] : [first.slice(0, dot), first.slice(dot)];
+
+  // A file with the name may exist already: try name-1, name-2 and so on.
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const path = attempt === 0 ? first : `${stem}-${attempt}${extension}`;
+    try {
+      const saved = await invoke<string>("write_binary_file", {
+        path,
+        bytes: await readFileAsBytes(file),
+      });
+      editorRef.value?.insertTextAtCursor(`\n${markdownImageReference(saved, filePath.value)}\n`);
+      notify("success", t("status.insertedImage", { name: basename(saved) }));
+      return;
+    } catch (error) {
+      if (!String(error).includes("exists")) {
+        notify("error", t("status.imageDropFailed", { error: String(error) }));
+        return;
+      }
+    }
+  }
+  notify("error", t("status.imageDropFailed", { error: t("status.fileExists") }));
 }
 
-function openCommitModal() {
-  if (!canCommitWorkspace.value) {
+// --- Editor and preview
+
+function onEditorScroll(ratio: number) {
+  if (visibleLayout.value === "split") {
+    previewRef.value?.setScrollRatio(ratio);
+  }
+}
+
+function onPreviewScroll(ratio: number) {
+  if (visibleLayout.value === "split") {
+    editorRef.value?.setScrollRatio(ratio);
+  }
+}
+
+function goToHeading(id: string) {
+  previewRef.value?.scrollToHeading(id);
+  const line = findHeadingLineNumber(content.value, id);
+  if (line !== null && visibleLayout.value !== "preview") {
+    void goToLine(line);
+  }
+}
+
+async function openWikilink({ path, heading }: { path: string; heading: string | null }) {
+  if (!(await openFileFromTree(path))) {
+    wikilinkMissing(basename(path));
     return;
   }
 
-  void refreshWorkspaceGitChangedPaths().then(() => {
-    commitOpen.value = true;
-  });
+  await nextTick();
+  const target = heading ? findHeadingReference(content.value, heading) : null;
+  if (target) {
+    editorRef.value?.scrollToLine(target.line);
+    previewRef.value?.scrollToHeading(target.id);
+  }
 }
 
-async function onCommitConfirm(payload: CommitConfirmPayload) {
+function wikilinkMissing(name: string) {
+  notify("error", t("status.wikilinkNotFound", { name }));
+}
+
+// --- Dialogs
+
+const dialog = ref<DialogId | null>(null);
+/** The file a rename or delete dialog is about; it need not be the open one. */
+const dialogPath = ref("");
+const diffMode = ref<DiffCompareMode>("disk");
+/** The external change dialog steps aside while its difference is shown. */
+const comparingExternalChange = ref(false);
+const committing = ref(false);
+
+function openDialog(id: DialogId, path = filePath.value ?? "") {
+  dialogPath.value = path;
+  dialog.value = id;
+}
+
+function closeDialog() {
+  dialog.value = null;
+}
+
+watch(externalChange, () => {
+  comparingExternalChange.value = false;
+});
+
+async function confirmRename(name: string) {
+  if (await renameFile(dialogPath.value, name)) {
+    closeDialog();
+  }
+}
+
+async function confirmNewFolder(name: string) {
+  if (await createNewFolder(name)) {
+    closeDialog();
+  }
+}
+
+function confirmNewFile(template: FileTemplateId) {
+  closeDialog();
+  void createNewFile(template);
+}
+
+function confirmDelete() {
+  closeDialog();
+  void deleteFile(dialogPath.value);
+}
+
+function confirmPdf() {
+  closeDialog();
+  void printCurrentDocument();
+}
+
+function showDiff() {
+  // A saved file has no difference to the disk, so the last commit is what to compare with.
+  diffMode.value = !dirty.value && workspaceGitInfo.value ? "head" : "disk";
+  openDialog("diff");
+}
+
+async function openFileDiff(path: string) {
+  if (await openFileFromTree(path)) {
+    showDiff();
+  }
+}
+
+// --- Git
+
+const changedFiles = computed(() =>
+  [
+    ...new Set([
+      ...Object.keys(workspaceGitChangedPaths.value),
+      ...Object.keys(dirtyPathMap.value).filter((path) => dirtyPathMap.value[path]),
+    ]),
+  ].sort((left, right) => left.localeCompare(right)),
+);
+const commitFiles = computed(() =>
+  Object.keys(workspaceGitChangedPaths.value)
+    .map((path) => (path === workspaceRoot.value ? "." : relativePath(path, workspaceRoot.value)))
+    .sort((left, right) => left.localeCompare(right)),
+);
+
+async function openCommit() {
+  await refreshWorkspaceGitChangedPaths();
+  openDialog("commit");
+}
+
+async function confirmCommit({ message, files }: CommitConfirmPayload) {
   committing.value = true;
   try {
-    const committed = await commitWorkspace(payload.message, payload.files);
-    if (committed) {
-      commitOpen.value = false;
+    if (await commitWorkspace(message, files)) {
+      closeDialog();
     }
   } finally {
     committing.value = false;
   }
 }
 
-function onTagSelect(tag: string) {
-  activeTagFilter.value = tag;
-}
+// --- Commands
 
-function clearTagFilter() {
-  activeTagFilter.value = null;
-}
-
-const currentDiskContent = computed(() => {
-  if (!filePath.value) {
-    return "";
-  }
-
-  return diskContentByPath.value[filePath.value] ?? "";
-});
-
-const currentFileName = computed(() => {
-  if (!filePath.value) {
-    return t("toolbar.untitled");
-  }
-
-  return basename(filePath.value);
-});
-
-const canCommitWorkspace = computed(() => {
-  if (!workspaceRoot.value || !workspaceGitInfo.value) {
-    return false;
-  }
-
-  return Object.keys(workspaceGitChangedPaths.value).length > 0;
-});
-
-const commitFilePaths = computed(() => {
-  if (!workspaceRoot.value) {
-    return [];
-  }
-
-  const prefix = `${workspaceRoot.value}/`;
-  return Object.keys(workspaceGitChangedPaths.value)
-    .map((path) => {
-      if (path.startsWith(prefix)) {
-        return path.slice(prefix.length);
-      }
-
-      if (path === workspaceRoot.value) {
-        return ".";
-      }
-
-      return basename(path);
-    })
-    .sort((left, right) => left.localeCompare(right));
-});
-
-const tagFilterPaths = computed(() => {
-  if (!activeTagFilter.value) {
-    return null;
-  }
-
-  const entry = workspaceTags.value.find((candidate) => candidate.tag === activeTagFilter.value);
-  if (!entry) {
-    return null;
-  }
-
-  return new Set(entry.paths);
-});
-
-async function onImageDrop(file: File) {
-  if (!workspaceRoot.value) {
-    status.value = t("status.chooseFolderFirst");
-    return;
-  }
-
-  let destination = suggestImageDestination(file.name, workspaceRoot.value, filePath.value);
-  let attempt = 1;
-  while (attempt < 20) {
-    try {
-      const bytes = await readFileAsBytes(file);
-      const savedPath = await invoke<string>("write_binary_file", { path: destination, bytes });
-      const markdown = markdownImageReference(savedPath, filePath.value);
-      editorRef.value?.insertTextAtCursor(`\n${markdown}\n`);
-      status.value = t("status.insertedImage", { name: basename(savedPath) });
-      return;
-    } catch (error) {
-      const message = String(error);
-      if (!message.includes("exists") && !message.includes("Already")) {
-        status.value = t("status.imageDropFailed", { error: message });
-        return;
-      }
-
-      const dot = destination.lastIndexOf(".");
-      const stem = dot === -1 ? destination : destination.slice(0, dot);
-      const ext = dot === -1 ? "" : destination.slice(dot);
-      destination = `${stem}-${attempt}${ext}`;
-      attempt += 1;
-    }
-  }
-}
-
-function toggleBacklinks() {
-  backlinksOpen.value = !backlinksOpen.value;
-  if (backlinksOpen.value) {
-    void refreshBacklinks();
-  }
-}
-
-/** Esc closes one thing at a time, topmost first. */
+/** Esc: dialogs and menus close themselves, then focus mode ends, then reading mode. */
 function closeOverlay(): boolean {
-  const overlays = [
-    paletteOpen,
-    commitOpen,
-    diffOpen,
-    gitDetailsOpen,
-    shortcutsOpen,
-    instructionsOpen,
-    focusMode,
-    syntaxOpen,
-    frontMatterOpen,
-  ];
-  const topmost = overlays.find((overlay) => overlay.value);
-  if (!topmost) {
+  if (paletteOpen.value) {
+    paletteOpen.value = false;
+  } else if (focusMode.value) {
+    focusMode.value = false;
+  } else if (readOnly.value) {
+    toggleReadOnly();
+  } else {
     return false;
   }
-
-  topmost.value = false;
   return true;
 }
 
+/** Commands that act on the open file are disabled without one. */
+const withFile = (action: (path: string) => unknown) => () =>
+  filePath.value ? action(filePath.value) : undefined;
+
 const commands = createCommands({
-  hasFile: computed(() => filePath.value !== null),
+  hasFile,
   hasWorkspace,
   hasGitRepo: computed(() => workspaceGitInfo.value !== null),
-  canCommit: canCommitWorkspace,
+  hasGitHub: computed(() => Boolean(workspaceGitInfo.value?.githubUrl)),
+  hasChanges: computed(() => commitFiles.value.length > 0),
   gitIdle: computed(() => gitSyncing.value === null),
+  isFavourite: computed(() => Boolean(filePath.value && favouritePaths.value[filePath.value])),
   canIncreaseFontSize,
   canDecreaseFontSize,
   focusMode,
-  readOnly: previewReadOnly,
-  backlinksOpen,
-  paneLayout,
-  filesSidebarOpen,
-  frontMatterOpen,
+  readOnly,
+  leftPanelOpen,
+  documentPanelOpen: showDocumentPanel,
   syntaxOpen,
-  tagsOpen,
-  spellcheck: spellcheckEnabled,
-  autoBackup: autoBackupEnabled,
-  gitDetailsOpen,
-  instructionsOpen,
-  shortcutsOpen,
+  aiAppName: ai.appName,
+  spellcheck: toRef(preferences, "spellcheck"),
+  autoBackup: toRef(preferences, "autoBackup"),
   paletteOpen,
-  newFile: () => {
-    newFileOpen.value = true;
-  },
   openFile,
   save: () => saveFile(false),
   saveAs: () => saveFile(true),
   openNextFile,
   openPreviousFile,
+  toggleFavourite: withFile(toggleFavourite),
+  copyRelativePath: withFile((path) => ai.copyPath(path)),
+  copyFullPath: withFile((path) => ai.copyPath(path, true)),
+  sendToAi: withFile((path) => ai.send(path, selection.value)),
+  copyAiReference: withFile((path) => ai.copyReference(path, selection.value)),
+  openInAiApp: withFile((path) => ai.openInApp(path, selection.value)),
   openFolder,
-  newFolder: onCreateFolderRequest,
-  find: () => editorRef.value?.openSearch(),
-  toggleReadOnly: togglePreviewReadOnly,
+  closeFolder,
+  find: async () => {
+    if (visibleLayout.value === "preview") {
+      setLayout("split");
+      await nextTick();
+    }
+    editorRef.value?.openSearch();
+  },
+  setLayout,
+  toggleReadOnly,
   toggleFocusMode,
-  toggleBacklinks,
-  showDiff: toggleDiffView,
-  commit: openCommitModal,
+  toggleLeftPanel: () => toggleLeftPanel(),
+  showLeftPanel,
+  toggleDocumentPanel: () => {
+    documentPanelOpen.value = !documentPanelOpen.value;
+  },
+  showDocumentTab,
+  toggleSyntax,
+  openDialog: (id) => openDialog(id),
+  showDiff,
+  commit: openCommit,
   push: pushWorkspace,
   pull: pullWorkspace,
+  openGitHub: () => {
+    const url = workspaceGitInfo.value?.githubUrl;
+    return url ? openUrl(url) : undefined;
+  },
   print: printCurrentDocument,
   exportHtml: exportCurrentDocumentToHtml,
-  exportPdf: exportCurrentDocumentToPdf,
   exportToc: exportDocumentToc,
   increaseFontSize,
   decreaseFontSize,
@@ -502,16 +576,13 @@ const commands = createCommands({
   closeOverlay,
 });
 
-function runCommandById(id: string | undefined) {
-  const command = commands.find((candidate) => candidate.id === id);
-  if (command) {
-    runCommand(command);
-  }
-}
+provideCommands({ commands, run: runCommand });
+
+const modalOpen = computed(() => dialog.value !== null || externalChange.value !== null);
 
 useKeyboardShortcuts(commands, (command) => {
-  // The palette is modal: while it is open only its own keys (⌘K, Esc) do anything.
-  const blocked = paletteOpen.value && command.palette !== false;
+  // The palette and dialogs are modal: while one is open, shortcuts must not act behind it.
+  const blocked = modalOpen.value || (paletteOpen.value && command.palette !== false);
   return blocked || runCommand(command);
 });
 
@@ -520,7 +591,12 @@ let menuUnlisteners: UnlistenFn[] = [];
 onMounted(async () => {
   menuUnlisteners = await Promise.all(
     Object.entries(NATIVE_MENU_COMMANDS).map(([event, id]) =>
-      listen(event, () => runCommandById(id)),
+      listen(event, () => {
+        const command = commands.find((candidate) => candidate.id === id);
+        if (command && !modalOpen.value) {
+          runCommand(command);
+        }
+      }),
     ),
   );
 });
@@ -528,90 +604,135 @@ onMounted(async () => {
 onUnmounted(() => {
   menuUnlisteners.forEach((unlisten) => unlisten());
 });
-
-const paletteFiles = computed(() =>
-  workspaceFiles.value.map((path) => ({
-    path,
-    name: basename(path),
-    relativePath: workspaceRelativePath(path),
-  })),
-);
-
-const moreActions = computed<OverflowMenuItem[]>(() =>
-  MORE_MENU_COMMANDS.flatMap((id) => {
-    const command = commands.find((candidate) => candidate.id === id);
-    return command && isCommandEnabled(command)
-      ? [{ label: commandLabel(command, t), value: id }]
-      : [];
-  }),
-);
 </script>
 
 <template>
-  <div class="app-shell flex flex-col h-full" :class="{ 'app-shell--focus': focusMode }">
-    <header v-if="!focusMode" class="toolbar flex items-center gap-2 px-4 py-2 border-b bg-surface-raised">
-      <GTButton size="sm" variant="secondary" @click="openFolder">{{ t("toolbar.openFolder") }}</GTButton>
-      <GTButton size="sm" variant="secondary" @click="openFile">{{ t("toolbar.openFile") }}</GTButton>
-      <GTButton size="sm" variant="primary" @click="saveFile(false)">{{ t("toolbar.save") }}</GTButton>
-      <GTButton
-        v-if="canCommitWorkspace"
-        size="sm"
-        variant="outlined"
-        @click="openCommitModal"
-      >
-        {{ t("git.commit") }}
-      </GTButton>
+  <div class="shell">
+    <TopBar
+      v-if="!focusMode"
+      :dark="isDark"
+      :empty="isEmpty"
+      :workspace-root="workspaceRoot"
+      :branch="workspaceGitInfo?.branch ?? null"
+      :file-path="filePath"
+      :dirty="dirty"
+      :changed-count="commitFiles.length"
+      :layout="visibleLayout"
+      :recent-folders="recentFolders"
+      @open-recent-folder="openRecentFolder"
+    />
 
-      <div class="toolbar__divider" aria-hidden="true" />
-      <LayoutSwitcher v-model:layout="paneLayout" />
-      <GTButton size="sm" variant="outlined" @click="frontMatterOpen = !frontMatterOpen">
-        {{ frontMatterOpen ? t("toolbar.metadataHide") : t("toolbar.metadata") }}
-      </GTButton>
-      <GTButton size="sm" variant="outlined" @click="syntaxOpen = !syntaxOpen">
-        {{ syntaxOpen ? t("toolbar.syntaxHide") : t("toolbar.syntax") }}
-      </GTButton>
+    <StartScreen
+      v-if="isEmpty"
+      :dark="isDark"
+      :recent-folders="recentFolders"
+      @open-recent-folder="openRecentFolder"
+    />
 
-      <div class="toolbar__divider" aria-hidden="true" />
-      <LanguageSwitcher />
-      <EditorFontSizeControl />
-      <ThemeSwitcher />
+    <div v-else class="shell__body">
+      <template v-if="!focusMode">
+        <ActivityRail
+          :active="leftPanelOpen ? leftPanel : null"
+          :changed-count="changedFiles.length"
+          @toggle="toggleLeftPanel"
+        />
 
-      <GTOverflowMenu
-        class="toolbar__more"
-        label="⋯"
-        align="right"
-        :items="moreActions"
-        aria-label="Flere handlinger"
-        @select="runCommandById($event.value)"
-      />
-
-      <GitStatusBadge :info="workspaceGitInfo" @show-details="gitDetailsOpen = true" />
-    </header>
-
-    <main class="app-shell__main flex-1">
-      <div
-        class="workspace layout-with-sidebar h-full"
-        :class="{ 'layout-with-sidebar--files-collapsed': !filesSidebarOpen }"
-      >
-        <div class="workspace__editor relative min-h-0 overflow-hidden">
-          <FileTabsBar
-            v-if="!focusMode"
-            :tabs="openTabs"
+        <aside v-if="leftPanelOpen" class="shell__left" :aria-label="t(`panels.${leftPanel}`)">
+          <div v-if="!workspaceRoot" class="shell__no-folder">
+            <strong>{{ t("panels.noFolderTitle") }}</strong>
+            <p class="mh-hint">{{ t("panels.noFolderText") }}</p>
+            <GTButton size="sm" @click="openFolder">{{ t("toolbar.openFolder") }}</GTButton>
+          </div>
+          <FilesPanel
+            v-else-if="leftPanel === 'files'"
+            :key="workspaceRoot"
+            :workspace-root="workspaceRoot"
+            :file-tree="fileTree"
             :active-path="filePath"
+            :loading-path="loadingPath"
             :dirty-paths="dirtyPathMap"
+            :changed-paths="workspaceGitChangedPaths"
+            :favourite-paths="favouritePaths"
+            :favourites="favouritesInTree"
+            :recent-files="recentFiles"
+            :tag="activeTag"
+            :tag-paths="tagPaths"
+            :file-actions="fileActions"
             @select="openFileFromTree"
-            @close="closeTab"
+            @open-recent="openRecentFile"
+            @clear-tag="activeTag = null"
           />
-          <SplitPane :layout="paneLayout">
+          <SearchPanel
+            v-else-if="leftPanel === 'search'"
+            ref="searchRef"
+            v-model:query="searchQuery"
+            :workspace-root="workspaceRoot"
+            :workspace-files="workspaceFiles"
+            :cache-revision="cacheRevision"
+            :get-cached-contents="getCachedContents"
+            :read-sources="readSources"
+            @select="openSearchResult"
+          />
+          <GitPanel
+            v-else-if="leftPanel === 'git'"
+            :info="workspaceGitInfo"
+            :workspace-root="workspaceRoot"
+            :changed-files="changedFiles"
+            :dirty-paths="dirtyPathMap"
+            :contributors="gitContributors"
+            :syncing="gitSyncing"
+            @open-diff="openFileDiff"
+          />
+          <TagsPanel
+            v-else
+            v-model:active="activeTag"
+            :tags="workspaceTags"
+            :loading="tagsLoading"
+            @choose="$event && showLeftPanel('files')"
+          />
+        </aside>
+      </template>
+
+      <main class="shell__main">
+        <DocumentTabs
+          v-if="!focusMode"
+          :tabs="openTabs"
+          :active-path="filePath"
+          :dirty-paths="dirtyPathMap"
+          :document-panel-open="showDocumentPanel"
+          @select="openFileFromTree"
+          @close="closeTab"
+        />
+
+        <div v-if="readOnly" class="shell__read-mode">
+          <GTIcon name="eye" size="sm" />
+          <span>
+            <strong>{{ t("readMode.title") }}</strong> {{ t("readMode.text") }}
+          </span>
+          <GTButton size="sm" variant="outlined" @click="toggleReadOnly">{{ t("readMode.edit") }}</GTButton>
+        </div>
+
+        <div v-if="!hasFile" class="shell__no-file">
+          <h2>{{ t("noDocument.title") }}</h2>
+          <p class="mh-hint">{{ t("noDocument.text") }}</p>
+          <GTButton size="sm" :disabled="!hasWorkspace" @click="openDialog('newFile')">
+            {{ t("files.newFileTitle") }}
+          </GTButton>
+        </div>
+
+        <!-- Kept while no file is open, so the editor is not built again for every first file. -->
+        <div v-show="hasFile" class="shell__document">
+          <SplitPane :layout="visibleLayout">
             <template #left>
               <MarkdownEditor
                 ref="editorRef"
                 :model-value="content"
                 :document-id="documentId"
-                :readonly="previewReadOnly"
-                :spellcheck="spellcheckEnabled"
+                :readonly="readOnly || !hasFile"
+                :spellcheck="preferences.spellcheck"
                 @update:model-value="setContent"
                 @scroll="onEditorScroll"
+                @selection="selection = $event"
                 @image-drop="onImageDrop"
               />
             </template>
@@ -622,66 +743,57 @@ const moreActions = computed<OverflowMenuItem[]>(() =>
                 :workspace-files="workspaceFiles"
                 :current-file-path="filePath"
                 @scroll="onPreviewScroll"
-                @heading-click="onPreviewHeadingClick"
-                @wikilink-click="onPreviewWikilinkClick"
+                @heading-click="goToHeading"
+                @wikilink-click="openWikilink"
+                @wikilink-missing="wikilinkMissing"
               />
             </template>
           </SplitPane>
-          <div v-if="frontMatterOpen" class="workspace__front-matter-overlay">
-            <FrontMatterSidebar v-model:open="frontMatterOpen" :source="content" @apply="setContent" />
-          </div>
-          <div v-if="syntaxOpen && !focusMode" class="workspace__syntax-overlay">
-            <SyntaxSidebar v-model:open="syntaxOpen" />
-          </div>
-          <div v-if="backlinksOpen && !focusMode" class="workspace__backlinks-overlay">
-            <BacklinksSidebar
-              v-model:open="backlinksOpen"
-              :backlinks="backlinks"
-              :loading="backlinksLoading"
-              @select="openFileFromTree"
-            />
-          </div>
-          <div v-if="tagsOpen && !focusMode" class="workspace__tags-overlay">
-            <TagsSidebar
-              v-model:open="tagsOpen"
-              :tags="workspaceTags"
-              :active-tag="activeTagFilter"
-              :loading="tagsLoading"
-              @select="onTagSelect"
-              @clear="clearTagFilter"
-            />
-          </div>
+          <SelectionToolbar
+            v-if="showSelectionToolbar && selection && filePath"
+            :lines="selection"
+            :reference="ai.referenceTo(filePath, selection)"
+          />
         </div>
 
-        <FileTreeSidebar
-          v-if="!focusMode"
-          v-model:open="filesSidebarOpen"
-          :workspace-label="workspaceLabel"
-          :workspace-root="workspaceRoot"
-          :file-tree="fileTree"
-          :active-path="filePath"
-          :loading-path="loadingPath"
-          :dirty-paths="dirtyPathMap"
-          :changed-paths="workspaceGitChangedPaths"
-          :favourite-paths="Object.fromEntries(favouriteFiles.map((path) => [path, true]))"
-          :has-workspace="hasWorkspace"
-          :recent-folders="recentFolders"
-          :recent-files="recentFiles"
-          :cache-revision="cacheRevision"
-          :get-cached-contents="getCachedContents"
-          :tag-filter-paths="tagFilterPaths"
-          @open-folder="openFolder"
-          @open-recent-folder="openRecentFolder"
-          @open-recent-file="openRecentFile"
-          @create-file="newFileOpen = true"
-          @create-folder="onCreateFolderRequest"
-          @select="openFileFromTree"
-          @rename="onRenameRequest"
-          @delete="deleteFile"
-          @toggle-favourite="toggleFavourite"
-        />
-      </div>
-    </main>
+        <template v-if="focusMode">
+          <span class="shell__focus-stats">{{ stats }}</span>
+          <GTButton class="shell__focus-exit" size="sm" variant="secondary" @click="focusMode = false">
+            {{ t("focusMode.exit") }}
+          </GTButton>
+        </template>
+      </main>
+
+      <DocumentPanel
+        v-if="showDocumentPanel && filePath"
+        v-model:tab="documentTab"
+        class="shell__document-panel"
+        :file-path="filePath"
+        :workspace-root="workspaceRoot"
+        :source="content"
+        :readonly="readOnly"
+        :backlinks="backlinks"
+        :backlinks-loading="backlinksLoading"
+        @go-to-heading="goToHeading"
+        @open-file="openFileFromTree"
+        @apply-source="setContent"
+        @open-syntax-guide="openDialog('syntaxGuide')"
+      />
+    </div>
+
+    <StatusBar
+      v-if="!isEmpty && !focusMode"
+      :branch="workspaceGitInfo?.branch ?? null"
+      :changed-count="changedFiles.length"
+      :file-path="filePath"
+      :workspace-root="workspaceRoot"
+      :source="content"
+      :dirty="dirty"
+      :author="fileGitAuthor"
+      :auto-backup="preferences.autoBackup"
+      :font-size="fontSize"
+      :status="status"
+    />
 
     <CommandPalette
       v-model:open="paletteOpen"
@@ -690,207 +802,212 @@ const moreActions = computed<OverflowMenuItem[]>(() =>
       @run="runCommand"
       @open-file="openFileFromTree"
     />
-    <ShortcutsModal :open="shortcutsOpen" :commands="commands" @close="shortcutsOpen = false" />
-    <InstructionsModal
-      :open="instructionsOpen"
-      @close="instructionsOpen = false"
-      @show-shortcuts="openShortcutsFromInstructions"
-    />
+
     <ExternalChangeModal
+      v-if="externalChange && !comparingExternalChange"
       :change="externalChange"
       @reload="reloadExternalChanges"
       @keep="keepExternalChanges"
+      @show-diff="comparingExternalChange = true"
     />
-    <RenameFileModal :target="renameTarget" @close="onRenameClose" @confirm="onRenameConfirm" />
-    <CreateFolderModal
-      :open="createFolderOpen"
-      :default-name="createFolderDefaultName"
-      @close="onCreateFolderClose"
-      @confirm="onCreateFolderConfirm"
-    />
-
-    <NewFileModal
-      :open="newFileOpen"
-      @close="newFileOpen = false"
-      @confirm="onNewFileConfirm"
-    />
-
-    <footer v-if="!focusMode" class="statusbar border-t bg-surface-raised px-4 py-1.5 text-sm">
-      <span class="statusbar__path text-secondary truncate">{{ filePath ?? t("toolbar.untitled") }}</span>
-      <span v-if="dirty" class="statusbar__dirty text-primary">{{ t("toolbar.unsaved") }}</span>
-      <span class="statusbar__stats text-secondary">{{ documentStatsLabel }}</span>
-      <span v-if="fileGitAuthor" class="statusbar__author text-secondary" :title="fileGitAuthor.email">
-        {{ t("git.lastAuthor", { name: fileGitAuthor.name, when: fileGitAuthor.committedRelative }) }}
-      </span>
-      <span class="statusbar__status text-secondary ml-auto">{{ status }}</span>
-    </footer>
     <DiffModal
-      :open="diffOpen"
-      :file-path="filePath"
-      :file-name="currentFileName"
+      v-else-if="externalChange"
+      :file-path="externalChange.path"
       :editor-content="content"
-      :disk-content="currentDiskContent"
-      @close="diffOpen = false"
+      :disk-content="externalChange.content"
+      :has-git="false"
+      initial-mode="disk"
+      @close="comparingExternalChange = false"
     />
-
-    <GitDetailsModal
-      :open="gitDetailsOpen"
-      :info="workspaceGitInfo"
-      :file-author="fileGitAuthor"
-      :contributors="gitContributors"
-      :syncing="gitSyncing"
-      @close="gitDetailsOpen = false"
-      @push="void pushWorkspace()"
-      @pull="void pullWorkspace()"
-    />
-
     <CommitModal
-      :open="commitOpen"
+      v-else-if="dialog === 'commit'"
       :workspace-label="workspaceLabel"
-      :files="commitFilePaths"
+      :files="commitFiles"
       :committing="committing"
-      @close="commitOpen = false"
-      @confirm="onCommitConfirm"
+      @close="closeDialog"
+      @confirm="confirmCommit"
     />
-
-    <button
-      v-if="focusMode"
-      type="button"
-      class="focus-mode-exit"
-      @click="focusMode = false"
+    <DiffModal
+      v-else-if="dialog === 'diff' && filePath"
+      :file-path="filePath"
+      :editor-content="content"
+      :disk-content="diskContentByPath[filePath] ?? ''"
+      :has-git="workspaceGitInfo !== null"
+      :initial-mode="diffMode"
+      @close="closeDialog"
+    />
+    <NewFileModal v-else-if="dialog === 'newFile'" @close="closeDialog" @confirm="confirmNewFile" />
+    <NameDialog
+      v-else-if="dialog === 'newFolder'"
+      key="new-folder"
+      :title="t('files.createFolderTitle')"
+      :label="t('files.createFolderLabel')"
+      :confirm-label="t('files.createFolderConfirm')"
+      :initial-value="suggestNewFolderName()"
+      :width="420"
+      @close="closeDialog"
+      @confirm="confirmNewFolder"
+    />
+    <NameDialog
+      v-else-if="dialog === 'rename'"
+      key="rename"
+      :title="t('files.renameTitle')"
+      :label="t('files.renameLabel')"
+      :confirm-label="t('files.renameConfirm')"
+      :initial-value="relativePath(dialogPath, workspaceRoot)"
+      :hint="t('files.renameHint', { name: basename(dialogPath) })"
+      @close="closeDialog"
+      @confirm="confirmRename"
+    />
+    <PdfModal v-else-if="dialog === 'pdf'" @close="closeDialog" @confirm="confirmPdf" />
+    <SettingsModal
+      v-else-if="dialog === 'settings'"
+      v-model:preferences="preferences"
+      :ai-app-name="ai.appName.value"
+      :example-reference="ai.referenceTo(filePath ?? 'notes/meeting.md', selection ?? { from: 19, to: 23 })"
+      @close="closeDialog"
+      @choose-ai-app="ai.choose"
+      @show-shortcuts="openDialog('shortcuts')"
+      @show-guide="openDialog('guide')"
+    />
+    <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
+    <InstructionsModal
+      v-else-if="dialog === 'guide'"
+      @close="closeDialog"
+      @show-shortcuts="openDialog('shortcuts')"
+    />
+    <AppDialog
+      v-else-if="dialog === 'syntaxGuide'"
+      :title="t('syntax.title')"
+      :width="760"
+      @close="closeDialog"
     >
-      {{ t("toolbar.focusOff") }}
-    </button>
+      <MarkdownGuide :show-header="false" />
+    </AppDialog>
+
+    <GTConfirmDialog
+      :open="dialog === 'delete'"
+      :title="t('files.deleteConfirmTitle')"
+      :message="t('files.deleteConfirmBody', { name: basename(dialogPath) })"
+      :confirm-label="t('files.deleteConfirm')"
+      :cancel-label="t('files.deleteKeep')"
+      destructive
+      @confirm="confirmDelete"
+      @cancel="closeDialog"
+    >
+      <p>{{ t("files.deleteConfirmBody", { name: basename(dialogPath) }) }}</p>
+      <strong v-if="dirtyPathMap[dialogPath]">{{ t("files.deleteDirtyBody") }}</strong>
+    </GTConfirmDialog>
+
+    <NoticeToast :notice="notice" @dismiss="dismiss" />
   </div>
 </template>
 
 <style scoped lang="scss">
-.app-shell {
-  height: 100vh;
-  background: var(--color-background, #f8f8fb);
-  color: var(--color-text, #111118);
-}
-
-.toolbar {
-  min-height: 48px;
-  border-color: var(--color-border-light, #e4e4ec);
-  flex-wrap: wrap;
-  align-content: center;
-}
-
-.toolbar__divider {
-  width: 1px;
-  height: 1.5rem;
-  background: var(--color-border-light, #e4e4ec);
-  flex: 0 0 auto;
-}
-
-.toolbar__more {
-  flex: 0 0 auto;
-}
-
-.statusbar {
+.shell {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  border-color: var(--color-border-light, #e4e4ec);
-}
-
-.statusbar__path {
-  max-width: 40%;
-}
-
-.statusbar__author {
-  max-width: 18rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.app-shell--focus .app-shell__main {
-  flex: 1 1 auto;
-}
-
-.app-shell__main {
-  min-height: 0;
-  overflow: hidden;
-  flex: 1 1 auto;
-}
-
-.workspace__backlinks-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 16;
-  pointer-events: none;
-
-  :deep(.backlinks-aside) {
-    pointer-events: auto;
-  }
-}
-
-.workspace__tags-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 16;
-  pointer-events: none;
-
-  :deep(.tags-aside) {
-    pointer-events: auto;
-  }
-}
-
-.layout-with-sidebar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--mdhaus-files-sidebar-width, 17.5rem);
-  min-height: 0;
+  flex-direction: column;
   height: 100%;
-  overflow: hidden;
-}
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 14px;
 
-.layout-with-sidebar--files-collapsed {
-  --mdhaus-files-sidebar-width: 2.5rem;
-}
+  &__body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
 
-.workspace__editor {
-  min-width: 0;
-  min-height: 0;
-  height: 100%;
-  overflow: hidden;
-}
+  &__left {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    width: 268px;
+    min-height: 0;
+    border-right: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+  }
 
-.workspace__front-matter-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
+  &__no-folder {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px 14px;
+  }
 
-  :deep(.front-matter-aside) {
-    pointer-events: auto;
+  &__main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__document {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__read-mode {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 16px 0;
+    padding: 8px 12px;
+    border-radius: var(--radius-lg);
+    background: var(--color-info-light);
+    font-size: 13px;
+
+    span {
+      flex: 1;
+    }
+  }
+
+  &__no-file {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+  }
+
+  &__focus-exit {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+  }
+
+  &__focus-stats {
+    position: absolute;
+    bottom: 22px;
+    left: 18px;
+    color: var(--color-text-secondary);
+    font-size: 12px;
   }
 }
 
-.workspace__syntax-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
-
-  :deep(.syntax-aside) {
-    pointer-events: auto;
+// The text comes first: the side panels give way when the window gets narrow.
+@media (max-width: 1100px) {
+  .shell__document-panel {
+    display: none;
   }
 }
 
-.focus-mode-exit {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 60;
-  border: 1px solid var(--color-border-light, #e4e4ec);
-  border-radius: 999px;
-  background: var(--color-surface-raised, #fff);
-  padding: 0.45rem 0.85rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+@media (max-width: 820px) {
+  .shell__left {
+    display: none;
+  }
 }
 </style>
