@@ -1138,16 +1138,6 @@ export function useWorkspace() {
 
   onMounted(async () => {
     unlisteners = await Promise.all([
-      listen("menu-open", () => openFile()),
-      listen("menu-open-folder", () => openFolder()),
-      listen("menu-next-file", () => openNextFile()),
-      listen("menu-prev-file", () => openPreviousFile()),
-      listen("menu-save", () => saveFile(false)),
-      listen("menu-save-as", () => saveFile(true)),
-      listen("menu-print", () => printCurrentDocument()),
-      listen("menu-export-html", () => exportCurrentDocumentToHtml()),
-      listen("menu-export-pdf", () => exportCurrentDocumentToPdf()),
-      listen("menu-export-toc", () => exportDocumentToc()),
       listen("workspace-file-changed", (event) =>
         handleWorkspaceFileChanged(event.payload as WorkspaceFileChanged),
       ),

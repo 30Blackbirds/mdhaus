@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { GTButton } from "@grundtone/vue";
+import { GTButton, GTKbd } from "@grundtone/vue";
+import { buildShortcutGroups } from "../commands/shortcuts";
+import type { Command } from "../commands/types";
 import { useI18n } from "../i18n/useI18n";
 
-defineProps<{
+const props = defineProps<{
   open: boolean;
+  commands: readonly Command[];
 }>();
 
 const emit = defineEmits<{
   close: [];
 }>();
 
-const { t, shortcutGroups } = useI18n();
-const groups = computed(() => shortcutGroups());
+const { t, keyNames } = useI18n();
+const groups = computed(() => buildShortcutGroups(props.commands, t));
 </script>
 
 <template>
@@ -29,8 +32,8 @@ const groups = computed(() => shortcutGroups());
         <section v-for="group in groups" :key="group.title" class="shortcuts-modal__group">
           <h3 class="shortcuts-modal__group-title text-sm font-semibold m-0 mb-2">{{ group.title }}</h3>
           <ul class="shortcuts-modal__list">
-            <li v-for="item in group.items" :key="item.keys" class="shortcuts-modal__item">
-              <kbd class="shortcuts-modal__keys">{{ item.keys }}</kbd>
+            <li v-for="item in group.items" :key="item.id" class="shortcuts-modal__item">
+              <GTKbd :keys="item.keys" :key-names="keyNames()" />
               <span class="shortcuts-modal__label text-secondary">{{ item.label }}</span>
             </li>
           </ul>
@@ -90,20 +93,6 @@ const groups = computed(() => shortcutGroups());
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-}
-
-.shortcuts-modal__keys {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 5.5rem;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid var(--color-border-light, #e4e4ec);
-  border-radius: 6px;
-  background: var(--color-surface-alt, #f4f4f8);
-  font-family: var(--font-family-mono, ui-monospace, Menlo, monospace);
-  font-size: 0.75rem;
-  color: var(--color-text, #111118);
 }
 
 .shortcuts-modal__label {

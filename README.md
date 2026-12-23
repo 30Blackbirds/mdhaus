@@ -7,7 +7,7 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 - Side-by-side editor and live preview
 - Resizable split pane
 - File tree sidebar for quick navigation between markdown files
-- Keyboard shortcuts for files, navigation, and panels
+- Command palette (⌘K) and keyboard shortcuts for files, navigation, and panels
 - **Live disk sync** — external changes reload automatically (with conflict prompt when unsaved)
 - **Multi-language UI** — Danish, Swedish, Norwegian, English, German, Spanish
 - Native macOS menus
@@ -67,6 +67,7 @@ Optional: add Apple code-signing secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICAT
 ```
 mdhaus/
 ├── src/                 # Vue frontend
+│   ├── commands/        # Command registry: palette, shortcuts, menus
 │   ├── components/      # Editor, preview, modals, shell
 │   ├── composables/     # Workspace, shortcuts, Tauri integration
 │   ├── lib/             # Markdown renderer, helpers

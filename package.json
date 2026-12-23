@@ -13,7 +13,8 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fixtures": "bun scripts/generate-fixtures.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.8.1",
@@ -22,9 +23,10 @@
     "@codemirror/search": "^6.7.1",
     "@codemirror/state": "^6.5.2",
     "@codemirror/view": "^6.36.5",
-    "@grundtone/core": "^3.3.0",
-    "@grundtone/icons": "^3.3.0",
-    "@grundtone/vue": "^3.3.3",
+    "@grundtone/core": "^3.9.0",
+    "@grundtone/design-system": "^3.10.0",
+    "@grundtone/icons": "^3.10.0",
+    "@grundtone/vue": "^3.10.0",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2",
     "@tauri-apps/plugin-opener": "^2",
