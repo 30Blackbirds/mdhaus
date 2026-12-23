@@ -4,10 +4,15 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 
 ## Features
 
-- Side-by-side editor and live preview
-- Resizable split pane
-- File tree sidebar for quick navigation between markdown files
-- Command palette (⌘K) and keyboard shortcuts for files, navigation, and panels
+- Side-by-side editor and live preview, or one of them alone; drag the divider to resize
+- **Files, search, Git and tags** on the left, one panel at a time
+- **Outline, backlinks, metadata and syntax help** for the open document on the right
+- Command palette (⌘K) that finds every function and file, and shortcuts for the common ones
+- **Copy the path of a file, or send a file or selection to an AI app** such as Claude Desktop,
+  Claude Code, ChatGPT or Cursor. The reference looks like `@notes/meeting.md#L19-23`.
+- Commit, push, pull and compare with the last commit
+- Reading mode that locks the document, and focus mode that shows only the text
+- Light and dark theme
 - **Live disk sync** — external changes reload automatically (with conflict prompt when unsaved)
 - **Multi-language UI** — Danish, Swedish, Norwegian, English, German, Spanish
 - Native macOS menus
@@ -62,13 +67,20 @@ Requires a [GitHub release](https://github.com/KlangHaus/mdhaus/releases) (tag `
 
 Optional: add Apple code-signing secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) for notarized builds without Gatekeeper warnings.
 
+## Sending to an AI app
+
+Press ⇧⌘L, or choose **Send to …** in the menu of a file. Select text first to include the line
+numbers. Under **Settings** (⌘,) you choose the app, and whether Send only copies the reference or
+also opens the file in the app. Claude Code opens in Terminal in the folder instead. mdHaus sends
+nothing over the network: it copies text and asks macOS to open an app on your Mac.
+
 ## Project structure
 
 ```
 mdhaus/
 ├── src/                 # Vue frontend
 │   ├── commands/        # Command registry: palette, shortcuts, menus
-│   ├── components/      # Editor, preview, modals, shell
+│   ├── components/      # AppShell, top bar, panels, editor, preview, dialogs
 │   ├── composables/     # Workspace, shortcuts, Tauri integration
 │   ├── lib/             # Markdown renderer, helpers
 │   └── i18n/            # Locales (da, sv, nb, en, de, es)

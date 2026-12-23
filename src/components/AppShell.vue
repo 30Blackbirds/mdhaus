@@ -434,6 +434,13 @@ function confirmNewFile(template: FileTemplateId) {
   void createNewFile(template);
 }
 
+const deleteMessage = computed(() => {
+  const message = t("files.deleteConfirmBody", { name: basename(dialogPath.value) });
+  return dirtyPathMap.value[dialogPath.value]
+    ? `${message} ${t("files.deleteDirtyBody")}`
+    : message;
+});
+
 function confirmDelete() {
   closeDialog();
   void deleteFile(dialogPath.value);
@@ -888,16 +895,13 @@ onUnmounted(() => {
     <GTConfirmDialog
       :open="dialog === 'delete'"
       :title="t('files.deleteConfirmTitle')"
-      :message="t('files.deleteConfirmBody', { name: basename(dialogPath) })"
+      :message="deleteMessage"
       :confirm-label="t('files.deleteConfirm')"
       :cancel-label="t('files.deleteKeep')"
       destructive
       @confirm="confirmDelete"
       @cancel="closeDialog"
-    >
-      <p>{{ t("files.deleteConfirmBody", { name: basename(dialogPath) }) }}</p>
-      <strong v-if="dirtyPathMap[dialogPath]">{{ t("files.deleteDirtyBody") }}</strong>
-    </GTConfirmDialog>
+    />
 
     <NoticeToast :notice="notice" @dismiss="dismiss" />
   </div>

@@ -291,4 +291,11 @@ const segments = computed(() => [
     height: 30px;
   }
 }
+
+// The tab and the Save button also show unsaved changes; the file name needs the room more.
+@media (max-width: 1100px) {
+  .top-bar .mh-unsaved-badge {
+    display: none;
+  }
+}
 </style>

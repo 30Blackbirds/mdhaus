@@ -135,10 +135,6 @@ function joinPath(root: string, name: string): string {
   return root.endsWith("/") ? `${root}${name}` : `${root}/${name}`;
 }
 
-/** Pick the first free untitled.md, untitled-1.md, … path under a folder. */
-export function nextUntitledPath(root: string, existingPaths: string[]): string {
-  return nextAvailablePath(root, existingPaths, "untitled.md");
-}
 
 /** Pick the first free path for a filename, appending -1, -2, … before the extension when needed. */
 export function nextAvailablePath(root: string, existingPaths: string[], fileName: string): string {
