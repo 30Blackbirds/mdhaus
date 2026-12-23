@@ -20,6 +20,8 @@ const externalUpdate = Annotation.define<boolean>();
 const props = withDefaults(
   defineProps<{
     modelValue: string;
+    /** Changes when another document is opened. Each document gets its own undo history. */
+    documentId: number;
     readonly?: boolean;
     spellcheck?: boolean;
   }>(),
@@ -120,6 +122,36 @@ defineExpose({
   },
 });
 
+function createState(doc: string) {
+  return EditorState.create({
+    doc,
+    extensions: [
+      lineNumbers(),
+      history(),
+      markdown({ base: markdownLanguage, codeLanguages: languages }),
+      search({ top: true }),
+      keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
+      EditorView.lineWrapping,
+      editabilityCompartment.of([
+        EditorState.readOnly.of(!!props.readonly),
+        EditorView.editable.of(!props.readonly),
+      ]),
+      spellcheckCompartment.of(
+        EditorView.contentAttributes.of({
+          spellcheck: props.spellcheck ? "true" : "false",
+        }),
+      ),
+      themeCompartment.of(createEditorTheme(fontSize.value)),
+      EditorView.updateListener.of((update) => {
+        const isExternal = update.transactions.some((tr) => tr.annotation(externalUpdate));
+        if (update.docChanged && !isExternal) {
+          emit("update:modelValue", update.state.doc.toString());
+        }
+      }),
+    ],
+  });
+}
+
 onMounted(() => {
   if (!host.value) {
     return;
@@ -127,33 +159,7 @@ onMounted(() => {
 
   view = new EditorView({
     parent: host.value,
-    state: EditorState.create({
-      doc: props.modelValue,
-      extensions: [
-        lineNumbers(),
-        history(),
-        markdown({ base: markdownLanguage, codeLanguages: languages }),
-        search({ top: true }),
-        keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
-        EditorView.lineWrapping,
-        editabilityCompartment.of([
-          EditorState.readOnly.of(!!props.readonly),
-          EditorView.editable.of(!props.readonly),
-        ]),
-        spellcheckCompartment.of(
-          EditorView.contentAttributes.of({
-            spellcheck: props.spellcheck ? "true" : "false",
-          }),
-        ),
-        themeCompartment.of(createEditorTheme(fontSize.value)),
-        EditorView.updateListener.of((update) => {
-          const isExternal = update.transactions.some((tr) => tr.annotation(externalUpdate));
-          if (update.docChanged && !isExternal) {
-            emit("update:modelValue", update.state.doc.toString());
-          }
-        }),
-      ],
-    }),
+    state: createState(props.modelValue),
   });
 
   const scroller = view.scrollDOM;
@@ -162,9 +168,15 @@ onMounted(() => {
 });
 
 watch(
-  () => props.modelValue,
-  (value) => {
+  () => [props.documentId, props.modelValue] as const,
+  ([id, value], [previousId]) => {
     if (!view) {
+      return;
+    }
+
+    if (id !== previousId) {
+      // A new state, not an edit: undo must never bring back the previous document's text.
+      view.setState(createState(value));
       return;
     }
 

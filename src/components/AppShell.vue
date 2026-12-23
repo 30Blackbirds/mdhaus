@@ -76,6 +76,7 @@ const {
   renameFile,
   saveFile,
   setContent,
+  documentId,
   status,
   title,
   workspaceLabel,
@@ -581,6 +582,7 @@ function onMoreActionSelect(item: OverflowMenuItem) {
               <MarkdownEditor
                 ref="editorRef"
                 :model-value="content"
+                :document-id="documentId"
                 :readonly="previewReadOnly"
                 :spellcheck="spellcheckEnabled"
                 @update:model-value="setContent"

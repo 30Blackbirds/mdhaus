@@ -106,6 +106,8 @@ export function useWorkspace() {
   const workspaceRoot = ref<string | null>(null);
   const fileTree = shallowRef<FileTreeNode[]>([]);
   const dirty = ref(false);
+  /** Changes when another document is opened, but not when the open one is saved or renamed. */
+  const documentId = ref(0);
   const status = ref("");
   const loadingPath = ref<string | null>(null);
   const externalChange = ref<ExternalChange | null>(null);
@@ -228,9 +230,14 @@ export function useWorkspace() {
     return `# ${t("welcome.title")}\n\n${t("welcome.body")}\n`;
   }
 
+  function showDocument(path: string | null, text: string) {
+    filePath.value = path;
+    content.value = text;
+    documentId.value += 1;
+  }
+
   function resetWelcome() {
-    content.value = buildWelcomeContent();
-    filePath.value = null;
+    showDocument(null, buildWelcomeContent());
     dirty.value = false;
   }
 
@@ -491,8 +498,7 @@ export function useWorkspace() {
       contentCache.set(doc.path, doc.content);
       diskContentByPath.value = { ...diskContentByPath.value, [doc.path]: doc.content };
       bumpCacheRevision();
-      filePath.value = doc.path;
-      content.value = doc.content;
+      showDocument(doc.path, doc.content);
       dirty.value = false;
       addToOpenTabs(doc.path);
       touchRecentFile(doc.path);
@@ -538,8 +544,7 @@ export function useWorkspace() {
 
     try {
       if (contentCache.has(path)) {
-        content.value = contentCache.get(path) ?? "";
-        filePath.value = path;
+        showDocument(path, contentCache.get(path) ?? "");
         dirty.value = isDirtyPath(path);
         addToOpenTabs(path);
         touchRecentFile(path);
@@ -554,8 +559,7 @@ export function useWorkspace() {
       contentCache.set(path, doc.content);
       diskContentByPath.value = { ...diskContentByPath.value, [path]: doc.content };
       bumpCacheRevision();
-      content.value = doc.content;
-      filePath.value = path;
+      showDocument(path, doc.content);
       dirty.value = false;
       addToOpenTabs(path);
       touchRecentFile(doc.path);
@@ -1170,6 +1174,7 @@ export function useWorkspace() {
     content,
     dirty,
     dirtyPathMap,
+    documentId,
     externalChange,
     filePath,
     fileTree,
