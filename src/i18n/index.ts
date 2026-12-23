@@ -11,11 +11,10 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
   type MessageSchema,
-  type ShortcutGroup,
   type InstructionSection,
 } from "./types";
 
-const messages: Record<Locale, MessageSchema> = { da, sv, nb, en, de, es };
+export const messages: Record<Locale, MessageSchema> = { da, sv, nb, en, de, es };
 
 function loadPersistedLocale(): Locale {
   const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
@@ -59,7 +58,8 @@ export interface I18nContext {
   locale: ReturnType<typeof ref<Locale>>;
   t: (key: string, params?: Record<string, string | number>) => string;
   setLocale: (next: Locale) => void;
-  shortcutGroups: () => ShortcutGroup[];
+  /** Spoken names of the arrow keys, for GTKbd. */
+  keyNames: () => Record<string, string>;
   instructionSections: () => InstructionSection[];
 }
 
@@ -89,31 +89,11 @@ function setLocale(next: Locale) {
 
 document.documentElement.lang = locale.value === "nb" ? "nb" : locale.value;
 
-function shortcutGroups(): ShortcutGroup[] {
-  return [
-    {
-      title: translate("shortcuts.files"),
-      items: [
-        { keys: "⌘O", label: translate("shortcuts.openFile") },
-        { keys: "⌘⇧O", label: translate("shortcuts.openFolder") },
-        { keys: "⌘S", label: translate("shortcuts.save") },
-        { keys: "⌘⇧S", label: translate("shortcuts.saveAs") },
-        { keys: "⌘P", label: translate("shortcuts.print") },
-        { keys: "⌥⌘↓", label: translate("shortcuts.nextFile") },
-        { keys: "⌥⌘↑", label: translate("shortcuts.prevFile") },
-      ],
-    },
-    {
-      title: translate("shortcuts.view"),
-      items: [
-        { keys: "⌘F", label: translate("shortcuts.find") },
-        { keys: "⌘\\", label: translate("shortcuts.toggleSyntax") },
-        { keys: "⇧↩", label: translate("shortcuts.toggleFocus") },
-        { keys: "⌘/", label: translate("shortcuts.showShortcuts") },
-        { keys: "Esc", label: translate("shortcuts.closePanel") },
-      ],
-    },
-  ];
+function keyNames(): Record<string, string> {
+  return {
+    up: translate("commands.keyNames.up"),
+    down: translate("commands.keyNames.down"),
+  };
 }
 
 function instructionSections(): InstructionSection[] {
@@ -131,7 +111,7 @@ export function createI18n(): I18nContext {
     locale,
     t: translate,
     setLocale,
-    shortcutGroups,
+    keyNames,
     instructionSections,
   };
 }

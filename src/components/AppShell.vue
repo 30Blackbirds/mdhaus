@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { GTButton, GTOverflowMenu, type OverflowMenuItem } from "@grundtone/vue";
+import { GTButton, GTOverflowMenu, useTheme, type OverflowMenuItem } from "@grundtone/vue";
 import ExternalChangeModal from "./ExternalChangeModal.vue";
 import FileTreeSidebar from "./FileTreeSidebar.vue";
 import FrontMatterSidebar from "./FrontMatterSidebar.vue";
@@ -20,6 +20,7 @@ import RenameFileModal from "./RenameFileModal.vue";
 import CreateFolderModal from "./CreateFolderModal.vue";
 import NewFileModal from "./NewFileModal.vue";
 import type { FileTemplateId } from "../lib/fileTemplates";
+import CommandPalette from "./CommandPalette.vue";
 import ShortcutsModal from "./ShortcutsModal.vue";
 import SyntaxSidebar from "./SyntaxSidebar.vue";
 import SplitPane from "./SplitPane.vue";
@@ -28,6 +29,9 @@ import BacklinksSidebar from "./BacklinksSidebar.vue";
 import DiffModal from "./DiffModal.vue";
 import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
 import TagsSidebar from "./TagsSidebar.vue";
+import { createCommands, MORE_MENU_COMMANDS, NATIVE_MENU_COMMANDS } from "../commands/registry";
+import { commandLabel, isCommandEnabled, runCommand } from "../commands/types";
+import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useWorkspace } from "../composables/useWorkspace";
 import { formatDocumentStats, getDocumentStats } from "../lib/documentStats";
@@ -42,7 +46,10 @@ import { loadPaneLayout, savePaneLayout, type PaneLayout } from "../types/layout
 import { loadPreferences, savePreferences } from "../types/preferences";
 import { useI18n } from "../i18n/useI18n";
 
-const { t } = useI18n();
+const { t, setLocale } = useI18n();
+const { setMode } = useTheme();
+const { canIncreaseFontSize, canDecreaseFontSize, increaseFontSize, decreaseFontSize } =
+  useEditorFontSize();
 
 const {
   content,
@@ -104,6 +111,7 @@ const {
 
 const syntaxOpen = ref(false);
 const frontMatterOpen = ref(false);
+const paletteOpen = ref(false);
 const shortcutsOpen = ref(false);
 const instructionsOpen = ref(false);
 const paneLayout = ref<PaneLayout>(loadPaneLayout());
@@ -256,58 +264,6 @@ const documentStatsLabel = computed(() =>
   formatDocumentStats(getDocumentStats(content.value), t),
 );
 const hasWorkspace = computed(() => workspaceRoot.value !== null);
-
-let menuUnlisteners: UnlistenFn[] = [];
-
-onMounted(async () => {
-  menuUnlisteners = await Promise.all([
-    listen("menu-toggle-syntax", () => {
-      syntaxOpen.value = !syntaxOpen.value;
-    }),
-    listen("menu-instructions", () => {
-      instructionsOpen.value = true;
-    }),
-  ]);
-});
-
-onUnmounted(() => {
-  menuUnlisteners.forEach((unlisten) => unlisten());
-});
-
-useKeyboardShortcuts(
-  {
-    openFile,
-    openFolder,
-    saveFile: () => saveFile(false),
-    saveAs: () => saveFile(true),
-    printDocument: printCurrentDocument,
-    openNextFile,
-    openPreviousFile,
-    toggleSyntax: () => {
-      syntaxOpen.value = !syntaxOpen.value;
-    },
-    toggleFocusMode,
-    openFind: () => {
-      editorRef.value?.openSearch();
-    },
-    showShortcuts: () => {
-      shortcutsOpen.value = true;
-    },
-    closeOverlay: () => {
-      shortcutsOpen.value = false;
-      syntaxOpen.value = false;
-      frontMatterOpen.value = false;
-      instructionsOpen.value = false;
-      diffOpen.value = false;
-      gitDetailsOpen.value = false;
-      commitOpen.value = false;
-      if (focusMode.value) {
-        focusMode.value = false;
-      }
-    },
-  },
-  { syntaxOpen, shortcutsOpen, instructionsOpen, frontMatterOpen, focusMode, diffOpen, commitOpen },
-);
 
 watch(title, (value) => {
   getCurrentWindow().setTitle(value).catch(() => undefined);
@@ -465,60 +421,129 @@ async function onImageDrop(file: File) {
   }
 }
 
-const moreActions = computed(() => [
-  { label: t("toolbar.saveAs"), value: "saveAs" },
-  ...(canCommitWorkspace.value ? [{ label: t("git.commit"), value: "gitCommit" }] : []),
-  { label: t("toolbar.print"), value: "print" },
-  { label: t("toolbar.exportHtml"), value: "exportHtml" },
-  { label: t("toolbar.exportPdf"), value: "exportPdf" },
-  { label: t("toolbar.exportToc"), value: "exportToc" },
-  { label: previewReadOnly.value ? t("toolbar.readOnlyOff") : t("toolbar.readOnly"), value: "toggleReadOnly" },
-  { label: focusMode.value ? t("toolbar.focusOff") : t("toolbar.focus"), value: "toggleFocus" },
-  { label: t("toolbar.showDiff"), value: "showDiff" },
-  { label: backlinksOpen.value ? t("backlinks.hide") : t("backlinks.show"), value: "toggleBacklinks" },
-  { label: tagsOpen.value ? t("tags.hide") : t("tags.show"), value: "toggleTags" },
-  { label: spellcheckEnabled.value ? t("toolbar.spellcheckOff") : t("toolbar.spellcheck"), value: "toggleSpellcheck" },
-  { label: autoBackupEnabled.value ? t("toolbar.autoBackupOff") : t("toolbar.autoBackup"), value: "toggleAutoBackup" },
-  { label: t("toolbar.instructions"), value: "instructions" },
-  { label: t("toolbar.shortcuts"), value: "shortcuts" },
-]);
-
-function onMoreActionSelect(item: OverflowMenuItem) {
-  if (item.value === "saveAs") {
-    void saveFile(true);
-  } else if (item.value === "gitCommit") {
-    openCommitModal();
-  } else if (item.value === "print") {
-    void printCurrentDocument();
-  } else if (item.value === "exportHtml") {
-    void exportCurrentDocumentToHtml();
-  } else if (item.value === "exportPdf") {
-    void exportCurrentDocumentToPdf();
-  } else if (item.value === "exportToc") {
-    void exportDocumentToc();
-  } else if (item.value === "toggleReadOnly") {
-    togglePreviewReadOnly();
-  } else if (item.value === "toggleFocus") {
-    toggleFocusMode();
-  } else if (item.value === "showDiff") {
-    toggleDiffView();
-  } else if (item.value === "toggleBacklinks") {
-    backlinksOpen.value = !backlinksOpen.value;
-    if (backlinksOpen.value) {
-      void refreshBacklinks();
-    }
-  } else if (item.value === "toggleTags") {
-    tagsOpen.value = !tagsOpen.value;
-  } else if (item.value === "toggleSpellcheck") {
-    spellcheckEnabled.value = !spellcheckEnabled.value;
-  } else if (item.value === "toggleAutoBackup") {
-    autoBackupEnabled.value = !autoBackupEnabled.value;
-  } else if (item.value === "instructions") {
-    instructionsOpen.value = true;
-  } else if (item.value === "shortcuts") {
-    shortcutsOpen.value = true;
+function toggleBacklinks() {
+  backlinksOpen.value = !backlinksOpen.value;
+  if (backlinksOpen.value) {
+    void refreshBacklinks();
   }
 }
+
+/** Esc closes one thing at a time, topmost first. */
+function closeOverlay(): boolean {
+  const overlays = [
+    paletteOpen,
+    commitOpen,
+    diffOpen,
+    gitDetailsOpen,
+    shortcutsOpen,
+    instructionsOpen,
+    focusMode,
+    syntaxOpen,
+    frontMatterOpen,
+  ];
+  const topmost = overlays.find((overlay) => overlay.value);
+  if (!topmost) {
+    return false;
+  }
+
+  topmost.value = false;
+  return true;
+}
+
+const commands = createCommands({
+  hasFile: computed(() => filePath.value !== null),
+  hasWorkspace,
+  hasGitRepo: computed(() => workspaceGitInfo.value !== null),
+  canCommit: canCommitWorkspace,
+  gitIdle: computed(() => gitSyncing.value === null),
+  canIncreaseFontSize,
+  canDecreaseFontSize,
+  focusMode,
+  readOnly: previewReadOnly,
+  backlinksOpen,
+  paneLayout,
+  filesSidebarOpen,
+  frontMatterOpen,
+  syntaxOpen,
+  tagsOpen,
+  spellcheck: spellcheckEnabled,
+  autoBackup: autoBackupEnabled,
+  gitDetailsOpen,
+  instructionsOpen,
+  shortcutsOpen,
+  paletteOpen,
+  newFile: () => {
+    newFileOpen.value = true;
+  },
+  openFile,
+  save: () => saveFile(false),
+  saveAs: () => saveFile(true),
+  openNextFile,
+  openPreviousFile,
+  openFolder,
+  newFolder: onCreateFolderRequest,
+  find: () => editorRef.value?.openSearch(),
+  toggleReadOnly: togglePreviewReadOnly,
+  toggleFocusMode,
+  toggleBacklinks,
+  showDiff: toggleDiffView,
+  commit: openCommitModal,
+  push: pushWorkspace,
+  pull: pullWorkspace,
+  print: printCurrentDocument,
+  exportHtml: exportCurrentDocumentToHtml,
+  exportPdf: exportCurrentDocumentToPdf,
+  exportToc: exportDocumentToc,
+  increaseFontSize,
+  decreaseFontSize,
+  setTheme: setMode,
+  setLocale,
+  closeOverlay,
+});
+
+function runCommandById(id: string | undefined) {
+  const command = commands.find((candidate) => candidate.id === id);
+  if (command) {
+    runCommand(command);
+  }
+}
+
+useKeyboardShortcuts(commands, (command) => {
+  // The palette is modal: while it is open only its own keys (⌘K, Esc) do anything.
+  const blocked = paletteOpen.value && command.palette !== false;
+  return blocked || runCommand(command);
+});
+
+let menuUnlisteners: UnlistenFn[] = [];
+
+onMounted(async () => {
+  menuUnlisteners = await Promise.all(
+    Object.entries(NATIVE_MENU_COMMANDS).map(([event, id]) =>
+      listen(event, () => runCommandById(id)),
+    ),
+  );
+});
+
+onUnmounted(() => {
+  menuUnlisteners.forEach((unlisten) => unlisten());
+});
+
+const paletteFiles = computed(() =>
+  workspaceFiles.value.map((path) => ({
+    path,
+    name: basename(path),
+    relativePath: workspaceRelativePath(path),
+  })),
+);
+
+const moreActions = computed<OverflowMenuItem[]>(() =>
+  MORE_MENU_COMMANDS.flatMap((id) => {
+    const command = commands.find((candidate) => candidate.id === id);
+    return command && isCommandEnabled(command)
+      ? [{ label: commandLabel(command, t), value: id }]
+      : [];
+  }),
+);
 </script>
 
 <template>
@@ -556,7 +581,7 @@ function onMoreActionSelect(item: OverflowMenuItem) {
         align="right"
         :items="moreActions"
         aria-label="Flere handlinger"
-        @select="onMoreActionSelect"
+        @select="runCommandById($event.value)"
       />
 
       <GitStatusBadge :info="workspaceGitInfo" @show-details="gitDetailsOpen = true" />
@@ -656,7 +681,14 @@ function onMoreActionSelect(item: OverflowMenuItem) {
       </div>
     </main>
 
-    <ShortcutsModal :open="shortcutsOpen" @close="shortcutsOpen = false" />
+    <CommandPalette
+      v-model:open="paletteOpen"
+      :commands="commands"
+      :files="paletteFiles"
+      @run="runCommand"
+      @open-file="openFileFromTree"
+    />
+    <ShortcutsModal :open="shortcutsOpen" :commands="commands" @close="shortcutsOpen = false" />
     <InstructionsModal
       :open="instructionsOpen"
       @close="instructionsOpen = false"
