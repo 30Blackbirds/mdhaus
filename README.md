@@ -9,6 +9,9 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 - File tree sidebar for quick navigation between markdown files
 - Command palette (⌘K) and keyboard shortcuts for files, navigation, and panels
 - **Live disk sync** — external changes reload automatically (with conflict prompt when unsaved)
+- **Asks before you lose text** — closing the window or quitting with unsaved changes lets you save,
+  close without saving, or go back
+- **Optional automatic backup** before each save (see [Backups](#backups))
 - **Multi-language UI** — Danish, Swedish, Norwegian, English, German, Spanish
 - Native macOS menus
 - Rust file I/O and filesystem watching via Tauri
@@ -61,6 +64,16 @@ Requires a [GitHub release](https://github.com/KlangHaus/mdhaus/releases) (tag `
 5. Push `homebrew-tap/` to [KlangHaus/homebrew-tap](https://github.com/KlangHaus/homebrew-tap).
 
 Optional: add Apple code-signing secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) for notarized builds without Gatekeeper warnings.
+
+## Backups
+
+Turn on **Enable auto-backup** in the "…" menu. mdHaus then copies a file to `.open-mdhaus-backup/`
+before it is overwritten. The folder is at the root of the Git repository, or next to the file when
+there is none. Git ignores it, and it is not shown in the file tree.
+
+Each copy has the time in UTC in its name, such as `notes.2026-12-23T140509.123Z.md`. The newest 20
+copies of a file are kept, and the first copy of each day for the 30 latest days. To get a text back,
+open the copy in Finder or a terminal and copy it into your file.
 
 ## Project structure
 

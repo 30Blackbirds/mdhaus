@@ -211,6 +211,13 @@ const da: MessageSchema = {
       "open mdHaus er en markdown-editor med live preview, fil-browser og automatisk synkronisering fra disk.",
     showShortcuts: "Vis genvejstaster",
   },
+  unsavedChanges: {
+    title: "Vil du gemme, før du lukker?",
+    body: "Der er ændringer, som ikke er gemt i:",
+    save: "Gem og luk",
+    discard: "Luk uden at gemme",
+    cancel: "Annullér",
+  },
   externalChange: {
     title: "Fil ændret på disk",
     body: "{name} er blevet ændret uden for open mdHaus. Du har ugemte ændringer i editoren.",
@@ -310,6 +317,7 @@ const da: MessageSchema = {
     saving: "Gemmer…",
     savedFile: "Gemte {name}",
     saveFailed: "Kunne ikke gemme: {error}",
+    backupFailed: "Gemte {name}, men backuppen mislykkedes: {error}",
     printing: "Forbereder udskrift…",
     printEmpty: "Intet at udskrive.",
     printed: "Sendte {name} til udskrift.",

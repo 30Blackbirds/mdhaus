@@ -40,7 +40,14 @@ fn should_skip_watch_path(path: &Path) -> bool {
         let name = component.as_os_str().to_string_lossy();
         matches!(
             name.as_ref(),
-            ".git" | ".idea" | ".vscode" | "node_modules" | "target" | "dist" | "src-tauri"
+            ".git"
+                | ".idea"
+                | ".vscode"
+                | "node_modules"
+                | "target"
+                | "dist"
+                | "src-tauri"
+                | crate::backup::BACKUP_DIR
         )
     })
 }

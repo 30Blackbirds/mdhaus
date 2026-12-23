@@ -202,6 +202,13 @@ export interface MessageSchema {
     instructionsIntro: string;
     showShortcuts: string;
   };
+  unsavedChanges: {
+    title: string;
+    body: string;
+    save: string;
+    discard: string;
+    cancel: string;
+  };
   externalChange: {
     title: string;
     body: string;
@@ -281,6 +288,7 @@ export interface MessageSchema {
     saving: string;
     savedFile: string;
     saveFailed: string;
+    backupFailed: string;
     printing: string;
     printEmpty: string;
     printed: string;

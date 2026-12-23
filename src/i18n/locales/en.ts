@@ -211,6 +211,13 @@ const en: MessageSchema = {
       "open mdHaus is a markdown editor with live preview, file browser, and automatic disk sync.",
     showShortcuts: "Show keyboard shortcuts",
   },
+  unsavedChanges: {
+    title: "Save before closing?",
+    body: "These have changes that are not saved:",
+    save: "Save and close",
+    discard: "Close without saving",
+    cancel: "Cancel",
+  },
   externalChange: {
     title: "File changed on disk",
     body: "{name} was changed outside open mdHaus. You have unsaved changes in the editor.",
@@ -310,6 +317,7 @@ const en: MessageSchema = {
     saving: "Saving…",
     savedFile: "Saved {name}",
     saveFailed: "Save failed: {error}",
+    backupFailed: "Saved {name}, but the backup failed: {error}",
     printing: "Preparing print…",
     printEmpty: "Nothing to print.",
     printed: "Sent {name} to print.",

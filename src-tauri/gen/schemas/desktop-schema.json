@@ -345,6 +345,12 @@
       "description": "Permission identifier",
       "oneOf": [
         {
+          "description": "Enables the commands that ask before unsaved changes are lost.",
+          "type": "string",
+          "const": "allow-close-guard",
+          "markdownDescription": "Enables the commands that ask before unsaved changes are lost."
+        },
+        {
           "description": "Enables the create_markdown_folder command.",
           "type": "string",
           "const": "allow-create-markdown-folder",

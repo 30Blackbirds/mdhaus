@@ -211,6 +211,13 @@ const de: MessageSchema = {
       "open mdHaus ist ein Markdown-Editor mit Live-Vorschau, Dateibrowser und automatischer Festplattensynchronisierung.",
     showShortcuts: "Tastenkürzel anzeigen",
   },
+  unsavedChanges: {
+    title: "Vor dem Schließen speichern?",
+    body: "Hier gibt es nicht gespeicherte Änderungen:",
+    save: "Speichern und schließen",
+    discard: "Schließen ohne zu speichern",
+    cancel: "Abbrechen",
+  },
   externalChange: {
     title: "Datei auf der Festplatte geändert",
     body: "{name} wurde außerhalb von open mdHaus geändert. Du hast ungespeicherte Änderungen im Editor.",
@@ -310,6 +317,7 @@ const de: MessageSchema = {
     saving: "Wird gespeichert…",
     savedFile: "{name} gespeichert",
     saveFailed: "Speichern fehlgeschlagen: {error}",
+    backupFailed: "{name} gespeichert, aber die Sicherung ist fehlgeschlagen: {error}",
     printing: "Druck wird vorbereitet…",
     printEmpty: "Nichts zum Drucken.",
     printed: "{name} zum Drucken gesendet.",
