@@ -29,6 +29,8 @@ function findCommand(id: string): Command | undefined {
 
 async function onSelect(item: CommandPaletteItem) {
   // The dialog hands focus back when it closes; a command that moves focus must run after that.
+  // The select event comes before the dialog closes itself, so close it here and wait.
+  open.value = false;
   await nextTick();
 
   const path = paletteItemFilePath(item.id);

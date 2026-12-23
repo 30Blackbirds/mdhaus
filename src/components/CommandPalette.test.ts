@@ -94,4 +94,17 @@ describe("CommandPalette", () => {
     await press(input(), "Enter");
     expect(openFile).toHaveBeenCalledWith(files[0].path);
   });
+
+  it("lets a command keep the focus it takes", async () => {
+    const editor = document.querySelector<HTMLElement>("#editor")!;
+    editor.tabIndex = 0;
+    const search = document.body.appendChild(document.createElement("input"));
+    save.mockImplementationOnce(() => search.focus());
+
+    editor.focus();
+    await openWith("gem");
+    await press(input(), "Enter");
+    expect(save).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(search);
+  });
 });
