@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Annotation, Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
@@ -14,6 +14,8 @@ const { fontSize } = useEditorFontSize();
 const themeCompartment = new Compartment();
 const editabilityCompartment = new Compartment();
 const spellcheckCompartment = new Compartment();
+/** Marks text that came in through `modelValue`, so it is not sent back as a user edit. */
+const externalUpdate = Annotation.define<boolean>();
 
 const props = withDefaults(
   defineProps<{
@@ -145,7 +147,8 @@ onMounted(() => {
         ),
         themeCompartment.of(createEditorTheme(fontSize.value)),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
+          const isExternal = update.transactions.some((tr) => tr.annotation(externalUpdate));
+          if (update.docChanged && !isExternal) {
             emit("update:modelValue", update.state.doc.toString());
           }
         }),
@@ -169,6 +172,7 @@ watch(
     if (current !== value) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
+        annotations: externalUpdate.of(true),
       });
     }
   },
