@@ -1,6 +1,8 @@
+import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { GT_ICON_REGISTRY_KEY, GrundtoneThemeProvider } from "@grundtone/vue";
 import { iconRegistry } from "@grundtone/icons";
+import { EditorView } from "@codemirror/view";
 import { createApp, h, type App } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fixture from "../commands/fixtures/files.da.seed-42.json";
@@ -13,6 +15,7 @@ const [FIRST, SECOND] = NAMES as [string, string];
 
 let app: App;
 let disk: Record<string, string>;
+let closed: boolean;
 
 function handle(command: string, args: Record<string, string>): unknown {
   switch (command) {
@@ -29,6 +32,9 @@ function handle(command: string, args: Record<string, string>): unknown {
       return { path: args.path, content: disk[args.path!] };
     case "delete_markdown_path":
       delete disk[args.path!];
+      return null;
+    case "close_window":
+      closed = true;
       return null;
     case "read_workspace_git_changed_paths":
     case "read_workspace_git_contributors":
@@ -64,6 +70,7 @@ const topBar = () => document.querySelector(".top-bar");
 
 beforeEach(() => {
   localStorage.clear();
+  closed = false;
   localStorage.setItem("open-mdhaus-locale", "en");
   disk = Object.fromEntries(NAMES.map((name) => [`${ROOT}/${name}`, `# ${name}\n\nVerse\n`]));
   mockWindows("main");
@@ -128,5 +135,22 @@ describe("AppShell", () => {
     await vi.waitUntil(() => topBar() !== null);
     expect(document.querySelector(".top-bar [aria-pressed=true], .top-bar [aria-checked=true]")!.textContent)
       .toContain("Split");
+  });
+
+  it("asks before it closes with unsaved changes, also while another dialog is open", async () => {
+    await openFirstFile();
+    const editor = EditorView.findFromDOM(document.querySelector<HTMLElement>(".cm-editor")!)!;
+    editor.dispatch({ changes: { from: 0, insert: "New line " }, userEvent: "input.type" });
+    press(",", { metaKey: true });
+    await vi.waitUntil(dialog);
+
+    await emit("confirm-close");
+    const save = await vi.waitUntil(() => byText("[role=dialog] button", "Save and close"));
+    const question = save.closest("[role=dialog]")!;
+    expect(question.textContent).toContain(FIRST);
+    await vi.waitUntil(() => question.contains(document.activeElement));
+
+    await click("[role=dialog] button", "Close without saving");
+    await vi.waitUntil(() => closed);
   });
 });

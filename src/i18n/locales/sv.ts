@@ -207,6 +207,13 @@ const sv: MessageSchema = {
     showShortcuts: "Visa tangentbordsgenvägar",
     cancel: "Avbryt",
   },
+  unsavedChanges: {
+    title: "Vill du spara innan du stänger?",
+    body: "Här finns ändringar som inte är sparade:",
+    save: "Spara och stäng",
+    discard: "Stäng utan att spara",
+    cancel: "Avbryt",
+  },
   externalChange: {
     title: "Filen har ändrats på disken",
     body: "{name} har ändrats utanför mdHaus medan du har osparade ändringar. Välj om du vill läsa in från disken eller behålla det du skrivit.",
@@ -290,6 +297,7 @@ const sv: MessageSchema = {
     saving: "Sparar…",
     savedFile: "Sparade {name}",
     saveFailed: "Kunde inte spara: {error}",
+    backupFailed: "Sparade {name}, men säkerhetskopian misslyckades: {error}",
     printing: "Förbereder utskrift…",
     printEmpty: "Inget att skriva ut.",
     printed: "Skickade {name} till utskrift.",
@@ -408,7 +416,8 @@ const sv: MessageSchema = {
     writing: "Skrivande och säkerhet",
     spellcheck: "Stavningskontroll i editorn",
     autoBackup: "Auto-backup före sparande",
-    autoBackupHint: "Kopierar filen till .open-mdhaus-backup/ innan den skrivs över.",
+    autoBackupHint:
+      "Kopierar filen till .open-mdhaus-backup/ innan den skrivs över. Flera kopior sparas.",
   },
   pdf: {
     title: "Exportera PDF",

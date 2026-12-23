@@ -14,6 +14,9 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 - Reading mode that locks the document, and focus mode that shows only the text
 - Light and dark theme
 - **Live disk sync** — external changes reload automatically (with conflict prompt when unsaved)
+- **Asks before you lose text** — closing the window or quitting with unsaved changes lets you save,
+  close without saving, or go back
+- **Optional automatic backup** before each save (see [Backups](#backups))
 - **Multi-language UI** — Danish, Swedish, Norwegian, English, German, Spanish
 - Native macOS menus
 - Rust file I/O and filesystem watching via Tauri
@@ -73,6 +76,16 @@ Press ⇧⌘L, or choose **Send to …** in the menu of a file. Select text firs
 numbers. Under **Settings** (⌘,) you choose the app, and whether Send only copies the reference or
 also opens the file in the app. Claude Code opens in Terminal in the folder instead. mdHaus sends
 nothing over the network: it copies text and asks macOS to open an app on your Mac.
+
+## Backups
+
+Turn on **Auto-backup before saving** in **Settings** (⌘,). mdHaus then copies a file to
+`.open-mdhaus-backup/` before it is overwritten. The folder is at the root of the Git repository, or next to the file when
+there is none. Git ignores it, and it is not shown in the file tree.
+
+Each copy has the time in UTC in its name, such as `notes.2026-12-23T140509.123Z.md`. The newest 20
+copies of a file are kept, and the first copy of each day for the 30 latest days. To get a text back,
+open the copy in Finder or a terminal and copy it into your file.
 
 ## Project structure
 

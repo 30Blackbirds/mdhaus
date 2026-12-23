@@ -207,6 +207,13 @@ const nb: MessageSchema = {
     showShortcuts: "Vis tastatursnarveier",
     cancel: "Avbryt",
   },
+  unsavedChanges: {
+    title: "Vil du lagre før du lukker?",
+    body: "Her er det endringer som ikke er lagret:",
+    save: "Lagre og lukk",
+    discard: "Lukk uten å lagre",
+    cancel: "Avbryt",
+  },
   externalChange: {
     title: "Filen er endret på disken",
     body: "{name} er endret utenfor mdHaus mens du har ulagrede endringer. Velg om du vil laste inn fra disken eller beholde det du har skrevet.",
@@ -290,6 +297,7 @@ const nb: MessageSchema = {
     saving: "Lagrer…",
     savedFile: "Lagret {name}",
     saveFailed: "Kunne ikke lagre: {error}",
+    backupFailed: "Lagret {name}, men sikkerhetskopien mislyktes: {error}",
     printing: "Forbereder utskrift…",
     printEmpty: "Ingenting å skrive ut.",
     printed: "Sendte {name} til utskrift.",
@@ -408,7 +416,8 @@ const nb: MessageSchema = {
     writing: "Skriving og sikkerhet",
     spellcheck: "Stavekontroll i editoren",
     autoBackup: "Auto-backup før lagring",
-    autoBackupHint: "Kopierer filen til .open-mdhaus-backup/ før den overskrives.",
+    autoBackupHint:
+      "Kopierer filen til .open-mdhaus-backup/ før den overskrives. Flere kopier beholdes.",
   },
   pdf: {
     title: "Eksporter PDF",

@@ -27,6 +27,7 @@
     "allow-rename-markdown-path",
     "allow-create-markdown-folder",
     "allow-delete-markdown-path",
-    "allow-open-in-app"
+    "allow-open-in-app",
+    "allow-close-guard"
   ]
 }

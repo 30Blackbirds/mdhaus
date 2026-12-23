@@ -207,6 +207,13 @@ const es: MessageSchema = {
     showShortcuts: "Mostrar atajos de teclado",
     cancel: "Cancelar",
   },
+  unsavedChanges: {
+    title: "¿Guardar antes de cerrar?",
+    body: "Hay cambios sin guardar en:",
+    save: "Guardar y cerrar",
+    discard: "Cerrar sin guardar",
+    cancel: "Cancelar",
+  },
   externalChange: {
     title: "El archivo ha cambiado en el disco",
     body: "{name} ha cambiado fuera de mdHaus mientras tienes cambios sin guardar. Elige si quieres recargar del disco o conservar lo que has escrito.",
@@ -290,6 +297,7 @@ const es: MessageSchema = {
     saving: "Guardando…",
     savedFile: "Se guardó {name}",
     saveFailed: "Error al guardar: {error}",
+    backupFailed: "{name} guardado, pero la copia de seguridad falló: {error}",
     printing: "Preparando impresión…",
     printEmpty: "Nada que imprimir.",
     printed: "Se envió {name} a imprimir.",
@@ -408,7 +416,8 @@ const es: MessageSchema = {
     writing: "Escritura y seguridad",
     spellcheck: "Corrector ortográfico en el editor",
     autoBackup: "Copia automática antes de guardar",
-    autoBackupHint: "Copia el archivo en .open-mdhaus-backup/ antes de sobrescribirlo.",
+    autoBackupHint:
+      "Copia el archivo en .open-mdhaus-backup/ antes de sobrescribirlo. Se guardan varias copias.",
   },
   pdf: {
     title: "Exportar PDF",

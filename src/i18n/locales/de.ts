@@ -207,6 +207,13 @@ const de: MessageSchema = {
     showShortcuts: "Tastenkürzel anzeigen",
     cancel: "Abbrechen",
   },
+  unsavedChanges: {
+    title: "Vor dem Schließen speichern?",
+    body: "Hier gibt es nicht gespeicherte Änderungen:",
+    save: "Speichern und schließen",
+    discard: "Schließen ohne zu speichern",
+    cancel: "Abbrechen",
+  },
   externalChange: {
     title: "Die Datei wurde auf der Festplatte geändert",
     body: "{name} wurde außerhalb von mdHaus geändert, während du ungespeicherte Änderungen hast. Lade neu von der Festplatte oder behalte deinen Text.",
@@ -290,6 +297,7 @@ const de: MessageSchema = {
     saving: "Wird gespeichert…",
     savedFile: "{name} gespeichert",
     saveFailed: "Speichern fehlgeschlagen: {error}",
+    backupFailed: "{name} gespeichert, aber die Sicherung ist fehlgeschlagen: {error}",
     printing: "Druck wird vorbereitet…",
     printEmpty: "Nichts zum Drucken.",
     printed: "{name} zum Drucken gesendet.",
@@ -408,7 +416,8 @@ const de: MessageSchema = {
     writing: "Schreiben und Sicherheit",
     spellcheck: "Rechtschreibprüfung im Editor",
     autoBackup: "Auto-Backup vor dem Speichern",
-    autoBackupHint: "Kopiert die Datei nach .open-mdhaus-backup/, bevor sie überschrieben wird.",
+    autoBackupHint:
+      "Kopiert die Datei nach .open-mdhaus-backup/, bevor sie überschrieben wird. Mehrere Kopien werden behalten.",
   },
   pdf: {
     title: "PDF exportieren",

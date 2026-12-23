@@ -207,6 +207,13 @@ const da: MessageSchema = {
     showShortcuts: "Vis genvejstaster",
     cancel: "Annuller",
   },
+  unsavedChanges: {
+    title: "Vil du gemme, før du lukker?",
+    body: "Der er ændringer, som ikke er gemt i:",
+    save: "Gem og luk",
+    discard: "Luk uden at gemme",
+    cancel: "Annullér",
+  },
   externalChange: {
     title: "Filen er ændret på disken",
     body: "{name} er ændret uden for mdHaus, mens du har ugemte ændringer. Vælg om du vil genindlæse fra disken eller beholde det du har skrevet.",
@@ -290,6 +297,7 @@ const da: MessageSchema = {
     saving: "Gemmer…",
     savedFile: "Gemte {name}",
     saveFailed: "Kunne ikke gemme: {error}",
+    backupFailed: "Gemte {name}, men backuppen mislykkedes: {error}",
     printing: "Forbereder udskrift…",
     printEmpty: "Intet at udskrive.",
     printed: "Sendte {name} til udskrift.",
@@ -408,7 +416,8 @@ const da: MessageSchema = {
     writing: "Skrivning og sikkerhed",
     spellcheck: "Stavekontrol i editoren",
     autoBackup: "Auto-backup før gem",
-    autoBackupHint: "Kopierer filen til .open-mdhaus-backup/ inden den overskrives.",
+    autoBackupHint:
+      "Kopierer filen til .open-mdhaus-backup/ inden den overskrives. Flere kopier gemmes.",
   },
   pdf: {
     title: "Eksporter PDF",

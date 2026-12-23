@@ -207,6 +207,13 @@ const en: MessageSchema = {
     showShortcuts: "Show keyboard shortcuts",
     cancel: "Cancel",
   },
+  unsavedChanges: {
+    title: "Save before closing?",
+    body: "These have changes that are not saved:",
+    save: "Save and close",
+    discard: "Close without saving",
+    cancel: "Cancel",
+  },
   externalChange: {
     title: "The file changed on disk",
     body: "{name} changed outside mdHaus while you have unsaved changes. Choose whether to reload from disk or keep what you wrote.",
@@ -290,6 +297,7 @@ const en: MessageSchema = {
     saving: "Saving…",
     savedFile: "Saved {name}",
     saveFailed: "Save failed: {error}",
+    backupFailed: "Saved {name}, but the backup failed: {error}",
     printing: "Preparing print…",
     printEmpty: "Nothing to print.",
     printed: "Sent {name} to print.",
@@ -408,7 +416,8 @@ const en: MessageSchema = {
     writing: "Writing and safety",
     spellcheck: "Spell check in the editor",
     autoBackup: "Auto-backup before saving",
-    autoBackupHint: "Copies the file to .open-mdhaus-backup/ before it is overwritten.",
+    autoBackupHint:
+      "Copies the file to .open-mdhaus-backup/ before it is overwritten. Several copies are kept.",
   },
   pdf: {
     title: "Export PDF",

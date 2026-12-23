@@ -1,6 +1,10 @@
 mod ai_apps;
 mod backup;
+mod close_guard;
 mod git_info;
+mod save;
+#[cfg(test)]
+mod test_dir;
 mod watcher;
 mod workspace_scan;
 
@@ -22,9 +26,13 @@ use watcher::{notify_file_saved, start_workspace_watch, stop_workspace_watch, Wa
 use workspace_scan::{build_markdown_tree, collect_markdown_file_paths};
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct MarkdownDocument {
     path: String,
     content: String,
+    /// Why the backup before a save failed. The save itself went well.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    backup_error: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -40,7 +48,11 @@ struct FileTreeNode {
 fn read_markdown_file(path: String) -> Result<MarkdownDocument, String> {
     let content = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
 
-    Ok(MarkdownDocument { path, content })
+    Ok(MarkdownDocument {
+        path,
+        content,
+        backup_error: None,
+    })
 }
 
 /// Write binary file bytes to disk, creating parent directories when needed.
@@ -70,13 +82,19 @@ fn write_markdown_file(
         std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
 
-    if backup {
-        let _ = backup::backup_markdown_file(&path);
-    }
+    let backup_error = if backup {
+        backup::backup_markdown_file(&path).err()
+    } else {
+        None
+    };
 
-    std::fs::write(&path, &content).map_err(|error| error.to_string())?;
+    save::write_text(Path::new(&path), &content).map_err(|error| error.to_string())?;
 
-    Ok(MarkdownDocument { path, content })
+    Ok(MarkdownDocument {
+        path,
+        content,
+        backup_error,
+    })
 }
 
 /// Search markdown file contents under a workspace root (case-insensitive substring).
@@ -388,10 +406,14 @@ pub fn run() {
             stop_workspace_watch,
             notify_file_saved,
             open_in_app,
+            close_guard::set_unsaved_changes,
+            close_guard::close_window,
         ])
+        .on_window_event(close_guard::on_window_event)
         .setup(|app| {
             let menu = build_menu(app.handle())?;
             app.set_menu(menu)?;
+            close_guard::ask_before_quit(app.handle());
 
             app.on_menu_event(|app, event| {
                 let window = match app.get_webview_window("main") {

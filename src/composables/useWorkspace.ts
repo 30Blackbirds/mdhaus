@@ -276,6 +276,9 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     return `${dirty.value ? "• " : ""}${name} — ${APP_NAME}`;
   });
 
+  /** Names of the files with changes that are not saved to disk. */
+  const unsavedFiles = computed(() => Object.keys(dirtyPathMap.value).map(basename));
+
   const workspaceLabel = computed(() => {
     if (!workspaceRoot.value) {
       return t("files.noFolder");
@@ -730,6 +733,12 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     }
   }
 
+  function reportFailedBackup({ path, backupError }: MarkdownDocument) {
+    if (backupError) {
+      report("error", t("status.backupFailed", { name: basename(path), error: backupError }));
+    }
+  }
+
   async function saveFile(forceDialog = false) {
     let target = filePath.value;
 
@@ -766,6 +775,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
       touchRecentFile(saved.path);
       await invoke("notify_file_saved", { path: saved.path });
       report("success", t("status.savedFile", { name: basename(saved.path) }));
+      reportFailedBackup(saved);
       await refreshWorkspaceGitChangedPaths();
     } catch (error) {
       report("error", t("status.saveFailed", { error: String(error) }));
@@ -1086,32 +1096,27 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     return `${prefix}${relativePath}`;
   }
 
-  async function saveDirtyFilesForCommit(selectedRelativePaths: string[]) {
-    if (!workspaceRoot.value) {
-      return;
-    }
-
-    const selectedAbsolute = new Set(
-      selectedRelativePaths
-        .map((relativePath) => workspaceAbsolutePath(relativePath))
-        .filter((path): path is string => path !== null),
-    );
-
-    for (const path of Object.keys(dirtyPathMap.value)) {
-      if (!selectedAbsolute.has(path)) {
-        continue;
+  /**
+   * Save changed files. One that fails is reported and stays unsaved; the rest are still saved.
+   * True when all were saved.
+   */
+  async function saveChangedFiles(paths: string[]): Promise<boolean> {
+    for (const path of paths) {
+      const text = path === filePath.value ? content.value : (contentCache.get(path) ?? "");
+      try {
+        const saved = await invoke<MarkdownDocument>("write_markdown_file", {
+          path,
+          content: text,
+          backup: loadPreferences().autoBackup,
+        });
+        await invoke("notify_file_saved", { path: saved.path });
+        contentCache.set(saved.path, saved.content);
+        diskContentByPath.value = { ...diskContentByPath.value, [saved.path]: saved.content };
+        clearDirty(saved.path);
+        reportFailedBackup(saved);
+      } catch (error) {
+        report("error", t("status.saveFailed", { error: String(error) }));
       }
-
-      const fileContent = path === filePath.value ? content.value : (contentCache.get(path) ?? "");
-      const saved = await invoke<MarkdownDocument>("write_markdown_file", {
-        path,
-        content: fileContent,
-        backup: loadPreferences().autoBackup,
-      });
-      await invoke("notify_file_saved", { path: saved.path });
-      contentCache.set(saved.path, saved.content);
-      diskContentByPath.value = { ...diskContentByPath.value, [saved.path]: saved.content };
-      clearDirty(saved.path);
     }
 
     if (filePath.value && !dirtyPathMap.value[filePath.value]) {
@@ -1120,6 +1125,16 @@ export function useWorkspace({ notify }: { notify: Notify }) {
 
     bumpCacheRevision();
     await refreshWorkspaceGitChangedPaths();
+    return !paths.some(isDirtyPath);
+  }
+
+  function saveAllChanges(): Promise<boolean> {
+    return saveChangedFiles(Object.keys(dirtyPathMap.value));
+  }
+
+  function saveDirtyFilesForCommit(selectedRelativePaths: string[]): Promise<boolean> {
+    const selected = new Set(selectedRelativePaths.map(workspaceAbsolutePath));
+    return saveChangedFiles(Object.keys(dirtyPathMap.value).filter((path) => selected.has(path)));
   }
 
   async function commitWorkspace(message: string, files: string[]): Promise<boolean> {
@@ -1135,7 +1150,9 @@ export function useWorkspace({ notify }: { notify: Notify }) {
 
     status.value = t("git.committing");
     try {
-      await saveDirtyFilesForCommit(files);
+      if (!(await saveDirtyFilesForCommit(files))) {
+        return false;
+      }
       const result = await invoke<GitCommitResult>("git_commit_workspace", {
         workspacePath: workspaceRoot.value,
         message,
@@ -1221,10 +1238,12 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     pullWorkspace,
     gitSyncing,
     renameFile,
+    saveAllChanges,
     saveFile,
     setContent,
     status,
     title,
+    unsavedFiles,
     workspaceFiles,
     workspaceGitChangedPaths,
     workspaceGitInfo,

@@ -10,6 +10,7 @@ import { runCommand } from "../commands/types";
 import { useAiApp } from "../composables/useAiApp";
 import { useColorMode } from "../composables/useColorMode";
 import { provideCommands } from "../composables/useCommands";
+import { useCloseGuard } from "../composables/useCloseGuard";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useNotice } from "../composables/useNotice";
@@ -62,6 +63,7 @@ import StartScreen from "./StartScreen.vue";
 import StatusBar from "./StatusBar.vue";
 import TagsPanel from "./TagsPanel.vue";
 import TopBar from "./TopBar.vue";
+import UnsavedChangesModal from "./UnsavedChangesModal.vue";
 
 const { t, setLocale } = useI18n();
 const { setMode } = useTheme();
@@ -116,6 +118,7 @@ const {
   refreshWorkspaceGitChangedPaths,
   reloadExternalChanges,
   renameFile,
+  saveAllChanges,
   saveFile,
   setContent,
   status,
@@ -123,6 +126,7 @@ const {
   tagsLoading,
   title,
   toggleFavourite,
+  unsavedFiles,
   workspaceFiles,
   workspaceGitChangedPaths,
   workspaceGitInfo,
@@ -134,6 +138,9 @@ const {
 const ai = useAiApp({ preferences, workspaceRoot, notify });
 
 // --- What is on screen
+
+const closeGuard = useCloseGuard({ unsavedFiles, saveAllChanges });
+const { asking: askingToClose, saving: savingBeforeClose } = closeGuard;
 
 const editorRef = ref<InstanceType<typeof MarkdownEditor> | null>(null);
 const previewRef = ref<InstanceType<typeof MarkdownPreview> | null>(null);
@@ -585,7 +592,9 @@ const commands = createCommands({
 
 provideCommands({ commands, run: runCommand });
 
-const modalOpen = computed(() => dialog.value !== null || externalChange.value !== null);
+const modalOpen = computed(
+  () => dialog.value !== null || externalChange.value !== null || askingToClose.value,
+);
 
 useKeyboardShortcuts(commands, (command) => {
   // The palette and dialogs are modal: while one is open, shortcuts must not act behind it.
@@ -892,6 +901,15 @@ onUnmounted(() => {
       <MarkdownGuide :show-header="false" />
     </AppDialog>
 
+    <!-- Not part of the chain above: closing can be asked for while another dialog is open. -->
+    <UnsavedChangesModal
+      v-if="askingToClose"
+      :files="unsavedFiles"
+      :saving="savingBeforeClose"
+      @cancel="closeGuard.cancel"
+      @discard="closeGuard.discard"
+      @save="closeGuard.saveAndClose"
+    />
     <GTConfirmDialog
       :open="dialog === 'delete'"
       :title="t('files.deleteConfirmTitle')"
