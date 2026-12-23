@@ -30,8 +30,28 @@ describe("findCommandForEvent", () => {
     ["?", { ...meta, shiftKey: true }, "help.shortcuts"],
     ["?", { shiftKey: true }, "help.shortcuts"],
     ["Escape", {}, "view.closePanel"],
+    ["1", meta, "view.layout.split"],
+    ["2", meta, "view.layout.editor"],
+    ["3", meta, "view.layout.preview"],
+    [",", meta, "settings.open"],
+    ["L", { ...meta, shiftKey: true }, "ai.send"],
+    ["-", meta, "settings.fontSize.decrease"],
   ])("maps %s with %o to %s", (key, modifiers, id) => {
     expect(press(key, modifiers)).toBe(id);
+  });
+
+  it("finds ⌥ chords by the key, not by the character ⌥ turns it into", () => {
+    const alt = { ...meta, altKey: true };
+    expect(press("ç", { ...alt, code: "KeyC" })).toBe("git.commit");
+    expect(press("Ç", { ...alt, shiftKey: true, code: "KeyC" })).toBe("file.copyPath");
+    expect(press("∂", { ...alt, code: "KeyD" })).toBe("document.diff");
+    expect(press("∫", { ...alt, code: "KeyB" })).toBe("view.documentPanel");
+  });
+
+  it("makes the text larger with ⌘+ on any keyboard layout", () => {
+    expect(press("+", meta)).toBe("settings.fontSize.increase");
+    expect(press("+", { ...meta, shiftKey: true })).toBe("settings.fontSize.increase");
+    expect(press("=", meta)).toBe("settings.fontSize.increase");
   });
 
   it("ignores plain keys and chords with extra modifiers", () => {

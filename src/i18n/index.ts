@@ -5,6 +5,7 @@ import en from "./locales/en";
 import es from "./locales/es";
 import nb from "./locales/nb";
 import sv from "./locales/sv";
+import { shortcutText } from "../lib/shortcutText";
 import {
   DEFAULT_LOCALE,
   LOCALE_STORAGE_KEY,
@@ -97,13 +98,10 @@ function keyNames(): Record<string, string> {
 }
 
 function instructionSections(): InstructionSection[] {
-  const m = messages[locale.value].instructions;
-  return [
-    { title: m.gettingStarted, items: [...m.gettingStartedItems] },
-    { title: m.quickTools, items: [...m.quickToolsItems] },
-    { title: m.liveSync, items: [...m.liveSyncItems] },
-    { title: m.navigation, items: [...m.navigationItems] },
-  ];
+  return (["palette", "left", "right", "disk"] as const).map((section) => ({
+    title: translate(`instructions.${section}Title`, { keys: shortcutText("mod+k") }),
+    text: translate(`instructions.${section}Text`),
+  }));
 }
 
 export function createI18n(): I18nContext {

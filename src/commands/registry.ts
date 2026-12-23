@@ -2,6 +2,7 @@ import type { Ref } from "vue";
 import type { ThemeMode } from "@grundtone/core";
 import { SUPPORTED_LOCALES, type Locale } from "../i18n/types";
 import { PANE_LAYOUTS, type PaneLayout } from "../types/layout";
+import type { DialogId, DocumentTab, LeftPanel } from "../types/shell";
 import { THEME_MODES } from "../types/theme";
 import type { Command } from "./types";
 
@@ -12,45 +13,53 @@ export interface CommandContext {
   hasFile: State<boolean>;
   hasWorkspace: State<boolean>;
   hasGitRepo: State<boolean>;
-  canCommit: State<boolean>;
+  hasGitHub: State<boolean>;
+  hasChanges: State<boolean>;
   gitIdle: State<boolean>;
+  isFavourite: State<boolean>;
   canIncreaseFontSize: State<boolean>;
   canDecreaseFontSize: State<boolean>;
   focusMode: State<boolean>;
   readOnly: State<boolean>;
-  backlinksOpen: State<boolean>;
+  leftPanelOpen: State<boolean>;
+  documentPanelOpen: State<boolean>;
+  syntaxOpen: State<boolean>;
+  aiAppName: State<string>;
 
-  paneLayout: Ref<PaneLayout>;
-  filesSidebarOpen: Ref<boolean>;
-  frontMatterOpen: Ref<boolean>;
-  syntaxOpen: Ref<boolean>;
-  tagsOpen: Ref<boolean>;
   spellcheck: Ref<boolean>;
   autoBackup: Ref<boolean>;
-  gitDetailsOpen: Ref<boolean>;
-  instructionsOpen: Ref<boolean>;
-  shortcutsOpen: Ref<boolean>;
   paletteOpen: Ref<boolean>;
 
-  newFile: () => unknown;
   openFile: () => unknown;
   save: () => unknown;
   saveAs: () => unknown;
   openNextFile: () => unknown;
   openPreviousFile: () => unknown;
+  toggleFavourite: () => unknown;
+  copyRelativePath: () => unknown;
+  copyFullPath: () => unknown;
+  sendToAi: () => unknown;
+  copyAiReference: () => unknown;
+  openInAiApp: () => unknown;
   openFolder: () => unknown;
-  newFolder: () => unknown;
+  closeFolder: () => unknown;
   find: () => unknown;
+  setLayout: (layout: PaneLayout) => unknown;
   toggleReadOnly: () => unknown;
   toggleFocusMode: () => unknown;
-  toggleBacklinks: () => unknown;
+  toggleLeftPanel: () => unknown;
+  showLeftPanel: (panel: LeftPanel) => unknown;
+  toggleDocumentPanel: () => unknown;
+  showDocumentTab: (tab: DocumentTab) => unknown;
+  toggleSyntax: () => unknown;
+  openDialog: (dialog: DialogId) => unknown;
   showDiff: () => unknown;
   commit: () => unknown;
   push: () => unknown;
   pull: () => unknown;
+  openGitHub: () => unknown;
   print: () => unknown;
   exportHtml: () => unknown;
-  exportPdf: () => unknown;
   exportToc: () => unknown;
   increaseFontSize: () => unknown;
   decreaseFontSize: () => unknown;
@@ -60,29 +69,153 @@ export interface CommandContext {
   closeOverlay: () => boolean;
 }
 
+const LAYOUT_SHORTCUTS: Record<PaneLayout, string> = {
+  split: "mod+1",
+  editor: "mod+2",
+  preview: "mod+3",
+};
+
 function flip(state: Ref<boolean>) {
   return () => {
     state.value = !state.value;
   };
 }
 
-function open(state: Ref<boolean>) {
-  return () => {
-    state.value = true;
-  };
-}
-
 /** The one list of commands. Shortcuts, the shortcuts dialog, the menus and the palette read it. */
 export function createCommands(ctx: CommandContext): Command[] {
+  const hasFile = () => ctx.hasFile.value;
+  const hasWorkspace = () => ctx.hasWorkspace.value;
+  const hasGitRepo = () => ctx.hasGitRepo.value;
   const outsideFocusMode = () => !ctx.focusMode.value;
+  const documentPanelAvailable = () => hasFile() && outsideFocusMode();
+  const aiApp = () => ({ app: ctx.aiAppName.value });
 
   return [
-    { id: "file.new", group: "file", labelKey: "files.newFileTitle", enabled: () => ctx.hasWorkspace.value, run: ctx.newFile },
-    { id: "file.open", group: "file", labelKey: "toolbar.openFile", shortcuts: ["mod+o"], run: ctx.openFile },
-    { id: "file.save", group: "file", labelKey: "toolbar.save", shortcuts: ["mod+s"], run: ctx.save },
-    { id: "file.saveAs", group: "file", labelKey: "toolbar.saveAs", shortcuts: ["shift+mod+s"], run: ctx.saveAs },
-    { id: "file.next", group: "file", labelKey: "commands.nextFile", shortcuts: ["alt+mod+down"], run: ctx.openNextFile },
-    { id: "file.previous", group: "file", labelKey: "commands.previousFile", shortcuts: ["alt+mod+up"], run: ctx.openPreviousFile },
+    {
+      id: "file.new",
+      group: "file",
+      labelKey: "files.newFileTitle",
+      icon: "plus",
+      shortcuts: ["mod+n"],
+      enabled: hasWorkspace,
+      run: () => ctx.openDialog("newFile"),
+    },
+    {
+      id: "file.open",
+      group: "file",
+      labelKey: "toolbar.openFile",
+      icon: "file",
+      shortcuts: ["mod+o"],
+      run: ctx.openFile,
+    },
+    {
+      id: "file.save",
+      group: "file",
+      labelKey: "toolbar.save",
+      icon: "download",
+      shortcuts: ["mod+s"],
+      enabled: hasFile,
+      run: ctx.save,
+    },
+    {
+      id: "file.saveAs",
+      group: "file",
+      labelKey: "toolbar.saveAs",
+      icon: "download",
+      shortcuts: ["shift+mod+s"],
+      enabled: hasFile,
+      run: ctx.saveAs,
+    },
+    {
+      id: "file.rename",
+      group: "file",
+      labelKey: "files.rename",
+      icon: "pencil",
+      enabled: hasFile,
+      run: () => ctx.openDialog("rename"),
+    },
+    {
+      id: "file.favourite",
+      group: "file",
+      labelKey: "files.addFavourite",
+      toggle: { isOn: () => ctx.isFavourite.value, onLabelKey: "files.removeFavourite" },
+      enabled: hasFile,
+      run: ctx.toggleFavourite,
+    },
+    {
+      id: "file.copyPath",
+      group: "file",
+      labelKey: "files.copyRelativePath",
+      icon: "copy",
+      shortcuts: ["shift+alt+mod+c"],
+      enabled: hasFile,
+      run: ctx.copyRelativePath,
+    },
+    {
+      id: "file.copyFullPath",
+      group: "file",
+      labelKey: "files.copyFullPath",
+      icon: "copy",
+      enabled: hasFile,
+      run: ctx.copyFullPath,
+    },
+    {
+      id: "file.next",
+      group: "file",
+      labelKey: "commands.nextFile",
+      shortcuts: ["alt+mod+down"],
+      run: ctx.openNextFile,
+    },
+    {
+      id: "file.previous",
+      group: "file",
+      labelKey: "commands.previousFile",
+      shortcuts: ["alt+mod+up"],
+      run: ctx.openPreviousFile,
+    },
+    {
+      id: "file.delete",
+      group: "file",
+      labelKey: "files.delete",
+      icon: "trash",
+      enabled: hasFile,
+      run: () => ctx.openDialog("delete"),
+    },
+
+    {
+      id: "ai.send",
+      group: "ai",
+      labelKey: "ai.send",
+      labelParams: aiApp,
+      icon: "send",
+      shortcuts: ["shift+mod+l"],
+      enabled: hasFile,
+      run: ctx.sendToAi,
+    },
+    {
+      id: "ai.copy",
+      group: "ai",
+      labelKey: "ai.copyReference",
+      icon: "copy",
+      enabled: hasFile,
+      run: ctx.copyAiReference,
+    },
+    {
+      id: "ai.open",
+      group: "ai",
+      labelKey: "ai.open",
+      labelParams: aiApp,
+      icon: "external-link",
+      enabled: hasFile,
+      run: ctx.openInAiApp,
+    },
+    {
+      id: "ai.settings",
+      group: "ai",
+      labelKey: "ai.choose",
+      icon: "settings",
+      run: () => ctx.openDialog("settings"),
+    },
 
     ...PANE_LAYOUTS.map(
       (layout): Command => ({
@@ -90,9 +223,9 @@ export function createCommands(ctx: CommandContext): Command[] {
         group: "view",
         labelKey: `layouts.${layout}`,
         labelPrefixKey: "toolbar.layout",
-        run: () => {
-          ctx.paneLayout.value = layout;
-        },
+        shortcuts: [LAYOUT_SHORTCUTS[layout]],
+        enabled: hasFile,
+        run: () => ctx.setLayout(layout),
       }),
     ),
     {
@@ -100,6 +233,9 @@ export function createCommands(ctx: CommandContext): Command[] {
       group: "view",
       labelKey: "toolbar.readOnly",
       toggle: { isOn: () => ctx.readOnly.value, onLabelKey: "toolbar.readOnlyOff" },
+      icon: "eye",
+      shortcuts: ["shift+mod+r"],
+      enabled: hasFile,
       run: ctx.toggleReadOnly,
     },
     {
@@ -107,8 +243,28 @@ export function createCommands(ctx: CommandContext): Command[] {
       group: "view",
       labelKey: "toolbar.focus",
       toggle: { isOn: () => ctx.focusMode.value, onLabelKey: "toolbar.focusOff" },
+      icon: "maximize",
       shortcuts: ["shift+mod+enter"],
+      enabled: hasFile,
       run: ctx.toggleFocusMode,
+    },
+    {
+      id: "view.leftPanel",
+      group: "view",
+      labelKey: "commands.showLeftPanel",
+      toggle: { isOn: () => ctx.leftPanelOpen.value, onLabelKey: "commands.hideLeftPanel" },
+      shortcuts: ["mod+b"],
+      enabled: outsideFocusMode,
+      run: ctx.toggleLeftPanel,
+    },
+    {
+      id: "view.documentPanel",
+      group: "view",
+      labelKey: "commands.showDocumentPanel",
+      toggle: { isOn: () => ctx.documentPanelOpen.value, onLabelKey: "commands.hideDocumentPanel" },
+      shortcuts: ["alt+mod+b"],
+      enabled: documentPanelAvailable,
+      run: ctx.toggleDocumentPanel,
     },
     {
       id: "view.syntax",
@@ -116,58 +272,194 @@ export function createCommands(ctx: CommandContext): Command[] {
       labelKey: "syntax.toggleShow",
       toggle: { isOn: () => ctx.syntaxOpen.value, onLabelKey: "syntax.toggleHide" },
       shortcuts: ["mod+\\"],
-      enabled: outsideFocusMode,
-      run: flip(ctx.syntaxOpen),
+      enabled: documentPanelAvailable,
+      run: ctx.toggleSyntax,
     },
-    { id: "view.closePanel", group: "view", labelKey: "commands.closePanel", shortcuts: ["esc"], palette: false, run: ctx.closeOverlay },
-
-    { id: "document.find", group: "document", labelKey: "commands.find", shortcuts: ["mod+f"], run: ctx.find },
     {
-      id: "document.metadata",
+      id: "view.closePanel",
+      group: "view",
+      labelKey: "commands.closePanel",
+      shortcuts: ["esc"],
+      palette: false,
+      run: ctx.closeOverlay,
+    },
+
+    {
+      id: "document.find",
       group: "document",
-      labelKey: "frontMatter.toggleShow",
-      toggle: { isOn: () => ctx.frontMatterOpen.value, onLabelKey: "frontMatter.toggleHide" },
-      run: flip(ctx.frontMatterOpen),
+      labelKey: "commands.find",
+      icon: "search",
+      shortcuts: ["mod+f"],
+      enabled: hasFile,
+      run: ctx.find,
+    },
+    {
+      id: "document.searchAll",
+      group: "document",
+      labelKey: "search.title",
+      icon: "search",
+      shortcuts: ["shift+mod+f"],
+      enabled: hasWorkspace,
+      run: () => ctx.showLeftPanel("search"),
+    },
+    {
+      id: "document.outline",
+      group: "document",
+      labelKey: "commands.showOutline",
+      icon: "list",
+      enabled: documentPanelAvailable,
+      run: () => ctx.showDocumentTab("outline"),
     },
     {
       id: "document.backlinks",
       group: "document",
-      labelKey: "backlinks.show",
-      toggle: { isOn: () => ctx.backlinksOpen.value, onLabelKey: "backlinks.hide" },
-      enabled: outsideFocusMode,
-      run: ctx.toggleBacklinks,
+      labelKey: "commands.showBacklinks",
+      icon: "link",
+      enabled: documentPanelAvailable,
+      run: () => ctx.showDocumentTab("links"),
     },
-    { id: "document.diff", group: "document", labelKey: "toolbar.showDiff", enabled: () => ctx.hasFile.value, run: ctx.showDiff },
-
-    { id: "folder.open", group: "folder", labelKey: "toolbar.openFolder", shortcuts: ["shift+mod+o"], run: ctx.openFolder },
-    { id: "folder.new", group: "folder", labelKey: "files.newFolder", enabled: () => ctx.hasWorkspace.value, run: ctx.newFolder },
     {
-      id: "folder.sidebar",
+      id: "document.metadata",
+      group: "document",
+      labelKey: "commands.showMetadata",
+      icon: "tag",
+      enabled: documentPanelAvailable,
+      run: () => ctx.showDocumentTab("metadata"),
+    },
+    {
+      id: "document.diff",
+      group: "document",
+      labelKey: "toolbar.showDiff",
+      shortcuts: ["alt+mod+d"],
+      enabled: hasFile,
+      run: ctx.showDiff,
+    },
+
+    {
+      id: "folder.open",
       group: "folder",
-      labelKey: "files.expandSidebar",
-      toggle: { isOn: () => ctx.filesSidebarOpen.value, onLabelKey: "files.collapseSidebar" },
+      labelKey: "toolbar.openFolder",
+      icon: "folder",
+      shortcuts: ["shift+mod+o"],
+      run: ctx.openFolder,
+    },
+    {
+      id: "folder.new",
+      group: "folder",
+      labelKey: "files.newFolder",
+      icon: "folder",
+      enabled: hasWorkspace,
+      run: () => ctx.openDialog("newFolder"),
+    },
+    {
+      id: "folder.files",
+      group: "folder",
+      labelKey: "commands.showFiles",
+      icon: "folder",
       enabled: outsideFocusMode,
-      run: flip(ctx.filesSidebarOpen),
+      run: () => ctx.showLeftPanel("files"),
     },
     {
       id: "folder.tags",
       group: "folder",
       labelKey: "tags.show",
-      toggle: { isOn: () => ctx.tagsOpen.value, onLabelKey: "tags.hide" },
-      enabled: outsideFocusMode,
-      run: flip(ctx.tagsOpen),
+      icon: "tag",
+      enabled: () => hasWorkspace() && outsideFocusMode(),
+      run: () => ctx.showLeftPanel("tags"),
+    },
+    {
+      id: "folder.close",
+      group: "folder",
+      labelKey: "toolbar.closeFolder",
+      icon: "close",
+      enabled: hasWorkspace,
+      run: ctx.closeFolder,
     },
 
-    { id: "git.commit", group: "git", labelKey: "git.commit", when: () => ctx.hasGitRepo.value, enabled: () => ctx.canCommit.value, run: ctx.commit },
-    { id: "git.push", group: "git", labelKey: "git.push", when: () => ctx.hasGitRepo.value, enabled: () => ctx.gitIdle.value, run: ctx.push },
-    { id: "git.pull", group: "git", labelKey: "git.pull", when: () => ctx.hasGitRepo.value, enabled: () => ctx.gitIdle.value, run: ctx.pull },
-    { id: "git.details", group: "git", labelKey: "git.detailsTitle", when: () => ctx.hasGitRepo.value, run: open(ctx.gitDetailsOpen) },
+    {
+      id: "git.changes",
+      group: "git",
+      labelKey: "git.showChanges",
+      when: hasGitRepo,
+      enabled: outsideFocusMode,
+      run: () => ctx.showLeftPanel("git"),
+    },
+    {
+      id: "git.commit",
+      group: "git",
+      labelKey: "git.commit",
+      shortcuts: ["alt+mod+c"],
+      when: hasGitRepo,
+      enabled: () => ctx.hasChanges.value,
+      run: ctx.commit,
+    },
+    {
+      id: "git.push",
+      group: "git",
+      labelKey: "git.push",
+      when: hasGitRepo,
+      enabled: () => ctx.gitIdle.value,
+      run: ctx.push,
+    },
+    {
+      id: "git.pull",
+      group: "git",
+      labelKey: "git.pull",
+      when: hasGitRepo,
+      enabled: () => ctx.gitIdle.value,
+      run: ctx.pull,
+    },
+    {
+      id: "git.github",
+      group: "git",
+      labelKey: "git.openOnGitHub",
+      icon: "external-link",
+      when: () => hasGitRepo() && ctx.hasGitHub.value,
+      run: ctx.openGitHub,
+    },
 
-    { id: "export.print", group: "export", labelKey: "toolbar.print", shortcuts: ["mod+p"], run: ctx.print },
-    { id: "export.html", group: "export", labelKey: "toolbar.exportHtml", run: ctx.exportHtml },
-    { id: "export.pdf", group: "export", labelKey: "toolbar.exportPdf", run: ctx.exportPdf },
-    { id: "export.toc", group: "export", labelKey: "toolbar.exportToc", run: ctx.exportToc },
+    {
+      id: "export.print",
+      group: "export",
+      labelKey: "toolbar.print",
+      icon: "file-text",
+      shortcuts: ["mod+p"],
+      enabled: hasFile,
+      run: ctx.print,
+    },
+    {
+      id: "export.pdf",
+      group: "export",
+      labelKey: "toolbar.exportPdf",
+      icon: "download",
+      enabled: hasFile,
+      run: () => ctx.openDialog("pdf"),
+    },
+    {
+      id: "export.html",
+      group: "export",
+      labelKey: "toolbar.exportHtml",
+      icon: "globe",
+      enabled: hasFile,
+      run: ctx.exportHtml,
+    },
+    {
+      id: "export.toc",
+      group: "export",
+      labelKey: "toolbar.exportToc",
+      icon: "list",
+      enabled: hasFile,
+      run: ctx.exportToc,
+    },
 
+    {
+      id: "settings.open",
+      group: "settings",
+      labelKey: "settings.open",
+      icon: "settings",
+      shortcuts: ["mod+,"],
+      run: () => ctx.openDialog("settings"),
+    },
     ...THEME_MODES.map(
       (mode): Command => ({
         id: `settings.theme.${mode}`,
@@ -186,8 +478,22 @@ export function createCommands(ctx: CommandContext): Command[] {
         run: () => ctx.setLocale(locale),
       }),
     ),
-    { id: "settings.fontSize.increase", group: "settings", labelKey: "toolbar.increaseFontSize", enabled: () => ctx.canIncreaseFontSize.value, run: ctx.increaseFontSize },
-    { id: "settings.fontSize.decrease", group: "settings", labelKey: "toolbar.decreaseFontSize", enabled: () => ctx.canDecreaseFontSize.value, run: ctx.decreaseFontSize },
+    {
+      id: "settings.fontSize.increase",
+      group: "settings",
+      labelKey: "toolbar.increaseFontSize",
+      shortcuts: ["mod++"],
+      enabled: () => ctx.canIncreaseFontSize.value,
+      run: ctx.increaseFontSize,
+    },
+    {
+      id: "settings.fontSize.decrease",
+      group: "settings",
+      labelKey: "toolbar.decreaseFontSize",
+      shortcuts: ["mod+-"],
+      enabled: () => ctx.canDecreaseFontSize.value,
+      run: ctx.decreaseFontSize,
+    },
     {
       id: "settings.spellcheck",
       group: "settings",
@@ -203,37 +509,32 @@ export function createCommands(ctx: CommandContext): Command[] {
       run: flip(ctx.autoBackup),
     },
 
-    { id: "help.palette", group: "help", labelKey: "commands.palette.title", shortcuts: ["mod+k"], palette: false, run: flip(ctx.paletteOpen) },
-    { id: "help.guide", group: "help", labelKey: "toolbar.instructions", run: open(ctx.instructionsOpen) },
+    {
+      id: "help.palette",
+      group: "help",
+      labelKey: "commands.palette.title",
+      shortcuts: ["mod+k"],
+      palette: false,
+      run: flip(ctx.paletteOpen),
+    },
+    {
+      id: "help.guide",
+      group: "help",
+      labelKey: "toolbar.instructions",
+      icon: "help-circle",
+      run: () => ctx.openDialog("guide"),
+    },
     {
       id: "help.shortcuts",
       group: "help",
       labelKey: "toolbar.shortcuts",
+      icon: "keyboard",
       // "/" and "?" sit on different keys, with or without shift, depending on the keyboard layout.
       shortcuts: ["mod+/", "shift+mod+/", "shift+mod+?", "shift+?"],
-      run: open(ctx.shortcutsOpen),
+      run: () => ctx.openDialog("shortcuts"),
     },
   ];
 }
-
-/** Commands in the toolbar's "more" menu, in order. */
-export const MORE_MENU_COMMANDS = [
-  "file.saveAs",
-  "git.commit",
-  "export.print",
-  "export.html",
-  "export.pdf",
-  "export.toc",
-  "view.readOnly",
-  "view.focus",
-  "document.diff",
-  "document.backlinks",
-  "folder.tags",
-  "settings.spellcheck",
-  "settings.autoBackup",
-  "help.guide",
-  "help.shortcuts",
-];
 
 /** Events from the native menu (src-tauri/src/lib.rs) and the command each one runs. */
 export const NATIVE_MENU_COMMANDS: Record<string, string> = {

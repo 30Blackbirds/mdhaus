@@ -7,15 +7,39 @@ function worksWhileTyping(chord: string): boolean {
   return keys.includes("mod") || keys.includes("esc");
 }
 
+const LETTER_CODE = /^Key([A-Z])$/;
+
+/**
+ * ⌥ turns letters into other characters on macOS (⌥C is "ç"), and "+" is written with or without
+ * ⇧ depending on the keyboard layout. Rewrites those events to the key that was meant.
+ */
+function intendedKey(event: KeyboardEvent): KeyboardEvent {
+  const letter = event.altKey ? LETTER_CODE.exec(event.code)?.[1] : undefined;
+  const plus = event.metaKey || event.ctrlKey ? event.key === "+" || event.key === "=" : false;
+  if (!letter && !plus) {
+    return event;
+  }
+
+  return new KeyboardEvent("keydown", {
+    key: letter?.toLowerCase() ?? "+",
+    code: event.code,
+    metaKey: event.metaKey,
+    ctrlKey: event.ctrlKey,
+    altKey: event.altKey,
+    shiftKey: plus ? false : event.shiftKey,
+  });
+}
+
 export function findCommandForEvent(
   commands: readonly Command[],
   event: KeyboardEvent,
   options: { apple: boolean; typing: boolean },
 ): Command | undefined {
+  const intended = intendedKey(event);
   return commands.find((command) =>
     command.shortcuts?.some(
       (chord) =>
-        (!options.typing || worksWhileTyping(chord)) && matchesKeys(event, chord, options.apple),
+        (!options.typing || worksWhileTyping(chord)) && matchesKeys(intended, chord, options.apple),
     ),
   );
 }

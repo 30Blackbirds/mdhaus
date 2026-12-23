@@ -914,7 +914,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   }
 
   async function exportCurrentDocumentToHtml() {
-    if (content.value.trim().length === 0) {
+    if (!filePath.value || content.value.trim().length === 0) {
       report("info", t("status.exportHtmlEmpty"));
       return;
     }
@@ -934,7 +934,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     status.value = t("status.exportingHtml");
 
     try {
-      const docTitle = filePath.value ? basename(filePath.value) : t("files.untitledShort");
+      const docTitle = basename(filePath.value);
       const html = await buildHtmlDocument({
         title: docTitle.replace(/\.[^./]+$/, "") || docTitle,
         markdown: content.value,
@@ -959,12 +959,12 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   }
 
   async function printCurrentDocument() {
-    if (content.value.trim().length === 0) {
+    if (!filePath.value || content.value.trim().length === 0) {
       report("info", t("status.printEmpty"));
       return;
     }
 
-    const docTitle = filePath.value ? basename(filePath.value) : t("files.untitledShort");
+    const docTitle = basename(filePath.value);
     status.value = t("status.printing");
 
     try {

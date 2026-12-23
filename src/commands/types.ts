@@ -1,5 +1,6 @@
 export const COMMAND_GROUPS = [
   "file",
+  "ai",
   "view",
   "document",
   "folder",
@@ -11,13 +12,17 @@ export const COMMAND_GROUPS = [
 
 export type CommandGroupId = (typeof COMMAND_GROUPS)[number];
 
-export type Translate = (key: string) => string;
+export type Translate = (key: string, params?: Record<string, string | number>) => string;
 
 export interface Command {
   id: string;
   group: CommandGroupId;
   /** i18n key. For a toggle: the action when it is off ("Turn on …"). */
   labelKey: string;
+  /** Values for the placeholders in the label, e.g. the app name. */
+  labelParams?: () => Record<string, string>;
+  /** Grundtone icon shown in menus. */
+  icon?: string;
   /** i18n key shown before the label, e.g. "Theme: Dark". */
   labelPrefixKey?: string;
   toggle?: {
@@ -38,7 +43,7 @@ export interface Command {
 }
 
 export function commandLabel(command: Command, t: Translate): string {
-  const label = t(command.toggle?.isOn() ? command.toggle.onLabelKey : command.labelKey);
+  const label = t(command.toggle?.isOn() ? command.toggle.onLabelKey : command.labelKey, command.labelParams?.());
   return command.labelPrefixKey ? `${t(command.labelPrefixKey)}: ${label}` : label;
 }
 
