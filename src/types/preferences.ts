@@ -1,13 +1,19 @@
+import { isAiAppId, isAiMode, type AiAppId, type AiMode } from "../lib/aiReference";
+
 export const PREFERENCES_STORAGE_KEY = "open-mdhaus-preferences";
 
 export interface AppPreferences {
   spellcheck: boolean;
   autoBackup: boolean;
+  aiApp: AiAppId;
+  aiMode: AiMode;
 }
 
 const DEFAULT_PREFERENCES: AppPreferences = {
   spellcheck: true,
   autoBackup: false,
+  aiApp: "claude",
+  aiMode: "copy",
 };
 
 export function loadPreferences(): AppPreferences {
@@ -21,6 +27,8 @@ export function loadPreferences(): AppPreferences {
     return {
       spellcheck: parsed.spellcheck !== false,
       autoBackup: parsed.autoBackup === true,
+      aiApp: isAiAppId(parsed.aiApp) ? parsed.aiApp : DEFAULT_PREFERENCES.aiApp,
+      aiMode: isAiMode(parsed.aiMode) ? parsed.aiMode : DEFAULT_PREFERENCES.aiMode,
     };
   } catch {
     return { ...DEFAULT_PREFERENCES };

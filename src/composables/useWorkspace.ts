@@ -39,18 +39,9 @@ import { extractHeadings } from "../lib/headings";
 import { findBacklinksForFile, type BacklinkEntry } from "../lib/backlinks";
 import { listWorkspaceTags, type TagEntry } from "../lib/tags";
 import { APP_NAME } from "../lib/brand";
+import { basename, dirname } from "../lib/paths";
 
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
-
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
-
-function dirname(filePath: string): string {
-  const lastSlash = filePath.lastIndexOf("/");
-  return lastSlash === -1 ? "" : filePath.slice(0, lastSlash);
-}
 
 function isValidFileName(name: string): boolean {
   if (name.trim().length === 0) {

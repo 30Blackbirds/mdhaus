@@ -2,6 +2,7 @@
 import { GTButton } from "@grundtone/vue";
 import type { ExternalChange } from "../types/workspace";
 import { useI18n } from "../i18n/useI18n";
+import { basename } from "../lib/paths";
 
 defineProps<{
   change: ExternalChange | null;
@@ -14,10 +15,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
 </script>
 
 <template>
