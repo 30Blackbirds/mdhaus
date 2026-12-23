@@ -7,11 +7,10 @@ import {
   type OverflowMenuItem,
 } from "@grundtone/vue";
 import { useI18n } from "../i18n/useI18n";
+import { THEME_MODES } from "../types/theme";
 
 const { mode, setMode } = useTheme();
 const { t } = useI18n();
-
-const THEME_MODES: ThemeMode[] = ["light", "dark", "auto"];
 
 const MODE_SYMBOLS: Record<ThemeMode, string> = {
   light: "☀️",

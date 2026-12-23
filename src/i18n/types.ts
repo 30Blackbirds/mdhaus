@@ -11,16 +11,6 @@ export interface InstructionSection {
   items: string[];
 }
 
-export interface ShortcutItem {
-  keys: string;
-  label: string;
-}
-
-export interface ShortcutGroup {
-  title: string;
-  items: ShortcutItem[];
-}
-
 export interface MessageSchema {
   languages: Record<Locale, string>;
   themes: {
@@ -220,20 +210,34 @@ export interface MessageSchema {
     reload: string;
     keepAria: string;
   };
-  shortcuts: {
-    files: string;
-    view: string;
-    openFile: string;
-    openFolder: string;
-    save: string;
-    saveAs: string;
-    print: string;
+  commands: {
+    groups: {
+      file: string;
+      view: string;
+      document: string;
+      folder: string;
+      git: string;
+      export: string;
+      settings: string;
+      help: string;
+      goToFile: string;
+    };
+    palette: {
+      title: string;
+      inputLabel: string;
+      placeholder: string;
+      empty: string;
+      moveHint: string;
+      selectHint: string;
+      closeHint: string;
+    };
+    keyNames: {
+      up: string;
+      down: string;
+    };
     nextFile: string;
-    prevFile: string;
-    toggleSyntax: string;
-    toggleFocus: string;
+    previousFile: string;
     find: string;
-    showShortcuts: string;
     closePanel: string;
   };
   instructions: {

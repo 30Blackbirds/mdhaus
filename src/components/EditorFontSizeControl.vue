@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useI18n } from "../i18n/useI18n";
 
 const { t } = useI18n();
-const { fontSize, minFontSize, maxFontSize, increaseFontSize, decreaseFontSize } = useEditorFontSize();
-
-const canDecrease = computed(() => fontSize.value > minFontSize);
-const canIncrease = computed(() => fontSize.value < maxFontSize);
+const { fontSize, canIncreaseFontSize, canDecreaseFontSize, increaseFontSize, decreaseFontSize } =
+  useEditorFontSize();
 </script>
 
 <template>
@@ -15,7 +12,7 @@ const canIncrease = computed(() => fontSize.value < maxFontSize);
     <button
       type="button"
       class="editor-font-size__button"
-      :disabled="!canDecrease"
+      :disabled="!canDecreaseFontSize"
       :aria-label="t('toolbar.decreaseFontSize')"
       :title="t('toolbar.decreaseFontSize')"
       @click="decreaseFontSize"
@@ -26,7 +23,7 @@ const canIncrease = computed(() => fontSize.value < maxFontSize);
     <button
       type="button"
       class="editor-font-size__button"
-      :disabled="!canIncrease"
+      :disabled="!canIncreaseFontSize"
       :aria-label="t('toolbar.increaseFontSize')"
       :title="t('toolbar.increaseFontSize')"
       @click="increaseFontSize"
