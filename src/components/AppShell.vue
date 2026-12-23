@@ -83,6 +83,7 @@ const {
   renameFile,
   saveFile,
   setContent,
+  documentId,
   status,
   title,
   workspaceLabel,
@@ -606,6 +607,7 @@ const moreActions = computed<OverflowMenuItem[]>(() =>
               <MarkdownEditor
                 ref="editorRef"
                 :model-value="content"
+                :document-id="documentId"
                 :readonly="previewReadOnly"
                 :spellcheck="spellcheckEnabled"
                 @update:model-value="setContent"
