@@ -5,7 +5,7 @@ set -euo pipefail
 # Usage: ./scripts/update-cask-sha.sh v0.1.0
 
 TAG="${1:-}"
-REPO="KlangHaus/mdhaus"
+REPO="30Blackbirds/mdhaus"
 CASK_FILE="homebrew-tap/Casks/open-mdhaus.rb"
 
 if [[ -z "$TAG" ]]; then
@@ -24,7 +24,7 @@ fi
 
 fetch_sha() {
   local arch="$1"
-  local url="https://github.com/${REPO}/releases/download/${TAG}/open%20mdHaus_${VERSION}_${arch}.dmg"
+  local url="https://github.com/${REPO}/releases/download/${TAG}/open.mdHaus_${VERSION}_${arch}.dmg"
   curl -fsSL "$url" | shasum -a 256 | awk '{print $1}'
 }
 
