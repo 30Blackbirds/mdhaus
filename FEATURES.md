@@ -114,7 +114,9 @@ Track planned and completed features. Mark done items with `[x]`.
 - [ ] Unit tests for markdown renderer
 - [ ] E2E smoke test (open folder, edit, save)
 - [ ] Crash reporting (optional, opt-in)
-- [x] Optional auto-backup to `.open-mdhaus-backup/`
+- [x] Optional auto-backup to `.open-mdhaus-backup/`, with several copies per file
+- [x] Ask before closing or quitting with unsaved changes
+- [x] Saves that never leave half a file
 
 ## Nice-to-have / later
 

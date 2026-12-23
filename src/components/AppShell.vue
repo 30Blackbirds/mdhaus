@@ -27,10 +27,12 @@ import SplitPane from "./SplitPane.vue";
 import FileTabsBar from "./FileTabsBar.vue";
 import BacklinksSidebar from "./BacklinksSidebar.vue";
 import DiffModal from "./DiffModal.vue";
+import UnsavedChangesModal from "./UnsavedChangesModal.vue";
 import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
 import TagsSidebar from "./TagsSidebar.vue";
 import { createCommands, MORE_MENU_COMMANDS, NATIVE_MENU_COMMANDS } from "../commands/registry";
 import { commandLabel, isCommandEnabled, runCommand } from "../commands/types";
+import { useCloseGuard } from "../composables/useCloseGuard";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useWorkspace } from "../composables/useWorkspace";
@@ -81,11 +83,13 @@ const {
   recentFolders,
   reloadExternalChanges,
   renameFile,
+  saveAllChanges,
   saveFile,
   setContent,
   documentId,
   status,
   title,
+  unsavedFiles,
   workspaceLabel,
   workspaceRoot,
   workspaceFiles,
@@ -109,6 +113,9 @@ const {
   backlinksLoading,
   refreshBacklinks,
 } = useWorkspace();
+
+const closeGuard = useCloseGuard({ unsavedFiles, saveAllChanges });
+const { asking: askingToClose, saving: savingBeforeClose } = closeGuard;
 
 const syntaxOpen = ref(false);
 const frontMatterOpen = ref(false);
@@ -700,6 +707,14 @@ const moreActions = computed<OverflowMenuItem[]>(() =>
       :change="externalChange"
       @reload="reloadExternalChanges"
       @keep="keepExternalChanges"
+    />
+    <UnsavedChangesModal
+      :open="askingToClose"
+      :files="unsavedFiles"
+      :saving="savingBeforeClose"
+      @cancel="closeGuard.cancel"
+      @discard="closeGuard.discard"
+      @save="closeGuard.saveAndClose"
     />
     <RenameFileModal :target="renameTarget" @close="onRenameClose" @confirm="onRenameConfirm" />
     <CreateFolderModal

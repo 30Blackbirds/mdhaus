@@ -211,6 +211,13 @@ const es: MessageSchema = {
       "open mdHaus es un editor de markdown con vista previa en vivo, explorador de archivos y sincronización automática con el disco.",
     showShortcuts: "Mostrar atajos de teclado",
   },
+  unsavedChanges: {
+    title: "¿Guardar antes de cerrar?",
+    body: "Hay cambios sin guardar en:",
+    save: "Guardar y cerrar",
+    discard: "Cerrar sin guardar",
+    cancel: "Cancelar",
+  },
   externalChange: {
     title: "Archivo modificado en el disco",
     body: "{name} se modificó fuera de open mdHaus. Tienes cambios sin guardar en el editor.",
@@ -310,6 +317,7 @@ const es: MessageSchema = {
     saving: "Guardando…",
     savedFile: "Se guardó {name}",
     saveFailed: "Error al guardar: {error}",
+    backupFailed: "{name} guardado, pero la copia de seguridad falló: {error}",
     printing: "Preparando impresión…",
     printEmpty: "Nada que imprimir.",
     printed: "Se envió {name} a imprimir.",

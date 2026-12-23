@@ -211,6 +211,13 @@ const nb: MessageSchema = {
       "open mdHaus er en markdown-redigerer med live forhåndsvisning, filutforsker og automatisk disksynkronisering.",
     showShortcuts: "Vis tastatursnarveier",
   },
+  unsavedChanges: {
+    title: "Vil du lagre før du lukker?",
+    body: "Her er det endringer som ikke er lagret:",
+    save: "Lagre og lukk",
+    discard: "Lukk uten å lagre",
+    cancel: "Avbryt",
+  },
   externalChange: {
     title: "Fil endret på disk",
     body: "{name} ble endret utenfor open mdHaus. Du har ulagrede endringer i redigereren.",
@@ -310,6 +317,7 @@ const nb: MessageSchema = {
     saving: "Lagrer…",
     savedFile: "Lagret {name}",
     saveFailed: "Kunne ikke lagre: {error}",
+    backupFailed: "Lagret {name}, men sikkerhetskopien mislyktes: {error}",
     printing: "Forbereder utskrift…",
     printEmpty: "Ingenting å skrive ut.",
     printed: "Sendte {name} til utskrift.",

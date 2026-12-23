@@ -211,6 +211,13 @@ const sv: MessageSchema = {
       "open mdHaus är en markdown-redigerare med liveförhandsgranskning, filbläddrare och automatisk disksynkronisering.",
     showShortcuts: "Visa tangentbordsgenvägar",
   },
+  unsavedChanges: {
+    title: "Vill du spara innan du stänger?",
+    body: "Här finns ändringar som inte är sparade:",
+    save: "Spara och stäng",
+    discard: "Stäng utan att spara",
+    cancel: "Avbryt",
+  },
   externalChange: {
     title: "Fil ändrad på disk",
     body: "{name} har ändrats utanför open mdHaus. Du har osparade ändringar i redigeraren.",
@@ -310,6 +317,7 @@ const sv: MessageSchema = {
     saving: "Sparar…",
     savedFile: "Sparade {name}",
     saveFailed: "Kunde inte spara: {error}",
+    backupFailed: "Sparade {name}, men säkerhetskopian misslyckades: {error}",
     printing: "Förbereder utskrift…",
     printEmpty: "Inget att skriva ut.",
     printed: "Skickade {name} till utskrift.",
