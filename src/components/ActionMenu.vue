@@ -191,6 +191,14 @@ async function onSelect(item: OverflowMenuItem) {
     height: 16px;
   }
 
+  // Grundtone has no icon for every item; keep the texts in one column.
+  :deep(.gt-overflow-menu__list:has(.gt-overflow-menu__icon)
+      .gt-overflow-menu__link:not(:has(.gt-overflow-menu__icon)))::before {
+    flex: none;
+    width: 16px;
+    content: "";
+  }
+
   :deep(.gt-overflow-menu__hint) {
     padding: 2px 6px;
     border: 1px solid var(--color-border-medium);

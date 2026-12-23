@@ -73,7 +73,7 @@ function copyPath(event: MouseEvent) {
       :title="commands.hint('view.documentPanel')"
       @click="commands.run('view.documentPanel')"
     >
-      <GTIcon name="layout-grid" size="sm" />
+      <GTIcon name="sliders-horizontal" size="sm" />
       <span class="mh-hide-small">{{ t("panels.document") }}</span>
     </button>
   </div>

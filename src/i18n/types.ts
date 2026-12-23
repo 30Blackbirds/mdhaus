@@ -345,6 +345,7 @@ export interface MessageSchema {
     editor: string;
     preview: string;
     saved: string;
+    export: string;
   };
   search: {
     title: string;

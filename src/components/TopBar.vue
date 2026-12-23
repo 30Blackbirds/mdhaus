@@ -190,7 +190,9 @@ const segments = computed(() => [
         :title="t('topBar.exportMenu')"
         :width="280"
       >
-        <GTIcon name="download" size="sm" :label="t('topBar.exportMenu')" />
+        <GTIcon name="download" size="sm" />
+        <span class="mh-hide-medium">{{ t("topBar.export") }}</span>
+        <GTIcon name="chevron-down" size="xs" />
       </ActionMenu>
     </template>
 

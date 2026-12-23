@@ -34,12 +34,8 @@ const stats = computed(() => formatDocumentStats(getDocumentStats(props.source),
       <strong v-if="dirty">{{ t("toolbar.unsaved") }}</strong>
       <span v-else>{{ t("topBar.saved") }}</span>
       <span>{{ stats }}</span>
-      <span
-        v-if="author"
-        class="mh-hide-small"
-        :title="t('git.lastAuthor', { name: author.name, when: author.committedRelative })"
-      >
-        {{ author.name }}
+      <span v-if="author" class="mh-hide-small">
+        {{ t("git.lastAuthor", { name: author.name, when: author.committedRelative }) }}
       </span>
     </template>
     <span class="status-bar__spacer" />

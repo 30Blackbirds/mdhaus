@@ -341,6 +341,7 @@ const nb: MessageSchema = {
     editor: "Editor",
     preview: "Visning",
     saved: "Lagret",
+    export: "Eksporter",
   },
   search: {
     title: "Søk i alle filer",

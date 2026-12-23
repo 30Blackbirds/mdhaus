@@ -341,6 +341,7 @@ const da: MessageSchema = {
     editor: "Editor",
     preview: "Preview",
     saved: "Gemt",
+    export: "Eksporter",
   },
   search: {
     title: "Søg i alle filer",

@@ -341,6 +341,7 @@ const de: MessageSchema = {
     editor: "Editor",
     preview: "Vorschau",
     saved: "Gespeichert",
+    export: "Exportieren",
   },
   search: {
     title: "Alle Dateien durchsuchen",

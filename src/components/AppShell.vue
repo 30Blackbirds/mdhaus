@@ -607,7 +607,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell">
+  <div class="shell" :class="{ 'shell--focus': focusMode }">
     <TopBar
       v-if="!focusMode"
       :dark="isDark"
@@ -864,9 +864,9 @@ onUnmounted(() => {
       v-else-if="dialog === 'settings'"
       v-model:preferences="preferences"
       :ai-app-name="ai.appName.value"
+      :choose-ai-app="ai.choose"
       :example-reference="ai.referenceTo(filePath ?? 'notes/meeting.md', selection ?? { from: 19, to: 23 })"
       @close="closeDialog"
-      @choose-ai-app="ai.choose"
       @show-shortcuts="openDialog('shortcuts')"
       @show-guide="openDialog('guide')"
     />
@@ -911,6 +911,11 @@ onUnmounted(() => {
   background: var(--color-background);
   color: var(--color-text);
   font-size: 14px;
+
+  // Only the text: line numbers would stand alone at the edge of the window.
+  &--focus :deep(.cm-gutters) {
+    display: none !important;
+  }
 
   &__body {
     display: flex;

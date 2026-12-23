@@ -105,7 +105,9 @@ export function buildDocumentOutline(source: string): OutlineEntry[] {
   const { title, closingLineIndex } = parseYamlFrontMatter(source);
   let frontMatterClosed = closingLineIndex === -1;
 
-  if (title) {
+  // Many documents repeat the title as their first heading. It is still one heading.
+  const firstHeading = lines.slice(closingLineIndex + 1).find((line) => /^#{1,6}\s/.test(line));
+  if (title && firstHeading?.replace(/^#\s+/, "").trim() !== title) {
     outline.push({
       level: 1,
       text: title,

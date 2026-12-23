@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTheme } from "@grundtone/vue";
 import { renderMarkdown } from "../lib/markdown";
-import { renderMermaidBlocks, resetMermaidTheme } from "../lib/mermaidRender";
+import { renderMermaidBlocks } from "../lib/mermaidRender";
 import { getScrollRatio, setScrollRatio } from "../lib/scrollSync";
 import { useI18n } from "../i18n/useI18n";
 
@@ -72,7 +72,6 @@ async function refreshPreview() {
   }
 
   await nextTick();
-  resetMermaidTheme();
   if (articleRef.value) {
     await renderMermaidBlocks(articleRef.value);
   }
@@ -199,12 +198,19 @@ function onArticleClick(event: MouseEvent) {
     line-height: 1.35;
   }
 
+  :deep(.mermaid-diagram) {
+    padding: 16px;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
   :deep(blockquote) {
     margin: 16px 0;
     padding: 2px 16px;
     border-left: 3px solid var(--wood);
-    border-radius: 0;
-    background: none;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
     color: var(--color-text-secondary);
     font-style: italic;
   }

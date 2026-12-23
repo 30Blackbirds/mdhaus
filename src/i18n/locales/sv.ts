@@ -341,6 +341,7 @@ const sv: MessageSchema = {
     editor: "Editor",
     preview: "Visning",
     saved: "Sparad",
+    export: "Exportera",
   },
   search: {
     title: "Sök i alla filer",

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import type { ThemeMode } from "@grundtone/core";
 import { GTBadge, GTButton, GTSelect, GTToggle, useTheme } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useI18n } from "../i18n/useI18n";
 import { SUPPORTED_LOCALES, type Locale } from "../i18n/types";
-import { AI_APPS, AI_MODES, type AiAppId } from "../lib/aiReference";
+import { AI_APPS, type AiAppId } from "../lib/aiReference";
 import type { AppPreferences } from "../types/preferences";
 import { THEME_MODES } from "../types/theme";
 import AppDialog from "./AppDialog.vue";
@@ -17,11 +17,12 @@ const props = defineProps<{
   aiAppName: string;
   /** What a reference to the open file looks like. */
   exampleReference: string;
+  /** Resolves when the choice is made or cancelled. */
+  chooseAiApp: (id: AiAppId) => Promise<void>;
 }>();
 
 const emit = defineEmits<{
   close: [];
-  "choose-ai-app": [id: AiAppId];
   "show-shortcuts": [];
   "show-guide": [];
 }>();
@@ -45,7 +46,18 @@ const languages = computed(() =>
 const aiApps = computed(() =>
   AI_APPS.map(({ id, name }) => ({ value: id, label: name ?? t("settings.aiOther") })),
 );
-const AI_MODE_LABELS = { copy: "ai.copyReference", open: "settings.aiOpenApp" } as const;
+// A cancelled choice leaves the select on the wrong app; a new key draws it again.
+const aiSelectKey = ref(0);
+
+async function onAiApp(id: AiAppId) {
+  await props.chooseAiApp(id);
+  aiSelectKey.value += 1;
+}
+
+const aiModes = computed(() => [
+  { value: "copy" as const, label: t("ai.copyReference") },
+  { value: "open" as const, label: t("settings.aiOpenApp") },
+]);
 </script>
 
 <template>
@@ -82,27 +94,27 @@ const AI_MODE_LABELS = { copy: "ai.copyReference", open: "settings.aiOpenApp" } 
         {{ t("settings.aiTitle") }} <GTBadge size="sm">{{ t("settings.aiNew") }}</GTBadge>
       </h3>
       <GTSelect
+        :key="aiSelectKey"
         size="sm"
         :label="t('settings.aiSendTo')"
         :model-value="preferences.aiApp"
         :options="aiApps"
-        @update:model-value="emit('choose-ai-app', $event as AiAppId)"
+        @update:model-value="onAiApp($event as AiAppId)"
       />
       <div v-if="preferences.aiApp === 'other'" class="settings__row">
         <span class="mh-hint">{{ t("settings.aiOtherHint", { app: props.aiAppName }) }}</span>
-        <GTButton size="sm" variant="outlined" type="button" @click="emit('choose-ai-app', 'other')">
+        <GTButton size="sm" variant="outlined" type="button" @click="onAiApp('other')">
           {{ t("settings.aiChooseApp") }}
         </GTButton>
       </div>
-      <fieldset>
-        <legend>{{ t("settings.aiOnSend", { keys: commands.shortcut("ai.send") }) }}</legend>
-        <div class="settings__modes">
-          <label v-for="value in AI_MODES" :key="value" class="mh-option">
-            <input v-model="preferences.aiMode" type="radio" name="ai-mode" :value="value" />
-            {{ t(AI_MODE_LABELS[value]) }}
-          </label>
-        </div>
-      </fieldset>
+      <div class="settings__row">
+        <span>{{ t("settings.aiOnSend", { keys: commands.shortcut("ai.send") }) }}</span>
+        <SegmentedControl
+          v-model="preferences.aiMode"
+          :label="t('settings.aiOnSend', { keys: commands.shortcut('ai.send') })"
+          :segments="aiModes"
+        />
+      </div>
       <p class="mh-hint mh-hint--small">
         {{ t("settings.aiExample") }} <code>{{ exampleReference }}</code>
         <br />{{ t("settings.aiExampleNote") }}
@@ -143,21 +155,14 @@ const AI_MODE_LABELS = { copy: "ai.copyReference", open: "settings.aiOpenApp" } 
     font-weight: 700;
   }
 
-  fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  legend {
-    margin-bottom: 6px;
-    padding: 0;
-    font-weight: 500;
-  }
-
   code {
     font-family: var(--font-family-mono);
     color: var(--color-text);
+  }
+
+  // Switches sit to the right, in line with the other controls.
+  :deep(.gt-toggle-field) {
+    justify-content: space-between;
   }
 
   &__row {
@@ -175,17 +180,6 @@ const AI_MODE_LABELS = { copy: "ai.copyReference", open: "settings.aiOpenApp" } 
     span {
       min-width: 40px;
       text-align: center;
-    }
-  }
-
-  &__modes {
-    display: flex;
-    gap: 8px;
-
-    .mh-option {
-      flex: 1;
-      align-items: center;
-      margin: 0;
     }
   }
 

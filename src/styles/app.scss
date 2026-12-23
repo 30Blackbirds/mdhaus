@@ -237,9 +237,93 @@ body,
   box-shadow: var(--shadow-xl);
 }
 
+.mh-row--stacked .mh-row__detail {
+  margin-left: 6px;
+}
+
 .gt-modal .gt-modal__body {
   font-size: 14px;
   line-height: 1.55;
+}
+
+// The command palette: near the top of the window, with the search field as its header.
+.gt-modal:has(.gt-command-palette) {
+  align-items: flex-start;
+  padding-top: 80px;
+
+  .gt-modal__dialog {
+    max-width: 620px;
+    max-height: min(560px, calc(100vh - 100px));
+    overflow: hidden;
+  }
+
+  // The title still names the dialog for screen readers. Esc and a click outside close it.
+  .gt-modal__header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .gt-modal__close {
+    display: none;
+  }
+
+  .gt-modal__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+.gt-command-palette {
+  flex: 1;
+  gap: 0;
+
+  &__field {
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  &__input,
+  &__input:focus-visible {
+    height: 48px;
+    border: 0;
+    outline: none;
+    background: transparent;
+  }
+
+  &__listbox {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+    padding: 8px;
+  }
+
+  &__group-label {
+    color: var(--color-text-secondary);
+  }
+
+  &__option {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+
+  &__option--active {
+    background: var(--color-focus-ring);
+    box-shadow: none;
+  }
+
+  &__status:not(:empty) {
+    padding: 0 18px 12px;
+  }
+
+  &__footer {
+    padding: 8px 14px;
+    color: var(--color-text-secondary);
+  }
 }
 
 // Labels give way before controls when the window gets narrow.
