@@ -31,7 +31,13 @@ pub struct WorkspaceGitInfo {
     pub github_url: Option<String>,
 }
 
+/// What Git answered, without the line break at the end.
 fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
+    git_output(workspace, args).map(|output| output.trim().to_string())
+}
+
+/// Exactly what Git answered, for output where spaces and line breaks matter.
+fn git_output(workspace: &Path, args: &[&str]) -> Result<String, String> {
     let output = Command::new("git")
         .arg("-C")
         .arg(workspace)
@@ -43,7 +49,7 @@ fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
         return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
     }
 
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
 fn canonicalize_path(path: &Path) -> Result<PathBuf, String> {
@@ -169,27 +175,24 @@ pub fn get_workspace_git_changed_paths(workspace_path: &str) -> Result<Vec<Strin
 
     let workspace_canonical = canonicalize_path(&workspace)?;
     let repository_canonical = canonicalize_path(&repository_root)?;
-    let status = run_git(
+    // With -z, names are not quoted, and each entry ends with a zero byte.
+    let status = git_output(
         &workspace_canonical,
-        &["status", "--porcelain", "--untracked-files=all"],
+        &["status", "--porcelain", "-z", "--untracked-files=all"],
     )?;
 
     let mut changed = Vec::new();
     let workspace_prefix = workspace_canonical.to_string_lossy().to_string();
+    let mut entries = status.split('\0');
 
-    for line in status.lines() {
-        if line.len() < 4 {
+    while let Some(entry) = entries.next() {
+        // Two letters for the state and a space, then the path.
+        let (Some(state), Some(relative)) = (entry.get(..2), entry.get(3..)) else {
             continue;
-        }
-
-        let candidate = &line[3..];
-        let relative = candidate
-            .split(" -> ")
-            .last()
-            .map(str::trim)
-            .unwrap_or_default();
-        if relative.is_empty() {
-            continue;
+        };
+        if state.contains(['R', 'C']) {
+            // The old name comes as an entry of its own.
+            entries.next();
         }
 
         let full_path = repository_canonical.join(relative);
@@ -504,7 +507,7 @@ pub fn get_file_content_at_head(file_path: &str) -> Result<Option<String>, Strin
     };
 
     let spec = format!("HEAD:{relative}");
-    match run_git(&repo_canonical, &["show", &spec]) {
+    match git_output(&repo_canonical, &["show", &spec]) {
         Ok(content) => Ok(Some(content)),
         Err(_) => Ok(None),
     }
@@ -512,7 +515,66 @@ pub fn get_file_content_at_head(file_path: &str) -> Result<Option<String>, Strin
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_file_git_author, parse_github_repo, parse_shortlog_line};
+    use super::*;
+    use crate::test_dir::TestDir;
+
+    /// A repository with these files committed.
+    fn repository(name: &str, files: &[&str]) -> TestDir {
+        let dir = TestDir::new(name);
+        git(&dir, &["init", "-q"]);
+        for file in files {
+            dir.write(file, "first\n\n");
+        }
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-q", "-m", "docs: add songs"]);
+        dir
+    }
+
+    fn git(dir: &TestDir, args: &[&str]) {
+        let identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"];
+        run_git(dir.path(), &[&identity, args].concat()).unwrap();
+    }
+
+    fn changed(dir: &TestDir) -> Vec<String> {
+        let root = format!("{}/", dir.path().display());
+        let mut paths: Vec<String> = get_workspace_git_changed_paths(dir.path().to_str().unwrap())
+            .unwrap()
+            .iter()
+            .map(|path| path.strip_prefix(&root).unwrap().to_string())
+            .collect();
+        paths.sort();
+        paths
+    }
+
+    #[test]
+    fn lists_changed_files_with_their_full_path() {
+        let dir = repository("git-changed", &["album/storm.md", "tour/river.md"]);
+        dir.write("album/storm.md", "second");
+        dir.write("tour/river.md", "second");
+        assert_eq!(changed(&dir), ["album/storm.md", "tour/river.md"]);
+    }
+
+    #[test]
+    fn lists_names_with_spaces_and_danish_letters() {
+        let dir = repository("git-names", &["storm.md"]);
+        dir.write("sorte får.md", "new");
+        assert_eq!(changed(&dir), ["sorte får.md"]);
+    }
+
+    #[test]
+    fn lists_the_new_name_of_a_renamed_file() {
+        let dir = repository("git-renamed", &["storm.md"]);
+        git(&dir, &["mv", "storm.md", "river -> sea.md"]);
+        assert_eq!(changed(&dir), ["river -> sea.md"]);
+    }
+
+    #[test]
+    fn reads_the_committed_text_unchanged() {
+        let dir = repository("git-head", &["storm.md"]);
+        let file = dir.path().join("storm.md");
+        let text = get_file_content_at_head(file.to_str().unwrap()).unwrap();
+        assert_eq!(text.unwrap(), "first\n\n");
+    }
 
     #[test]
     fn parses_https_github_remote() {
