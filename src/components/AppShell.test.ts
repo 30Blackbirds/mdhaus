@@ -112,6 +112,7 @@ describe("AppShell", () => {
     await vi.waitUntil(dialog);
     expect(dialog()!.textContent).toContain(SECOND);
     expect(Object.keys(disk)).toHaveLength(2);
+    expect(dialog()!.querySelector("[aria-label=Close]")).not.toBeNull();
 
     await click("[role=dialog] button, [role=alertdialog] button", "Delete");
     await vi.waitUntil(() => all(".files__file").length === 1);

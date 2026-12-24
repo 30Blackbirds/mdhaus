@@ -1,3 +1,4 @@
+import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { createApp, defineComponent, h, type App } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,7 @@ const [first, second, third] = fixture.map((path) => `${ROOT}/${path.replace(/\/
 let app: App;
 let disk: Record<string, string>;
 let picked: string;
+let changedInGit: string[];
 let gitInfo: { branch: string } | null;
 let failing: Set<string>;
 const notify = vi.fn();
@@ -54,7 +56,7 @@ function handle(command: string, args: Record<string, string>): unknown {
     case "read_workspace_git_info":
       return gitInfo;
     case "read_workspace_git_changed_paths":
-      return [first];
+      return changedInGit;
     case "read_workspace_git_contributors":
       return [];
     default:
@@ -81,6 +83,7 @@ beforeEach(() => {
   failing = new Set();
   picked = ROOT;
   gitInfo = { branch: "main" };
+  changedInGit = [first];
   disk = { [first]: "first", [second]: "second", [third]: "third", "/other/a.md": "other" };
   mockIPC((command, args) => handle(command, args as Record<string, string>), {
     shouldMockEvents: true,
@@ -204,5 +207,18 @@ describe("useWorkspace", () => {
     workspace.setContent("edited");
     await workspace.saveFile();
     expect(workspace.workspaceGitChangedPaths.value).toEqual({});
+  });
+
+  it.each([
+    ["workspace-file-changed", { path: second, content: "edited elsewhere" }],
+    ["workspace-tree-changed", { root: ROOT }],
+  ])("reads the Git changes again after %s", async (event, payload) => {
+    const workspace = setup();
+    await workspace.openFolder();
+    changedInGit = [first, second];
+    await emit(event, payload);
+    await vi.waitFor(() =>
+      expect(workspace.workspaceGitChangedPaths.value).toEqual({ [first]: true, [second]: true }),
+    );
   });
 });

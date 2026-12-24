@@ -916,6 +916,7 @@ onUnmounted(() => {
       :message="deleteMessage"
       :confirm-label="t('files.deleteConfirm')"
       :cancel-label="t('files.deleteKeep')"
+      :close-label="t('modals.close')"
       destructive
       @confirm="confirmDelete"
       @cancel="closeDialog"

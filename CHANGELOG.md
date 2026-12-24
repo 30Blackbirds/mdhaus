@@ -36,5 +36,5 @@
 - A crash or a full disk during a save no longer leaves half a file.
 - A commit stops when one of its files could not be saved.
 - The first changed file in a Git folder is shown and can be committed, and so can files with spaces
-  or letters such as æ, ø and å in the name.
+  or letters such as æ, ø and å in the name. The list also follows changes made by other apps.
 - The preview handles links and embedded HTML more strictly.

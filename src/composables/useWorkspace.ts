@@ -1183,13 +1183,15 @@ export function useWorkspace({ notify }: { notify: Notify }) {
 
   onMounted(async () => {
     unlisteners = await Promise.all([
-      listen("workspace-file-changed", (event) =>
-        handleWorkspaceFileChanged(event.payload as WorkspaceFileChanged),
-      ),
+      listen("workspace-file-changed", async (event) => {
+        handleWorkspaceFileChanged(event.payload as WorkspaceFileChanged);
+        await refreshWorkspaceGitChangedPaths();
+      }),
       listen("workspace-tree-changed", async (event) => {
         const payload = event.payload as WorkspaceTreeChanged;
         if (payload.root === workspaceRoot.value) {
           await refreshWorkspaceTree();
+          await refreshWorkspaceGitChangedPaths();
         }
       }),
     ]);
