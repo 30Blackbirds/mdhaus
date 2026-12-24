@@ -350,7 +350,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   }
 
   async function refreshWorkspaceGitChangedPaths() {
-    if (!workspaceRoot.value) {
+    if (!workspaceRoot.value || !workspaceGitInfo.value) {
       workspaceGitChangedPaths.value = {};
       return;
     }

@@ -17,6 +17,7 @@ const [first, second, third] = fixture.map((path) => `${ROOT}/${path.replace(/\/
 let app: App;
 let disk: Record<string, string>;
 let picked: string;
+let gitInfo: { branch: string } | null;
 let failing: Set<string>;
 const notify = vi.fn();
 
@@ -51,8 +52,9 @@ function handle(command: string, args: Record<string, string>): unknown {
       delete disk[args.path!];
       return null;
     case "read_workspace_git_info":
-      return { branch: "main" };
+      return gitInfo;
     case "read_workspace_git_changed_paths":
+      return [first];
     case "read_workspace_git_contributors":
       return [];
     default:
@@ -78,6 +80,7 @@ beforeEach(() => {
   notify.mockReset();
   failing = new Set();
   picked = ROOT;
+  gitInfo = { branch: "main" };
   disk = { [first]: "first", [second]: "second", [third]: "third", "/other/a.md": "other" };
   mockIPC((command, args) => handle(command, args as Record<string, string>), {
     shouldMockEvents: true,
@@ -191,5 +194,15 @@ describe("useWorkspace", () => {
     failing.clear();
     await action.run();
     expect(notify.mock.lastCall![0]).toBe("success");
+  });
+
+  it("counts no Git changes in a folder that Git cannot be used for", async () => {
+    const workspace = setup();
+    gitInfo = null;
+    await workspace.openFolder();
+    await workspace.openFileFromTree(first);
+    workspace.setContent("edited");
+    await workspace.saveFile();
+    expect(workspace.workspaceGitChangedPaths.value).toEqual({});
   });
 });
