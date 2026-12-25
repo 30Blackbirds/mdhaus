@@ -20,6 +20,7 @@
 - The difference view shows only the changed places, with line numbers.
 - Diagrams follow the light and dark theme.
 - A title in the metadata that is repeated as the first heading is listed once in the outline.
+- Newer versions of Mermaid (diagrams), KaTeX (formulas), the text editor and Tauri.
 
 ### Fixed
 
