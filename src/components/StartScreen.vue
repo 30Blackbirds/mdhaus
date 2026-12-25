@@ -29,7 +29,7 @@ function hideSteps() {
 
 <template>
   <div class="start">
-    <AppWindow class="start__window" :title="t('start.title')">
+    <AppWindow fit-content class="start__window" :title="t('start.title')">
       <div class="start__content">
         <img :src="dark ? logoDark : logoLight" alt="mdHaus" width="200" height="187" />
         <h1>{{ t("start.heading") }}</h1>
@@ -88,7 +88,6 @@ function hideSteps() {
   &__window {
     width: 100%;
     max-width: 560px;
-    height: auto;
     // Centred when there is room, and still scrollable from the top when there is not.
     margin: auto;
   }

@@ -2,7 +2,7 @@
 import { useId } from "vue";
 import { GTModal } from "@grundtone/vue";
 import { useI18n } from "../i18n/useI18n";
-import { WINDOW_DIALOG } from "../lib/windowDialog";
+import { WINDOW } from "../lib/window";
 
 withDefaults(
   defineProps<{
@@ -29,7 +29,7 @@ const formId = useId();
 <template>
   <!-- Rendered only while open, so every dialog starts from its initial state. -->
   <GTModal
-    v-bind="WINDOW_DIALOG"
+    v-bind="WINDOW"
     open
     size="lg"
     :title="title"
