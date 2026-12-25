@@ -9,12 +9,14 @@ import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { createEditorTheme } from "../lib/editorTheme";
 import type { LineRange } from "../lib/aiReference";
+import { syntaxSuggestions, type SuggestionData } from "../lib/syntaxSuggestions";
 import { getScrollRatio, setScrollRatio } from "../lib/scrollSync";
 
 const { fontSize } = useEditorFontSize();
 const themeCompartment = new Compartment();
 const editabilityCompartment = new Compartment();
 const spellcheckCompartment = new Compartment();
+const suggestionCompartment = new Compartment();
 /** Marks text that came in through `modelValue`, so it is not sent back as a user edit. */
 const externalUpdate = Annotation.define<boolean>();
 
@@ -25,9 +27,12 @@ const props = withDefaults(
     documentId: number;
     readonly?: boolean;
     spellcheck?: boolean;
+    /** What the list at the caret can suggest. Null turns it off. */
+    suggestions?: SuggestionData | null;
   }>(),
   {
     spellcheck: true,
+    suggestions: null,
   },
 );
 
@@ -134,6 +139,17 @@ function selectedLines(state: EditorState): LineRange | null {
   return { from: state.doc.lineAt(main.from).number, to: state.doc.lineAt(main.to - 1).number };
 }
 
+function suggestionExtension() {
+  return props.suggestions
+    ? [
+        syntaxSuggestions(() => props.suggestions!),
+        EditorView.editorAttributes.of({
+          style: `--suggestion-help: ${JSON.stringify(props.suggestions.t("suggestions.help"))}`,
+        }),
+      ]
+    : [];
+}
+
 function createState(doc: string) {
   return EditorState.create({
     doc,
@@ -142,6 +158,7 @@ function createState(doc: string) {
       history(),
       markdown({ base: markdownLanguage, codeLanguages: languages }),
       search({ top: true }),
+      suggestionCompartment.of(suggestionExtension()),
       keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
       EditorView.lineWrapping,
       editabilityCompartment.of([
@@ -204,6 +221,11 @@ watch(
       });
     }
   },
+);
+
+watch(
+  () => [props.suggestions !== null, props.suggestions?.t("suggestions.help")],
+  () => view?.dispatch({ effects: suggestionCompartment.reconfigure(suggestionExtension()) }),
 );
 
 watch(fontSize, (size) => {

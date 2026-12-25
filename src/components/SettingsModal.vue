@@ -124,6 +124,7 @@ const aiModes = computed(() => [
     <section class="settings">
       <h3>{{ t("settings.writing") }}</h3>
       <GTToggle v-model="preferences.spellcheck" size="sm" :label="t('settings.spellcheck')" />
+      <GTToggle v-model="preferences.suggestSyntax" size="sm" :label="t('settings.suggestSyntax')" />
       <GTToggle v-model="preferences.autoBackup" size="sm" :label="t('settings.autoBackup')" />
       <p class="mh-hint mh-hint--small">{{ t("settings.autoBackupHint") }}</p>
     </section>

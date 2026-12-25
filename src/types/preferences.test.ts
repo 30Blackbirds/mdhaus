@@ -8,6 +8,7 @@ describe("preferences", () => {
     localStorage.setItem(PREFERENCES_STORAGE_KEY, '{"spellcheck":false,"autoBackup":true}');
     expect(loadPreferences()).toEqual({
       spellcheck: false,
+      suggestSyntax: true,
       autoBackup: true,
       aiApp: "claude",
       aiMode: "copy",
