@@ -65,6 +65,16 @@ Or download the `.dmg` from [Releases](https://github.com/30Blackbirds/mdhaus/re
 mdHaus is not notarized by Apple yet, so macOS stops it the first time you open a new version. Open it
 once and close the message, then choose **Open Anyway** in **System Settings → Privacy & Security**.
 
+### App icon
+
+`app-icon.svg` is the source. After a change, make the other sizes and commit those in
+`src-tauri/icons` that changed:
+
+```bash
+rsvg-convert -w 1024 app-icon.svg -o app-icon.png
+pnpm tauri icon app-icon.png
+```
+
 ### Release (maintainers)
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and
