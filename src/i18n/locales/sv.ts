@@ -29,7 +29,6 @@ const sv: MessageSchema = {
     layout: "Layout",
     instructions: "Guide",
     shortcuts: "Kortkommandon",
-    unsaved: "Osparad",
     language: "Språk",
     theme: "Tema",
     increaseFontSize: "Öka editor teckenstorlek",
@@ -99,7 +98,6 @@ const sv: MessageSchema = {
     copyPathHint: "Kopiera relativ sökväg (⌥-klick: fullständig sökväg)",
     filteredBy: "Filtrerat på #{tag}",
     clearFilter: "Rensa filter",
-    changedHint: "Ändrad sedan senaste commit",
     moreActions: "Fler åtgärder för {name}",
     renameHint: "Skriv en mapp före namnet för att flytta filen, t.ex. arkiv/{name}",
     deleteKeep: "Behåll filen",
@@ -337,6 +335,13 @@ const sv: MessageSchema = {
     noFolderTitle: "Ingen mapp öppen",
     noFolderText: "Öppna en mapp med markdown-filer för att se filer, söka och använda Git här.",
   },
+  saveState: {
+    legend: "Vad lamporna betyder",
+    unsaved: "Osparad",
+    saved: "Sparad",
+    uncommitted: "Sparad, inte committad",
+    committed: "Sparad och committad",
+  },
   topBar: {
     folderMenu: "Mapp: öppna, byt eller stäng",
     documentMenu: "Dokumentmeny",
@@ -348,7 +353,6 @@ const sv: MessageSchema = {
     preview: "Visning",
     hideEditor: "Dölj redigeraren",
     hidePreview: "Dölj förhandsgranskningen",
-    saved: "Sparad",
     export: "Exportera",
   },
   search: {

@@ -209,6 +209,32 @@ describe("useWorkspace", () => {
     expect(workspace.workspaceGitChangedPaths.value).toEqual({});
   });
 
+  it("follows a file from unsaved to committed", async () => {
+    const workspace = setup();
+    await workspace.openFolder();
+    expect(workspace.saveStateFor(first)).toBe("uncommitted");
+    expect(workspace.saveStateFor(second)).toBe("committed");
+    expect(workspace.saveStateFor("/other/a.md")).toBe("saved");
+
+    await workspace.openFileFromTree(second);
+    workspace.setContent("edited");
+    expect(workspace.saveStateFor(second)).toBe("unsaved");
+    changedInGit = [first, second];
+    await workspace.saveFile();
+    expect(workspace.saveStateFor(second)).toBe("uncommitted");
+
+    changedInGit = [];
+    window.dispatchEvent(new Event("focus"));
+    await vi.waitFor(() => expect(workspace.saveStateFor(second)).toBe("committed"));
+  });
+
+  it("calls no file committed when Git cannot be read", async () => {
+    const workspace = setup();
+    failing.add("read_workspace_git_changed_paths");
+    await workspace.openFolder();
+    expect(workspace.saveStateFor(second)).toBe("saved");
+  });
+
   it.each([
     ["workspace-file-changed", { path: second, content: "edited elsewhere" }],
     ["workspace-tree-changed", { root: ROOT }],

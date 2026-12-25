@@ -4,7 +4,9 @@ import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
 import { formatDocumentStats, getDocumentStats } from "../lib/documentStats";
 import { relativePath } from "../lib/paths";
+import type { SaveState } from "../lib/saveState";
 import type { FileGitAuthor } from "../types/git";
+import SaveLamp from "./SaveLamp.vue";
 
 const props = defineProps<{
   branch: string | null;
@@ -12,7 +14,7 @@ const props = defineProps<{
   filePath: string | null;
   workspaceRoot: string | null;
   source: string;
-  dirty: boolean;
+  saveState: SaveState | null;
   author: FileGitAuthor | null;
   autoBackup: boolean;
   fontSize: number;
@@ -26,13 +28,12 @@ const stats = computed(() => formatDocumentStats(getDocumentStats(props.source),
 
 <template>
   <footer class="status-bar">
+    <SaveLamp v-if="saveState" class="status-bar__state" :state="saveState" labelled />
     <button v-if="branch" type="button" class="mh-link mh-link--quiet" @click="commands.run('git.changes')">
       {{ branch }} · {{ t("git.changedCount", { count: changedCount }) }}
     </button>
     <template v-if="filePath">
       <span class="status-bar__path mh-hide-small" :title="filePath">{{ relativePath(filePath, workspaceRoot) }}</span>
-      <strong v-if="dirty">{{ t("toolbar.unsaved") }}</strong>
-      <span v-else>{{ t("topBar.saved") }}</span>
       <span>{{ stats }}</span>
       <span v-if="author" class="mh-hide-small">
         {{ t("git.lastAuthor", { name: author.name, when: author.committedRelative }) }}
@@ -67,9 +68,8 @@ const stats = computed(() => formatDocumentStats(getDocumentStats(props.source),
   font-size: 12px;
   white-space: nowrap;
 
-  strong {
+  &__state {
     color: var(--color-text);
-    font-weight: 600;
   }
 
   &__path,

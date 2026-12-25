@@ -5,17 +5,19 @@ import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
 import { buildTreeRows, filterFileTreeByPaths } from "../lib/fileTree";
 import { basename, displayFolder, isInside } from "../lib/paths";
+import type { SaveState } from "../lib/saveState";
 import type { FileTreeNode } from "../types/files";
 import type { RecentFileEntry } from "../types/recent";
 import ActionMenu, { type MenuSection } from "./ActionMenu.vue";
+import SaveLamp from "./SaveLamp.vue";
 
 const props = defineProps<{
   workspaceRoot: string;
   fileTree: FileTreeNode[];
   activePath: string | null;
   loadingPath: string | null;
-  dirtyPaths: Record<string, boolean>;
-  changedPaths: Record<string, boolean>;
+  saveState: (path: string) => SaveState;
+  hasGit: boolean;
   favouritePaths: Record<string, boolean>;
   favourites: string[];
   recentFiles: RecentFileEntry[];
@@ -44,6 +46,9 @@ const rows = computed(() =>
     props.tagPaths ? filterFileTreeByPaths(props.fileTree, props.tagPaths) : props.fileTree,
     toggled.value,
   ),
+);
+const legend = computed<SaveState[]>(() =>
+  props.hasGit ? ["committed", "uncommitted", "unsaved"] : ["saved", "unsaved"],
 );
 const recent = computed(() => props.recentFiles.slice(0, MAX_RECENT));
 
@@ -182,14 +187,7 @@ watch(
             <GTIcon name="file-text" size="sm" />
             <span class="mh-row__name" :title="node.name">{{ node.name }}</span>
             <span v-if="favouritePaths[node.path]" class="files__favourite">{{ t("files.favourite") }}</span>
-            <span
-              v-if="dirtyPaths[node.path]"
-              class="mh-dirty-dot"
-              role="img"
-              :aria-label="t('toolbar.unsaved')"
-              :title="t('toolbar.unsaved')"
-            />
-            <span v-else-if="changedPaths[node.path]" class="mh-changed-mark" :title="t('files.changedHint')">M</span>
+            <SaveLamp :state="saveState(node.path)" />
           </button>
           <ActionMenu
             class="mh-menu--square files__menu"
@@ -206,6 +204,10 @@ watch(
       </li>
     </ul>
   </div>
+
+  <ul class="files__legend" :aria-label="t('saveState.legend')">
+    <li v-for="state in legend" :key="state"><SaveLamp :state="state" labelled /></li>
+  </ul>
 </template>
 
 <style scoped lang="scss">
@@ -274,6 +276,27 @@ watch(
       padding: 0;
       list-style: none;
     }
+
+    li {
+      margin: 0;
+      padding: 0;
+
+      &::before {
+        content: none;
+      }
+    }
+  }
+
+  &__legend {
+    display: grid;
+    flex: none;
+    gap: 4px;
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid var(--color-border-light);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    list-style: none;
 
     li {
       margin: 0;

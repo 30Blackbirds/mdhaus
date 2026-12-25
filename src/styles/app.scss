@@ -135,13 +135,8 @@ body,
     background: var(--selected);
     color: var(--on-selected);
 
-    .mh-row__detail,
-    .mh-changed-mark {
+    .mh-row__detail {
       color: inherit;
-    }
-
-    .mh-dirty-dot {
-      box-shadow: 0 0 0 2px var(--color-surface);
     }
   }
 
@@ -226,30 +221,6 @@ body,
   &--small {
     font-size: 12px;
   }
-}
-
-.mh-dirty-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--unsaved);
-}
-
-.mh-unsaved-badge {
-  flex: none;
-  padding: 1px 8px;
-  border: 1px solid var(--unsaved);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.mh-changed-mark {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-secondary);
 }
 
 .mh-kbd {

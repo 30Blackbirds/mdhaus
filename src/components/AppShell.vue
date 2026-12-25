@@ -123,6 +123,7 @@ const {
   renameFile,
   saveAllChanges,
   saveFile,
+  saveStateFor,
   setContent,
   status,
   suggestNewFolderName,
@@ -668,7 +669,7 @@ onUnmounted(() => {
       v-if="!isEmpty && !focusMode"
       :tabs="openTabs"
       :active-path="filePath"
-      :dirty-paths="dirtyPathMap"
+      :save-state="saveStateFor"
       :dirty="dirty"
       :layout="visibleLayout"
       :has-git="workspaceGitInfo !== null"
@@ -698,8 +699,8 @@ onUnmounted(() => {
             :file-tree="fileTree"
             :active-path="filePath"
             :loading-path="loadingPath"
-            :dirty-paths="dirtyPathMap"
-            :changed-paths="workspaceGitChangedPaths"
+            :save-state="saveStateFor"
+            :has-git="workspaceGitInfo !== null"
             :favourite-paths="favouritePaths"
             :favourites="favouritesInTree"
             :recent-files="recentFiles"
@@ -726,7 +727,7 @@ onUnmounted(() => {
             :info="workspaceGitInfo"
             :workspace-root="workspaceRoot"
             :changed-files="changedFiles"
-            :dirty-paths="dirtyPathMap"
+            :save-state="saveStateFor"
             :contributors="gitContributors"
             :syncing="gitSyncing"
             @open-diff="openFileDiff"
@@ -845,7 +846,7 @@ onUnmounted(() => {
       :file-path="filePath"
       :workspace-root="workspaceRoot"
       :source="content"
-      :dirty="dirty"
+      :save-state="filePath ? saveStateFor(filePath) : null"
       :author="fileGitAuthor"
       :auto-backup="preferences.autoBackup"
       :font-size="fontSize"

@@ -152,6 +152,19 @@ describe("AppShell", () => {
     await vi.waitUntil(() => all(".document-bar__tab").length === 0);
   });
 
+  it("shows the same save lamp in the tab, the tree and the status bar", async () => {
+    await openFirstFile();
+    const lamps = () =>
+      [".document-bar__tab", ".files__file", ".status-bar"].map((place) =>
+        document.querySelector(`${place} .mh-lamp`)!.textContent!.trim(),
+      );
+    expect(lamps()).toEqual(["Saved", "Saved", "Saved"]);
+    expect(all(".files__legend li").map((row) => row.textContent!.trim())).toEqual(["Saved", "Unsaved"]);
+    const editor = EditorView.findFromDOM(document.querySelector<HTMLElement>(".cm-editor")!)!;
+    editor.dispatch({ changes: { from: 0, insert: "New " }, userEvent: "input.type" });
+    await vi.waitUntil(() => lamps().every((lamp) => lamp === "Unsaved"));
+  });
+
   it("opens and closes the document panel from its icons", async () => {
     await openFirstFile();
     const icon = (name: string) => document.querySelector<HTMLElement>(`.document-panel nav [aria-label="${name}"]`)!;

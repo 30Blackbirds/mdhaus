@@ -33,7 +33,6 @@ export interface MessageSchema {
     layout: string;
     instructions: string;
     shortcuts: string;
-    unsaved: string;
     language: string;
     theme: string;
     increaseFontSize: string;
@@ -103,7 +102,6 @@ export interface MessageSchema {
     copyPathHint: string;
     filteredBy: string;
     clearFilter: string;
-    changedHint: string;
     moreActions: string;
     renameHint: string;
     deleteKeep: string;
@@ -341,6 +339,13 @@ export interface MessageSchema {
     noFolderTitle: string;
     noFolderText: string;
   };
+  saveState: {
+    legend: string;
+    unsaved: string;
+    saved: string;
+    uncommitted: string;
+    committed: string;
+  };
   topBar: {
     folderMenu: string;
     documentMenu: string;
@@ -352,7 +357,6 @@ export interface MessageSchema {
     preview: string;
     hideEditor: string;
     hidePreview: string;
-    saved: string;
     export: string;
   };
   search: {
