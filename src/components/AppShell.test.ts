@@ -67,6 +67,8 @@ async function openFirstFile() {
 
 const dialog = () => document.querySelector<HTMLElement>("[role=dialog], [role=alertdialog]");
 const topBar = () => document.querySelector(".top-bar");
+const documentBar = () => document.querySelector(".document-bar");
+const pressedView = () => document.querySelector(".document-bar [aria-pressed=true]")?.textContent?.trim();
 
 beforeEach(() => {
   localStorage.clear();
@@ -101,7 +103,7 @@ describe("AppShell", () => {
     expect(document.body.textContent).toContain("Welcome to mdHaus");
     await openFirstFile();
     expect(all(".files__file").map((row) => row.textContent)).toHaveLength(2);
-    expect(topBar()!.textContent).toContain(FIRST);
+    expect(documentBar()!.textContent).toContain(FIRST);
   });
 
   it("asks before it deletes, and names the file of the menu, not the open one", async () => {
@@ -134,8 +136,34 @@ describe("AppShell", () => {
     await vi.waitUntil(() => topBar() === null);
     press("Escape");
     await vi.waitUntil(() => topBar() !== null);
-    expect(document.querySelector(".top-bar [aria-pressed=true], .top-bar [aria-checked=true]")!.textContent)
-      .toContain("Split");
+    expect(pressedView()).toBe("Split");
+  });
+
+  it("hides a window with its close box, and closes the file with the last one", async () => {
+    await openFirstFile();
+    const closeBox = (label: string) => document.querySelector<HTMLElement>(`.mh-window [aria-label="${label}"]`);
+    closeBox("Hide the editor")!.click();
+    await vi.waitUntil(() => pressedView() === "Preview");
+    byText(".document-bar button", "Split")!.click();
+    await vi.waitUntil(() => pressedView() === "Split");
+    closeBox("Hide the preview")!.click();
+    await vi.waitUntil(() => pressedView() === "Editor");
+    closeBox(`Close tab ${FIRST}`)!.click();
+    await vi.waitUntil(() => all(".document-bar__tab").length === 0);
+  });
+
+  it("opens and closes the document panel from its icons", async () => {
+    await openFirstFile();
+    const icon = (name: string) => document.querySelector<HTMLElement>(`.document-panel nav [aria-label="${name}"]`)!;
+    const heading = () => document.querySelector(".document-panel h2")?.textContent;
+    if (heading() === undefined) {
+      icon("Outline").click();
+    }
+    await vi.waitUntil(() => heading() === "Outline");
+    icon("Links").click();
+    await vi.waitUntil(() => heading() === "Links");
+    icon("Links").click();
+    await vi.waitUntil(() => heading() === undefined);
   });
 
   it("asks before it closes with unsaved changes, also while another dialog is open", async () => {

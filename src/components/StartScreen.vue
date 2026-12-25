@@ -6,6 +6,7 @@ import logoLight from "../assets/logo-full-light.png";
 import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
 import { basename } from "../lib/paths";
+import AppWindow from "./AppWindow.vue";
 
 defineProps<{
   dark: boolean;
@@ -28,49 +29,51 @@ function hideSteps() {
 
 <template>
   <div class="start">
-    <div class="start__content">
-      <img :src="dark ? logoDark : logoLight" alt="mdHaus" width="200" height="187" />
-      <h1>{{ t("start.title") }}</h1>
-      <p class="start__text">{{ t("start.text") }}</p>
-      <div class="start__buttons">
-        <GTButton @click="commands.run('folder.open')">{{ commands.hint("folder.open") }}</GTButton>
-        <GTButton variant="outlined" @click="commands.run('file.open')">{{ commands.hint("file.open") }}</GTButton>
-      </div>
+    <AppWindow class="start__window" :title="t('start.title')">
+      <div class="start__content">
+        <img :src="dark ? logoDark : logoLight" alt="mdHaus" width="200" height="187" />
+        <h1>{{ t("start.heading") }}</h1>
+        <p class="start__text">{{ t("start.text") }}</p>
+        <div class="start__buttons">
+          <GTButton @click="commands.run('folder.open')">{{ commands.hint("folder.open") }}</GTButton>
+          <GTButton variant="outlined" @click="commands.run('file.open')">{{ commands.hint("file.open") }}</GTButton>
+        </div>
 
-      <section v-if="recentFolders.length > 0">
-        <h2 class="start__label">{{ t("files.recentFolders") }}</h2>
-        <button
-          v-for="path in recentFolders"
-          :key="path"
-          type="button"
-          class="mh-row start__folder"
-          @click="emit('open-recent-folder', path)"
-        >
-          <GTIcon name="folder" size="sm" />
-          <span class="start__folder-name">{{ basename(path) }}</span>
-          <span class="mh-row__name start__folder-path">{{ path }}</span>
-        </button>
-      </section>
-
-      <section v-if="showSteps" class="start__steps">
-        <header>
-          <strong>{{ t("start.gettingStarted") }}</strong>
+        <section v-if="recentFolders.length > 0">
+          <h2 class="start__label">{{ t("files.recentFolders") }}</h2>
           <button
+            v-for="path in recentFolders"
+            :key="path"
             type="button"
-            class="mh-button mh-button--square mh-button--small"
-            :aria-label="t('start.hide')"
-            @click="hideSteps"
+            class="mh-row start__folder"
+            @click="emit('open-recent-folder', path)"
           >
-            <GTIcon name="close" size="sm" />
+            <GTIcon name="folder" size="sm" />
+            <span class="start__folder-name">{{ basename(path) }}</span>
+            <span class="mh-row__name start__folder-path">{{ path }}</span>
           </button>
-        </header>
-        <ol>
-          <li>{{ t("start.stepFolder") }}</li>
-          <li>{{ t("start.stepWrite") }}</li>
-          <li>{{ t("start.stepPalette", { keys: commands.shortcut("help.palette") }) }}</li>
-        </ol>
-      </section>
-    </div>
+        </section>
+
+        <section v-if="showSteps" class="start__steps">
+          <header>
+            <strong>{{ t("start.gettingStarted") }}</strong>
+            <button
+              type="button"
+              class="mh-button mh-button--square mh-button--small"
+              :aria-label="t('start.hide')"
+              @click="hideSteps"
+            >
+              <GTIcon name="close" size="sm" />
+            </button>
+          </header>
+          <ol>
+            <li>{{ t("start.stepFolder") }}</li>
+            <li>{{ t("start.stepWrite") }}</li>
+            <li>{{ t("start.stepPalette", { keys: commands.shortcut("help.palette") }) }}</li>
+          </ol>
+        </section>
+      </div>
+    </AppWindow>
   </div>
 </template>
 
@@ -82,22 +85,28 @@ function hideSteps() {
   padding: 32px;
   overflow: auto;
 
+  &__window {
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    // Centred when there is room, and still scrollable from the top when there is not.
+    margin: auto;
+  }
+
   &__content {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 18px;
     width: 100%;
-    max-width: 560px;
-    // Centred when there is room, and still scrollable from the top when there is not.
-    margin: auto;
+    padding: 28px 24px;
     text-align: center;
   }
 
   h1 {
     margin: 0;
-    font-size: 30px;
-    line-height: 1.1;
+    font-size: 22px;
+    line-height: 1.2;
   }
 
   section {
@@ -108,7 +117,7 @@ function hideSteps() {
   &__text {
     margin: 0;
     color: var(--color-text-secondary);
-    font-size: 16px;
+    font-size: 14px;
     line-height: 1.55;
   }
 

@@ -1,5 +1,4 @@
 import { createApp } from "vue";
-import "@grundtone/design-system/fonts.css";
 import "@grundtone/vue/css";
 import { GT_ICON_REGISTRY_KEY } from "@grundtone/vue";
 import { pixelIconRegistry } from "@grundtone/icons";

@@ -235,7 +235,7 @@ const en: MessageSchema = {
       goToFile: "Go to file",
     },
     palette: {
-      title: "Commands",
+      title: "Find and run",
       inputLabel: "Search for a command or file",
       placeholder: "Search commands and files…",
       empty: "No commands or files match your search.",
@@ -329,8 +329,6 @@ const en: MessageSchema = {
     search: "Search",
     git: "Git",
     tags: "Tags",
-    help: "Help",
-    settings: "Settings",
     document: "Document panel",
     outline: "Outline",
     links: "Links",
@@ -348,6 +346,8 @@ const en: MessageSchema = {
     split: "Split",
     editor: "Editor",
     preview: "Preview",
+    hideEditor: "Hide the editor",
+    hidePreview: "Hide the preview",
     saved: "Saved",
     export: "Export",
   },
@@ -361,7 +361,6 @@ const en: MessageSchema = {
     files: "{count} files",
   },
   outline: {
-    title: "Headings in the document",
     empty: "No headings yet. Start a line with # to make one.",
   },
   ai: {
@@ -388,6 +387,7 @@ const en: MessageSchema = {
   },
   start: {
     title: "Welcome to mdHaus",
+    heading: "Open a folder to get started",
     text: "Write markdown on the left and see the result on the right. Open a folder to get a file tree, search, tags and Git.",
     gettingStarted: "Get started in 1 minute",
     hide: "Hide getting started",

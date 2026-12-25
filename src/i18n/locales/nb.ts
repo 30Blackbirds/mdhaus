@@ -235,7 +235,7 @@ const nb: MessageSchema = {
       goToFile: "Gå til fil",
     },
     palette: {
-      title: "Kommandoer",
+      title: "Finn og kjør",
       inputLabel: "Søk etter en kommando eller fil",
       placeholder: "Søk etter kommando eller fil…",
       empty: "Ingen kommandoer eller filer samsvarer med søket.",
@@ -329,8 +329,6 @@ const nb: MessageSchema = {
     search: "Søk",
     git: "Git",
     tags: "Tagger",
-    help: "Hjelp",
-    settings: "Innstill.",
     document: "Dokumentpanel",
     outline: "Innhold",
     links: "Lenker",
@@ -348,6 +346,8 @@ const nb: MessageSchema = {
     split: "Delt",
     editor: "Editor",
     preview: "Visning",
+    hideEditor: "Skjul editoren",
+    hidePreview: "Skjul forhåndsvisningen",
     saved: "Lagret",
     export: "Eksporter",
   },
@@ -361,7 +361,6 @@ const nb: MessageSchema = {
     files: "{count} filer",
   },
   outline: {
-    title: "Overskrifter i dokumentet",
     empty: "Ingen overskrifter ennå. Start en linje med # for å lage en.",
   },
   ai: {
@@ -388,6 +387,7 @@ const nb: MessageSchema = {
   },
   start: {
     title: "Velkommen til mdHaus",
+    heading: "Åpne en mappe for å komme i gang",
     text: "Skriv markdown til venstre og se resultatet til høyre. Åpne en mappe for å få filtre, søk, tagger og Git.",
     gettingStarted: "Kom i gang på 1 minutt",
     hide: "Skjul kom i gang",

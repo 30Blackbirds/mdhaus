@@ -235,7 +235,7 @@ const de: MessageSchema = {
       goToFile: "Gehe zu Datei",
     },
     palette: {
-      title: "Befehle",
+      title: "Suchen und ausführen",
       inputLabel: "Nach einem Befehl oder einer Datei suchen",
       placeholder: "Befehl oder Datei suchen…",
       empty: "Keine Befehle oder Dateien entsprechen der Suche.",
@@ -329,8 +329,6 @@ const de: MessageSchema = {
     search: "Suche",
     git: "Git",
     tags: "Tags",
-    help: "Hilfe",
-    settings: "Einstell.",
     document: "Dokumentleiste",
     outline: "Inhalt",
     links: "Links",
@@ -348,6 +346,8 @@ const de: MessageSchema = {
     split: "Geteilt",
     editor: "Editor",
     preview: "Vorschau",
+    hideEditor: "Editor ausblenden",
+    hidePreview: "Vorschau ausblenden",
     saved: "Gespeichert",
     export: "Exportieren",
   },
@@ -361,7 +361,6 @@ const de: MessageSchema = {
     files: "{count} Dateien",
   },
   outline: {
-    title: "Überschriften im Dokument",
     empty: "Noch keine Überschriften. Beginne eine Zeile mit #, um eine zu erstellen.",
   },
   ai: {
@@ -388,6 +387,7 @@ const de: MessageSchema = {
   },
   start: {
     title: "Willkommen bei mdHaus",
+    heading: "Öffne einen Ordner, um loszulegen",
     text: "Schreibe links Markdown und sieh rechts das Ergebnis. Öffne einen Ordner für Dateibaum, Suche, Tags und Git.",
     gettingStarted: "In 1 Minute loslegen",
     hide: "Erste Schritte ausblenden",

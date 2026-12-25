@@ -172,7 +172,7 @@ function initials(name: string): string {
     width: 26px;
     height: 26px;
     border-radius: var(--radius-full);
-    background: var(--color-secondary);
+    border: 1px solid var(--color-border-strong);
     font-size: 10px;
     font-weight: 700;
   }

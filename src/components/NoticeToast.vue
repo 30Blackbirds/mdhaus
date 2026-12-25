@@ -58,13 +58,13 @@ function runAction() {
   align-items: center;
   gap: 10px;
   padding: 10px 10px 10px 14px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   color: var(--color-text);
   font-family: var(--font-family-base);
   font-size: 13px;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-hard);
 
   &__message {
     flex: 1;

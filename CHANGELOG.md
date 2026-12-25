@@ -4,8 +4,13 @@
 
 ### Added
 
-- New layout: one top bar, a rail with Files, Search, Git and Tags, and one document panel with
-  Outline, Links, Metadata and Syntax.
+- New look in the style of a classic Mac: the editor, the preview and every dialog are windows with a
+  striped title bar and a close box, on a dotted desk. Navy outlines, gold for the selected row, and
+  the system's own font.
+- New layout: a menu bar with the folder, export and search, a bar with the open files and Save and
+  Commit, a rail with Files, Search, Git and Tags, and a document panel with Outline, Links, Metadata
+  and Syntax that opens from its own icons.
+- The close box hides the editor or the preview, and closes the file when only one of them is open.
 - Start screen with recent folders and a short guide.
 - Copy the relative or full path of a file.
 - Send a file or the selected lines to Claude Desktop, Claude Code, ChatGPT, Cursor or another app.

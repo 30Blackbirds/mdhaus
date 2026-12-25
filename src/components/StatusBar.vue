@@ -61,7 +61,7 @@ const stats = computed(() => formatDocumentStats(getDocumentStats(props.source),
   height: 28px;
   padding: 0 12px;
   overflow: hidden;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 12px;

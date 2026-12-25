@@ -23,6 +23,7 @@ import type { FileTemplateId } from "../lib/fileTemplates";
 import { findHeadingLineNumber, findHeadingReference } from "../lib/headings";
 import { markdownImageReference, readFileAsBytes, suggestImageDestination } from "../lib/imageDrop";
 import { basename, relativePath } from "../lib/paths";
+import { WINDOW_DIALOG } from "../lib/windowDialog";
 import { loadPaneLayout, savePaneLayout, type PaneLayout } from "../types/layout";
 import {
   type DialogId,
@@ -38,11 +39,13 @@ import {
 import type { MenuSection } from "./ActionMenu.vue";
 import ActivityRail from "./ActivityRail.vue";
 import AppDialog from "./AppDialog.vue";
+import AppWindow from "./AppWindow.vue";
 import CommandPalette from "./CommandPalette.vue";
 import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
+import CopyPathButton from "./CopyPathButton.vue";
 import DiffModal, { type DiffCompareMode } from "./DiffModal.vue";
+import DocumentBar from "./DocumentBar.vue";
 import DocumentPanel from "./DocumentPanel.vue";
-import DocumentTabs from "./DocumentTabs.vue";
 import ExternalChangeModal from "./ExternalChangeModal.vue";
 import FilesPanel from "./FilesPanel.vue";
 import GitPanel from "./GitPanel.vue";
@@ -212,6 +215,32 @@ function setLayout(next: PaneLayout) {
   layout.value = next;
   readOnly.value = false;
   focusMode.value = false;
+}
+
+const editorTitle = computed(() =>
+  filePath.value ? relativePath(filePath.value, workspaceRoot.value).split("/").filter(Boolean).join(" / ") : "",
+);
+
+const closeLabels = computed(() => {
+  if (focusMode.value) {
+    return { editor: t("focusMode.exit"), preview: "" };
+  }
+  if (visibleLayout.value === "split") {
+    return { editor: t("topBar.hideEditor"), preview: t("topBar.hidePreview") };
+  }
+  const close = t("files.closeTab", { name: basename(filePath.value ?? "") });
+  return { editor: close, preview: close };
+});
+
+/** The close box hides its own window while there are two, and closes the file when it is alone. */
+function closePane(pane: "editor" | "preview") {
+  if (focusMode.value) {
+    focusMode.value = false;
+  } else if (visibleLayout.value === "split") {
+    setLayout(pane === "editor" ? "preview" : "editor");
+  } else if (filePath.value) {
+    closeTab(filePath.value);
+  }
 }
 
 function toggleReadOnly() {
@@ -631,21 +660,24 @@ onUnmounted(() => {
       :workspace-root="workspaceRoot"
       :branch="workspaceGitInfo?.branch ?? null"
       :file-path="filePath"
+      :recent-folders="recentFolders"
+      @open-recent-folder="openRecentFolder"
+    />
+
+    <DocumentBar
+      v-if="!isEmpty && !focusMode"
+      :tabs="openTabs"
+      :active-path="filePath"
+      :dirty-paths="dirtyPathMap"
       :dirty="dirty"
-      :changed-count="commitFiles.length"
       :layout="visibleLayout"
-      :recent-folders="recentFolders"
-      @open-recent-folder="openRecentFolder"
+      :has-git="workspaceGitInfo !== null"
+      :changed-count="commitFiles.length"
+      @select="openFileFromTree"
+      @close="closeTab"
     />
 
-    <StartScreen
-      v-if="isEmpty"
-      :dark="isDark"
-      :recent-folders="recentFolders"
-      @open-recent-folder="openRecentFolder"
-    />
-
-    <div v-else class="shell__body">
+    <div class="shell__body">
       <template v-if="!focusMode">
         <ActivityRail
           :active="leftPanelOpen ? leftPanel : null"
@@ -709,17 +741,14 @@ onUnmounted(() => {
         </aside>
       </template>
 
-      <main class="shell__main">
-        <DocumentTabs
-          v-if="!focusMode"
-          :tabs="openTabs"
-          :active-path="filePath"
-          :dirty-paths="dirtyPathMap"
-          :document-panel-open="showDocumentPanel"
-          @select="openFileFromTree"
-          @close="closeTab"
+      <main v-if="isEmpty" class="shell__main desk">
+        <StartScreen
+          :dark="isDark"
+          :recent-folders="recentFolders"
+          @open-recent-folder="openRecentFolder"
         />
-
+      </main>
+      <main v-else class="shell__main desk">
         <div v-if="readOnly" class="shell__read-mode">
           <GTIcon name="eye" size="sm" />
           <span>
@@ -740,29 +769,40 @@ onUnmounted(() => {
         <div v-show="hasFile" class="shell__document">
           <SplitPane :layout="visibleLayout">
             <template #left>
-              <MarkdownEditor
-                ref="editorRef"
-                :model-value="content"
-                :document-id="documentId"
-                :readonly="readOnly || !hasFile"
-                :spellcheck="preferences.spellcheck"
-                @update:model-value="setContent"
-                @scroll="onEditorScroll"
-                @selection="selection = $event"
-                @image-drop="onImageDrop"
-              />
+              <AppWindow :title="editorTitle" :close-label="closeLabels.editor" @close="closePane('editor')">
+                <template #actions>
+                  <CopyPathButton :name="basename(filePath ?? '')" />
+                </template>
+                <MarkdownEditor
+                  ref="editorRef"
+                  :model-value="content"
+                  :document-id="documentId"
+                  :readonly="readOnly || !hasFile"
+                  :spellcheck="preferences.spellcheck"
+                  @update:model-value="setContent"
+                  @scroll="onEditorScroll"
+                  @selection="selection = $event"
+                  @image-drop="onImageDrop"
+                />
+              </AppWindow>
             </template>
             <template #right>
-              <MarkdownPreview
-                ref="previewRef"
-                :source="content"
-                :workspace-files="workspaceFiles"
-                :current-file-path="filePath"
-                @scroll="onPreviewScroll"
-                @heading-click="goToHeading"
-                @wikilink-click="openWikilink"
-                @wikilink-missing="wikilinkMissing"
-              />
+              <AppWindow
+                :title="t('topBar.preview')"
+                :close-label="closeLabels.preview"
+                @close="closePane('preview')"
+              >
+                <MarkdownPreview
+                  ref="previewRef"
+                  :source="content"
+                  :workspace-files="workspaceFiles"
+                  :current-file-path="filePath"
+                  @scroll="onPreviewScroll"
+                  @heading-click="goToHeading"
+                  @wikilink-click="openWikilink"
+                  @wikilink-missing="wikilinkMissing"
+                />
+              </AppWindow>
             </template>
           </SplitPane>
           <SelectionToolbar
@@ -774,15 +814,16 @@ onUnmounted(() => {
 
         <template v-if="focusMode">
           <span class="shell__focus-stats">{{ stats }}</span>
-          <GTButton class="shell__focus-exit" size="sm" variant="secondary" @click="focusMode = false">
+          <GTButton class="shell__focus-exit" size="sm" variant="outlined" @click="focusMode = false">
             {{ t("focusMode.exit") }}
           </GTButton>
         </template>
       </main>
 
       <DocumentPanel
-        v-if="showDocumentPanel && filePath"
+        v-if="filePath && !focusMode"
         v-model:tab="documentTab"
+        v-model:open="documentPanelOpen"
         class="shell__document-panel"
         :file-path="filePath"
         :workspace-root="workspaceRoot"
@@ -798,7 +839,7 @@ onUnmounted(() => {
     </div>
 
     <StatusBar
-      v-if="!isEmpty && !focusMode"
+      v-if="!focusMode"
       :branch="workspaceGitInfo?.branch ?? null"
       :changed-count="changedFiles.length"
       :file-path="filePath"
@@ -911,6 +952,7 @@ onUnmounted(() => {
       @save="closeGuard.saveAndClose"
     />
     <GTConfirmDialog
+      v-bind="WINDOW_DIALOG"
       :open="dialog === 'delete'"
       :title="t('files.deleteConfirmTitle')"
       :message="deleteMessage"
@@ -952,7 +994,7 @@ onUnmounted(() => {
     flex-direction: column;
     width: 268px;
     min-height: 0;
-    border-right: 1px solid var(--color-border-light);
+    border-right: 1px solid var(--color-border-strong);
     background: var(--color-surface);
   }
 
@@ -977,6 +1019,14 @@ onUnmounted(() => {
     position: relative;
     flex: 1;
     min-height: 0;
+    padding: 16px;
+  }
+
+  // The width that is easy to read, with the desk on both sides.
+  &--focus &__document {
+    width: 100%;
+    max-width: 932px;
+    margin: 0 auto;
   }
 
   &__read-mode {
@@ -984,10 +1034,9 @@ onUnmounted(() => {
     flex: none;
     align-items: center;
     gap: 10px;
-    margin: 10px 16px 0;
-    padding: 8px 12px;
-    border-radius: var(--radius-lg);
-    background: var(--color-info-light);
+    padding: 6px 12px 6px 16px;
+    border-bottom: 1px solid var(--color-border-strong);
+    background: var(--active);
     font-size: 13px;
 
     span {
