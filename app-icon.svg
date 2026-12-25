@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The source of the app icon. See "App icon" in README.md. -->
+  <rect x="107" y="107" width="810" height="810" rx="182" fill="#fff" stroke="#1b1a2e" stroke-width="14"/>
+  <g transform="translate(512 500) scale(.56) translate(-636 -568)" stroke="#262b29" stroke-width="15">
+    <g fill="#c2926a">
+      <path d="M180 460V1081H1092V460L636 90Z"/>
+      <g fill="#fff">
+        <path d="M229 648L636 308L1043 648V1030H229Z"/>
+        <path d="M229 466L322 389V503L229 582Z"/>
+        <path d="M1043 466L950 389V503L1043 582Z"/>
+        <path d="M373 346L530 215L597 271L373 460Z"/>
+        <path d="M569 182L636 125L899 346V460Z"/>
+      </g>
+      <path d="M636 58L68 539L100 577L636 125L1172 577L1204 539Z"/>
+    </g>
+    <g fill="none" stroke-width="45">
+      <path d="M349 699V1030M349 805C349 745 385 714 432 714C475 714 497 748 497 800V935M497 800C497 745 535 714 582 714C625 714 646 748 646 800V1030"/>
+      <ellipse cx="827" cy="817" rx="96" ry="102"/>
+    </g>
+    <path d="M900 538L945 576V935H900Z" fill="#262b29" stroke="none"/>
+  </g>
+</svg>

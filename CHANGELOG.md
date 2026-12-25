@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0
+
+Includes everything under 0.1.2, which was not published on its own.
+
 ### Added
 
 - New look in the style of a classic Mac: the editor, the preview and every dialog are windows with a
@@ -26,6 +30,7 @@
 - Diagrams follow the light and dark theme.
 - A title in the metadata that is repeated as the first heading is listed once in the outline.
 - Newer versions of Mermaid (diagrams), KaTeX (formulas), the text editor and Tauri.
+- The app icon is the mdHaus logo.
 - Pixel icons in the whole app. Git has its own icon, and its number shows only when files have
   changed.
 - Edges of fields, focus rings, secondary text and comments in the editor are easier to see, in both
