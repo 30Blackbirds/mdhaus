@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0
+
+Includes everything under 0.1.2, which was not published on its own.
+
 ### Added
 
 - New look in the style of a classic Mac: the editor, the preview and every dialog are windows with a

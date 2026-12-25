@@ -58,7 +58,12 @@ brew tap klanghaus/tap
 brew install --cask open-mdhaus
 ```
 
-Requires a [GitHub release](https://github.com/KlangHaus/mdhaus/releases) (tag `v*`, built by CI).
+Or download the `.dmg` from [Releases](https://github.com/30Blackbirds/mdhaus/releases).
+
+### The first time you open it
+
+mdHaus is not notarized by Apple yet, so macOS stops it the first time you open a new version. Open it
+once and close the message, then choose **Open Anyway** in **System Settings → Privacy & Security**.
 
 ### Release (maintainers)
 
@@ -66,8 +71,9 @@ Requires a [GitHub release](https://github.com/KlangHaus/mdhaus/releases) (tag `
    `src-tauri/Cargo.lock`, and give it a heading in `CHANGELOG.md`. A test checks that they match.
 2. When that is on `main`, tag it and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
 3. The [Release workflow](.github/workflows/release.yml) builds and publishes the release.
-4. Update the cask checksums: `./scripts/update-cask-sha.sh vX.Y.Z`
-5. Push `homebrew-tap/` to the tap repository.
+4. In a checkout of [the tap](https://github.com/KlangHaus/homebrew-tap), update the version and the
+   checksums: `./scripts/update-cask-sha.sh vX.Y.Z path/to/homebrew-tap/Casks/open-mdhaus.rb`
+5. Commit and push the tap.
 
 Optional: add Apple code-signing secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) for notarized builds without Gatekeeper warnings.
 
