@@ -1,3 +1,4 @@
+mod ai_apps;
 mod backup;
 mod close_guard;
 mod git_info;
@@ -234,7 +235,15 @@ fn git_pull_workspace(workspace_path: String) -> Result<String, String> {
     run_git_pull_workspace(&workspace_path)
 }
 
+/// Open a markdown file or folder in one of the AI apps mdHaus knows.
+#[tauri::command]
+fn open_in_app(app_id: String, path: String, picked_app: Option<String>) -> Result<(), String> {
+    ai_apps::open_in_app(&app_id, &path, picked_app.as_deref())
+}
+
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let new_file_item = MenuItem::with_id(app, "new_file", "New File…", true, Some("CmdOrCtrl+N"))?;
+    let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
     let open_item = MenuItem::with_id(app, "open", "Open…", true, Some("CmdOrCtrl+O"))?;
     let open_folder_item = MenuItem::with_id(
         app,
@@ -281,6 +290,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         "File",
         true,
         &[
+            &new_file_item,
             &open_item,
             &open_folder_item,
             &save_item,
@@ -347,6 +357,8 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
                 &[
                     &PredefinedMenuItem::about(app, Some("open mdHaus"), None)?,
                     &PredefinedMenuItem::separator(app)?,
+                    &settings_item,
+                    &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::services(app, None)?,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::hide(app, None)?,
@@ -393,6 +405,7 @@ pub fn run() {
             start_workspace_watch,
             stop_workspace_watch,
             notify_file_saved,
+            open_in_app,
             close_guard::set_unsaved_changes,
             close_guard::close_window,
         ])
@@ -409,6 +422,8 @@ pub fn run() {
                 };
 
                 let event_name = match event.id().as_ref() {
+                    "new_file" => Some("menu-new-file"),
+                    "settings" => Some("menu-settings"),
                     "open" => Some("menu-open"),
                     "open_folder" => Some("menu-open-folder"),
                     "prev_file" => Some("menu-prev-file"),

@@ -10,16 +10,18 @@ export function createEditorTheme(fontSizePx = DEFAULT_EDITOR_FONT_SIZE): Extens
       fontSize: `${fontSizePx}px`,
       fontFamily: "var(--font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace)",
       color: "var(--color-text, #111118)",
-      backgroundColor: "var(--color-surface-raised, #ffffff)",
+      backgroundColor: "var(--color-background)",
     },
     ".cm-scroller": {
       height: "100%",
       overflow: "auto",
       fontFamily: "inherit",
-      lineHeight: "1.6",
+      lineHeight: "1.65",
     },
     ".cm-content": {
-      padding: "16px 12px",
+      maxWidth: "860px",
+      margin: "0 auto",
+      padding: "20px 28px 20px 12px",
       minHeight: "100%",
       caretColor: "var(--color-primary, #5b4cdb)",
     },
@@ -34,15 +36,15 @@ export function createEditorTheme(fontSizePx = DEFAULT_EDITOR_FONT_SIZE): Extens
     },
     ".cm-gutters": {
       color: "var(--color-text-secondary, #5c5c6f)",
-      backgroundColor: "var(--color-surface-alt, #f4f4f8)",
-      borderRight: "1px solid var(--color-border-light, #e4e4ec)",
+      backgroundColor: "var(--color-background)",
+      border: "none",
     },
     ".cm-activeLineGutter": {
-      backgroundColor: "var(--color-surface, #ececf2)",
+      backgroundColor: "transparent",
       color: "var(--color-text, #111118)",
     },
     ".cm-activeLine": {
-      backgroundColor: "color-mix(in srgb, var(--color-primary, #5b4cdb) 8%, var(--color-surface-raised, #ffffff))",
+      backgroundColor: "color-mix(in srgb, var(--color-primary, #5b4cdb) 8%, var(--color-background))",
     },
     ".cm-heading": {
       color: "var(--color-text, #111118)",

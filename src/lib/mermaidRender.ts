@@ -1,39 +1,31 @@
 import mermaid from "mermaid";
 
-let initialized = false;
-let currentTheme: "neutral" | "dark" = "neutral";
-
-function resolveMermaidTheme(): "neutral" | "dark" {
-  const root = document.documentElement;
-  if (root.classList.contains("dark") || root.dataset.theme === "dark") {
-    return "dark";
-  }
-
-  if (root.dataset.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
-
-  return "neutral";
-}
-
-function ensureMermaid() {
-  const theme = resolveMermaidTheme();
-  if (initialized && theme === currentTheme) {
-    return;
-  }
+/** Diagrams are drawn in the app's own colours. Mermaid needs the values, not the variables. */
+function configureMermaid() {
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name: string) => styles.getPropertyValue(name).trim() || undefined;
 
   mermaid.initialize({
     startOnLoad: false,
-    theme,
+    theme: "base",
     securityLevel: "strict",
     fontFamily: "var(--font-family-base, system-ui, sans-serif)",
+    themeVariables: {
+      darkMode: document.documentElement.dataset.colorMode === "dark",
+      background: token("--color-background"),
+      primaryColor: token("--color-background"),
+      primaryBorderColor: token("--wood"),
+      primaryTextColor: token("--color-text"),
+      secondaryColor: token("--color-surface-alt"),
+      tertiaryColor: token("--color-surface"),
+      lineColor: token("--color-text-secondary"),
+      textColor: token("--color-text"),
+    },
   });
-  initialized = true;
-  currentTheme = theme;
 }
 
 export async function renderMermaidBlocks(container: HTMLElement): Promise<void> {
-  ensureMermaid();
+  configureMermaid();
   const blocks = container.querySelectorAll<HTMLElement>(
     "pre[data-language='mermaid'] code, pre.mermaid code",
   );
@@ -65,8 +57,4 @@ export async function renderMermaidBlocks(container: HTMLElement): Promise<void>
       pre.replaceWith(errorBlock);
     }
   }
-}
-
-export function resetMermaidTheme() {
-  initialized = false;
 }

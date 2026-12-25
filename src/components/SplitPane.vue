@@ -124,15 +124,23 @@ onBeforeUnmount(() => {
 }
 
 .split-pane__divider {
-  width: 5px;
+  position: relative;
+  z-index: 1;
+  width: 1px;
   flex-shrink: 0;
   cursor: col-resize;
-  background: var(--color-border-medium, #d0d0dc);
-  transition: background 120ms ease;
+  background: var(--color-border-light);
+
+  // A one pixel line is hard to hit, so the area around it can be grabbed too.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 -4px;
+  }
 
   &:hover,
   .split-pane--dragging & {
-    background: var(--color-primary, #6c5ce7);
+    background: var(--color-primary);
   }
 }
 

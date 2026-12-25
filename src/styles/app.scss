@@ -1,3 +1,16 @@
+:root {
+  // The warm accent from the logo. Grundtone has no accent colour yet.
+  --wood: #8a5a2b;
+  --diff-add: #d1e7dd;
+  --diff-remove: #f8d7da;
+}
+
+:root[data-color-mode="dark"] {
+  --wood: #d9a066;
+  --diff-add: #1a3d20;
+  --diff-remove: #3d1a1c;
+}
+
 html,
 body,
 #app {
@@ -10,4 +23,379 @@ body,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+// Building blocks shared by the bars and panels around the document.
+
+.mh-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-alt);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &--bordered {
+    border-color: var(--color-border-medium);
+  }
+
+  &--square {
+    flex: none;
+    justify-content: center;
+    width: 30px;
+    padding: 0;
+  }
+
+  &--small {
+    height: 24px;
+  }
+
+  &--small.mh-button--square {
+    width: 24px;
+    color: var(--color-text-secondary);
+  }
+}
+
+.mh-button,
+.mh-row,
+.mh-chip,
+.mh-link,
+.mh-segments__item {
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+}
+
+.mh-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-alt);
+  }
+
+  &--active,
+  &--active:hover {
+    background: var(--color-focus-ring);
+    font-weight: 600;
+  }
+
+  // Name on top, details below, as in search results and backlinks.
+  &--stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px 8px;
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__detail {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--color-text-secondary);
+  }
+}
+
+.mh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &--active {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+.mh-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &--quiet {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.mh-section-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.mh-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+
+  &--small {
+    font-size: 12px;
+  }
+}
+
+.mh-dirty-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-warning);
+}
+
+.mh-unsaved-badge {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-warning-light);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mh-changed-mark {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--wood);
+}
+
+.mh-kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-medium);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+// Dialogs look the same everywhere: raised, rounder and with the design's widths.
+.gt-modal .gt-modal__dialog {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+}
+
+.mh-row--stacked .mh-row__detail {
+  margin-left: 6px;
+}
+
+.gt-modal .gt-modal__body {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+// The command palette: near the top of the window, with the search field as its header.
+.gt-modal:has(.gt-command-palette) {
+  align-items: flex-start;
+  padding-top: 80px;
+
+  .gt-modal__dialog {
+    max-width: 620px;
+    max-height: min(560px, calc(100vh - 100px));
+    overflow: hidden;
+  }
+
+  // The title still names the dialog for screen readers. Esc and a click outside close it.
+  .gt-modal__header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .gt-modal__close {
+    display: none;
+  }
+
+  .gt-modal__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+.gt-command-palette {
+  flex: 1;
+  gap: 0;
+
+  &__field {
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  &__input,
+  &__input:focus-visible {
+    height: 48px;
+    border: 0;
+    outline: none;
+    background: transparent;
+  }
+
+  &__listbox {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+    padding: 8px;
+  }
+
+  &__group-label {
+    color: var(--color-text-secondary);
+  }
+
+  &__option {
+    min-height: 34px;
+    padding: 4px 10px;
+  }
+
+  &__option--active {
+    background: var(--color-focus-ring);
+    box-shadow: none;
+  }
+
+  &__status:not(:empty) {
+    padding: 0 18px 12px;
+  }
+
+  &__footer {
+    padding: 8px 14px;
+    color: var(--color-text-secondary);
+  }
+}
+
+// Labels give way before controls when the window gets narrow.
+@media (max-width: 1360px) {
+  .mh-hide-medium {
+    display: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .mh-hide-small {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@each $width in 420, 460, 520, 560, 760 {
+  .gt-modal .gt-modal__dialog:has(.mh-dialog[data-width="#{$width}"]) {
+    max-width: #{$width}px;
+  }
+}
+
+.mh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 13px;
+
+  strong {
+    font-weight: 600;
+  }
+}
+
+// A radio button as a card.
+.mh-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+
+  & + & {
+    margin-top: 8px;
+  }
+
+  &:has(input:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-focus-ring);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  strong {
+    font-weight: 600;
+  }
 }

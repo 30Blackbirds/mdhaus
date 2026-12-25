@@ -23,7 +23,7 @@ const labels = (query: string) => search(query).map((group) => group.label);
 
 describe("buildPaletteGroups", () => {
   it("shows every group in order and no files without a query", () => {
-    const groups = ["Fil", "Visning", "Dokument", "Mappe", "Git", "Eksport", "Indstillinger", "Hjælp"];
+    const groups = ["Fil", "AI", "Visning", "Dokument", "Mappe", "Git", "Eksport", "Indstillinger", "Hjælp"];
     expect(labels("")).toEqual(groups);
     expect(labels("  ")).toEqual(groups);
   });
@@ -36,8 +36,8 @@ describe("buildPaletteGroups", () => {
     const group = search("eksp").find((candidate) => candidate.label === "Eksport");
     expect(group?.items.map((item) => item.id)).toEqual([
       "export.print",
-      "export.html",
       "export.pdf",
+      "export.html",
       "export.toc",
     ]);
   });
@@ -63,7 +63,7 @@ describe("buildPaletteGroups", () => {
   it("hides git commands without a repository and disables commit without changes", () => {
     expect(search("", createTestContext({ hasGitRepo: ref(false) })).map((group) => group.label)).not.toContain("Git");
 
-    const commit = search("commit", createTestContext({ canCommit: ref(false) }))[0].items[0];
+    const commit = search("commit", createTestContext({ hasChanges: ref(false) }))[0].items[0];
     expect(commit).toMatchObject({ id: "git.commit", disabled: true });
   });
 

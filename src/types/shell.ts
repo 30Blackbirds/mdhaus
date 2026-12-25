@@ -1,0 +1,18 @@
+export const LEFT_PANELS = ["files", "search", "git", "tags"] as const;
+export type LeftPanel = (typeof LEFT_PANELS)[number];
+
+export const DOCUMENT_TABS = ["outline", "links", "metadata", "syntax"] as const;
+export type DocumentTab = (typeof DOCUMENT_TABS)[number];
+
+export type DialogId =
+  | "commit"
+  | "delete"
+  | "diff"
+  | "guide"
+  | "newFile"
+  | "newFolder"
+  | "pdf"
+  | "rename"
+  | "settings"
+  | "shortcuts"
+  | "syntaxGuide";

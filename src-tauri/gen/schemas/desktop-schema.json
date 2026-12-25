@@ -393,6 +393,12 @@
           "markdownDescription": "Enables the list_markdown_tree command."
         },
         {
+          "description": "Enables the open_in_app command.",
+          "type": "string",
+          "const": "allow-open-in-app",
+          "markdownDescription": "Enables the open_in_app command."
+        },
+        {
           "description": "Enables the read_file_git_head_content command.",
           "type": "string",
           "const": "allow-read-file-git-head-content",
