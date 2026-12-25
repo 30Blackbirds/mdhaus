@@ -1,4 +1,4 @@
-import { ref, type App, type InjectionKey } from "vue";
+import { ref, type App, type InjectionKey, type Ref } from "vue";
 import da from "./locales/da";
 import de from "./locales/de";
 import en from "./locales/en";
@@ -56,7 +56,7 @@ function interpolate(template: string, params?: Record<string, string | number>)
 }
 
 export interface I18nContext {
-  locale: ReturnType<typeof ref<Locale>>;
+  locale: Ref<Locale>;
   t: (key: string, params?: Record<string, string | number>) => string;
   setLocale: (next: Locale) => void;
   /** Spoken names of the arrow keys, for GTKbd. */

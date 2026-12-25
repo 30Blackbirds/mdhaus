@@ -12,7 +12,7 @@ export interface WorkspaceGitInfo {
 export interface FileGitAuthor {
   name: string;
   email: string;
-  committedRelative: string;
+  /** ISO 8601. */
   committedAt: string;
 }
 
