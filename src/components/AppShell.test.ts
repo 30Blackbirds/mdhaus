@@ -1,7 +1,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { GT_ICON_REGISTRY_KEY, GrundtoneThemeProvider } from "@grundtone/vue";
-import { iconRegistry } from "@grundtone/icons";
+import { pixelIconRegistry } from "@grundtone/icons";
 import { EditorView } from "@codemirror/view";
 import { createApp, h, type App } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -85,7 +85,7 @@ beforeEach(() => {
   }));
   document.body.innerHTML = '<div id="app"></div>';
   app = createApp({ render: () => h(GrundtoneThemeProvider, { mode: "light" }, () => h(AppShell)) });
-  app.provide(GT_ICON_REGISTRY_KEY, iconRegistry);
+  app.provide(GT_ICON_REGISTRY_KEY, pixelIconRegistry);
   installI18n(app);
   app.mount("#app");
 });
