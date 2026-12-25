@@ -1,6 +1,8 @@
 :root {
   // The warm accent from the logo. Grundtone has no accent colour yet.
   --wood: #8a5a2b;
+  // The background of a selected row. 12% keeps secondary text at 4.5:1 in both themes.
+  --selected: color-mix(in srgb, var(--color-focus) 12%, transparent);
   --diff-add: #d1e7dd;
   --diff-remove: #f8d7da;
 }
@@ -106,7 +108,7 @@ body,
 
   &--active,
   &--active:hover {
-    background: var(--color-focus-ring);
+    background: var(--selected);
     font-weight: 600;
   }
 
@@ -312,7 +314,7 @@ body,
   }
 
   &__option--active {
-    background: var(--color-focus-ring);
+    background: var(--selected);
     box-shadow: none;
   }
 
@@ -382,7 +384,7 @@ body,
 
   &:has(input:checked) {
     border-color: var(--color-primary);
-    background: var(--color-focus-ring);
+    background: var(--selected);
   }
 
   &:has(input:focus-visible) {
