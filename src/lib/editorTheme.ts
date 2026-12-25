@@ -64,7 +64,7 @@ export function createEditorTheme(fontSizePx = DEFAULT_EDITOR_FONT_SIZE): Extens
       fontStyle: "italic",
     },
     ".cm-comment": {
-      color: "var(--color-text-tertiary, #7a7a8c)",
+      color: "var(--color-text-secondary)",
     },
     ".cm-monospace": {
       fontFamily: "inherit",

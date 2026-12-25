@@ -73,31 +73,31 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="container"
-    class="split-pane"
+    class="mh-split"
     :class="{
-      'split-pane--dragging': dragging,
-      [`split-pane--${layout}`]: true,
+      'mh-split--dragging': dragging,
+      [`mh-split--${layout}`]: true,
     }"
   >
-    <div v-show="showEditor" class="split-pane__left" :style="editorStyle">
+    <div v-show="showEditor" class="mh-split__left" :style="editorStyle">
       <slot name="left" />
     </div>
     <div
       v-if="showDivider"
-      class="split-pane__divider"
+      class="mh-split__divider"
       role="separator"
       aria-orientation="vertical"
       :aria-label="t('splitPane.resize')"
       @pointerdown="onPointerDown"
     />
-    <div v-show="showPreview" class="split-pane__right" :class="{ 'split-pane__right--solo': layout !== 'split' }">
+    <div v-show="showPreview" class="mh-split__right" :class="{ 'mh-split__right--solo': layout !== 'split' }">
       <slot name="right" />
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.split-pane {
+.mh-split {
   display: flex;
   height: 100%;
   width: 100%;
@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
   }
 }
 
-.split-pane__left {
+.mh-split__left {
   flex-shrink: 0;
   min-width: 200px;
   min-height: 0;
@@ -118,12 +118,12 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-.split-pane--editor .split-pane__left {
+.mh-split--editor .mh-split__left {
   min-width: 0;
   flex: 1 1 100%;
 }
 
-.split-pane__divider {
+.mh-split__divider {
   position: relative;
   z-index: 1;
   width: 1px;
@@ -139,12 +139,12 @@ onBeforeUnmount(() => {
   }
 
   &:hover,
-  .split-pane--dragging & {
+  .mh-split--dragging & {
     background: var(--color-primary);
   }
 }
 
-.split-pane__right {
+.mh-split__right {
   flex: 1;
   min-width: 200px;
   min-height: 0;
@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-.split-pane__right--solo {
+.mh-split__right--solo {
   min-width: 0;
   flex: 1 1 100%;
   width: 100%;
