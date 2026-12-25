@@ -5,3 +5,6 @@ declare module "*.vue" {
   const component: DefineComponent<object, object, unknown>;
   export default component;
 }
+
+// Only styles, so the package has no types for it.
+declare module "@grundtone/vue/css";

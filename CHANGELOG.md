@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Newer versions of Mermaid (diagrams), KaTeX (formulas), the text editor and Tauri.
+
 ## 0.1.2
 
 ### Added
