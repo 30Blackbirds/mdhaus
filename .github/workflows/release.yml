@@ -58,7 +58,8 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: open mdHaus ${{ github.ref_name }}
           releaseBody: |
-            macOS builds for Apple Silicon (aarch64) and Intel (x64).
+            macOS builds for Apple Silicon (aarch64) and Intel (x64). What is new is in the
+            [changelog](https://github.com/30Blackbirds/mdhaus/blob/${{ github.ref_name }}/CHANGELOG.md).
 
             ### Homebrew
 
