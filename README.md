@@ -11,6 +11,7 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 - **Copy the path of a file, or send a file or selection to an AI app** such as Claude Desktop,
   Claude Code, ChatGPT or Cursor. The reference looks like `@notes/meeting.md#L19-23`.
 - Commit, push, pull and compare with the last commit
+- A lamp on every file: unsaved, saved, or committed
 - Reading mode that locks the document, and focus mode that shows only the text
 - Light and dark theme
 - **Live disk sync** — external changes reload automatically (with conflict prompt when unsaved)

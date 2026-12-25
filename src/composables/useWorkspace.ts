@@ -40,6 +40,7 @@ import { findBacklinksForFile, type BacklinkEntry } from "../lib/backlinks";
 import { listWorkspaceTags, type TagEntry } from "../lib/tags";
 import { APP_NAME } from "../lib/brand";
 import { basename, dirname, isInside } from "../lib/paths";
+import { saveStateOf, type SaveState } from "../lib/saveState";
 import type { NoticeAction, NoticeKind, Notify } from "./useNotice";
 
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
@@ -111,6 +112,8 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   const recentFiles = ref(getRecentFiles());
   const workspaceGitInfo = ref<WorkspaceGitInfo | null>(null);
   const workspaceGitChangedPaths = ref<Record<string, boolean>>({});
+  /** False when Git could not say, so that no file is called committed by mistake. */
+  const workspaceGitChangesKnown = ref(false);
   const fileGitAuthor = ref<FileGitAuthor | null>(null);
   const gitContributors = ref<GitContributor[]>([]);
   const gitSyncing = ref<"push" | "pull" | null>(null);
@@ -254,6 +257,14 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     dirtyPathMap.value[path] = true;
   }
 
+  /** Counts as not committed until Git has been asked again. */
+  function markSaved(path: string) {
+    clearDirty(path);
+    if (workspaceGitChangesKnown.value) {
+      workspaceGitChangedPaths.value = { ...workspaceGitChangedPaths.value, [path]: true };
+    }
+  }
+
   function clearDirty(path: string) {
     if (!dirtyPathMap.value[path]) {
       return;
@@ -352,6 +363,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   async function refreshWorkspaceGitChangedPaths() {
     if (!workspaceRoot.value || !workspaceGitInfo.value) {
       workspaceGitChangedPaths.value = {};
+      workspaceGitChangesKnown.value = false;
       return;
     }
 
@@ -360,9 +372,20 @@ export function useWorkspace({ notify }: { notify: Notify }) {
         workspacePath: workspaceRoot.value,
       });
       workspaceGitChangedPaths.value = Object.fromEntries(changed.map((path) => [path, true]));
+      workspaceGitChangesKnown.value = true;
     } catch {
       workspaceGitChangedPaths.value = {};
+      workspaceGitChangesKnown.value = false;
     }
+  }
+
+  function saveStateFor(path: string): SaveState {
+    const known =
+      workspaceGitChangesKnown.value && workspaceRoot.value !== null && isInside(path, workspaceRoot.value);
+    return saveStateOf(
+      dirtyPathMap.value[path] === true,
+      known ? workspaceGitChangedPaths.value[path] === true : null,
+    );
   }
 
   async function refreshFileGitAuthor() {
@@ -399,6 +422,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     await refreshWorkspaceGitInfo();
     if (!workspaceGitInfo.value) {
       workspaceGitChangedPaths.value = {};
+      workspaceGitChangesKnown.value = false;
       gitContributors.value = [];
       fileGitAuthor.value = null;
       return;
@@ -769,7 +793,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
       contentCache.set(saved.path, saved.content);
       diskContentByPath.value = { ...diskContentByPath.value, [saved.path]: saved.content };
       bumpCacheRevision();
-      clearDirty(saved.path);
+      markSaved(saved.path);
       dirty.value = false;
       addToOpenTabs(saved.path);
       touchRecentFile(saved.path);
@@ -1112,7 +1136,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
         await invoke("notify_file_saved", { path: saved.path });
         contentCache.set(saved.path, saved.content);
         diskContentByPath.value = { ...diskContentByPath.value, [saved.path]: saved.content };
-        clearDirty(saved.path);
+        markSaved(saved.path);
         reportFailedBackup(saved);
       } catch (error) {
         report("error", t("status.saveFailed", { error: String(error) }));
@@ -1197,7 +1221,11 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     ]);
   });
 
+  // A commit made in another app changes no file, so ask again when mdHaus is in front.
+  window.addEventListener("focus", refreshWorkspaceGitChangedPaths);
+
   onUnmounted(() => {
+    window.removeEventListener("focus", refreshWorkspaceGitChangedPaths);
     unlisteners.forEach((unlisten) => unlisten());
     invoke("stop_workspace_watch").catch(() => undefined);
   });
@@ -1248,6 +1276,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     unsavedFiles,
     workspaceFiles,
     workspaceGitChangedPaths,
+    saveStateFor,
     workspaceGitInfo,
     fileGitAuthor,
     gitContributors,

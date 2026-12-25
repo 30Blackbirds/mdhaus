@@ -29,7 +29,6 @@ const de: MessageSchema = {
     layout: "Layout",
     instructions: "Anleitung",
     shortcuts: "Tastenkürzel",
-    unsaved: "Ungespeichert",
     language: "Sprache",
     theme: "Design",
     increaseFontSize: "Editor-Schriftgröße erhöhen",
@@ -99,7 +98,6 @@ const de: MessageSchema = {
     copyPathHint: "Relativen Pfad kopieren (⌥-Klick: vollständiger Pfad)",
     filteredBy: "Gefiltert nach #{tag}",
     clearFilter: "Filter löschen",
-    changedHint: "Seit dem letzten Commit geändert",
     moreActions: "Weitere Aktionen für {name}",
     renameHint: "Schreibe einen Ordner vor den Namen, um die Datei zu verschieben, z. B. archiv/{name}",
     deleteKeep: "Datei behalten",
@@ -337,6 +335,13 @@ const de: MessageSchema = {
     noFolderTitle: "Kein Ordner geöffnet",
     noFolderText: "Öffne einen Ordner mit Markdown-Dateien, um hier Dateien zu sehen, zu suchen und Git zu nutzen.",
   },
+  saveState: {
+    legend: "Was die Lampen bedeuten",
+    unsaved: "Ungespeichert",
+    saved: "Gespeichert",
+    uncommitted: "Gespeichert, nicht committet",
+    committed: "Gespeichert und committet",
+  },
   topBar: {
     folderMenu: "Ordner: öffnen, wechseln oder schließen",
     documentMenu: "Dokumentmenü",
@@ -348,7 +353,6 @@ const de: MessageSchema = {
     preview: "Vorschau",
     hideEditor: "Editor ausblenden",
     hidePreview: "Vorschau ausblenden",
-    saved: "Gespeichert",
     export: "Exportieren",
   },
   search: {

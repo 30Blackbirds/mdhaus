@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- A lamp on every file shows if it is unsaved, saved or committed. It is the same in the tabs, the
+  file tree, the Git panel and the status bar, and is explained below the tree.
+
+### Fixed
+
+- A commit made in another app shows as soon as mdHaus is in front again.
+
 ## 0.2.0
 
 Includes everything under 0.1.2, which was not published on its own.

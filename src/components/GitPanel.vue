@@ -4,14 +4,16 @@ import { GTButton, GTIcon } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
 import { basename, displayFolder } from "../lib/paths";
+import type { SaveState } from "../lib/saveState";
 import type { GitContributor, WorkspaceGitInfo } from "../types/git";
+import SaveLamp from "./SaveLamp.vue";
 
 const props = defineProps<{
   info: WorkspaceGitInfo | null;
   workspaceRoot: string;
   /** Changed since the last commit, or edited but not saved yet. */
   changedFiles: string[];
-  dirtyPaths: Record<string, boolean>;
+  saveState: (path: string) => SaveState;
   contributors: GitContributor[];
   syncing: "push" | "pull" | null;
 }>();
@@ -58,8 +60,7 @@ function initials(name: string): string {
           <span class="mh-row__name">{{ basename(path) }}</span>
           <span class="mh-row__detail">{{ displayFolder(path, workspaceRoot) }}</span>
         </span>
-        <span v-if="dirtyPaths[path]" class="mh-unsaved-badge">{{ t("toolbar.unsaved") }}</span>
-        <span class="mh-changed-mark" :title="t('files.changedHint')">M</span>
+        <SaveLamp :state="saveState(path)" />
       </button>
 
       <GTButton size="sm" :disabled="!commands.isEnabled('git.commit')" @click="commands.run('git.commit')">

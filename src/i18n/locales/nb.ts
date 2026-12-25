@@ -29,7 +29,6 @@ const nb: MessageSchema = {
     layout: "Layout",
     instructions: "Veiledning",
     shortcuts: "Hurtigtaster",
-    unsaved: "Ulagret",
     language: "Språk",
     theme: "Tema",
     increaseFontSize: "Øk editor skriftstørrelse",
@@ -99,7 +98,6 @@ const nb: MessageSchema = {
     copyPathHint: "Kopier relativ sti (⌥-klikk: full sti)",
     filteredBy: "Filtrert på #{tag}",
     clearFilter: "Fjern filter",
-    changedHint: "Endret siden siste commit",
     moreActions: "Flere handlinger for {name}",
     renameHint: "Skriv en mappe foran navnet for å flytte filen, f.eks. arkiv/{name}",
     deleteKeep: "Behold filen",
@@ -337,6 +335,13 @@ const nb: MessageSchema = {
     noFolderTitle: "Ingen mappe åpen",
     noFolderText: "Åpne en mappe med markdown-filer for å se filer, søke og bruke Git her.",
   },
+  saveState: {
+    legend: "Hva lampene betyr",
+    unsaved: "Ulagret",
+    saved: "Lagret",
+    uncommitted: "Lagret, ikke committet",
+    committed: "Lagret og committet",
+  },
   topBar: {
     folderMenu: "Mappe: åpne, bytt eller lukk",
     documentMenu: "Dokumentmeny",
@@ -348,7 +353,6 @@ const nb: MessageSchema = {
     preview: "Visning",
     hideEditor: "Skjul editoren",
     hidePreview: "Skjul forhåndsvisningen",
-    saved: "Lagret",
     export: "Eksporter",
   },
   search: {

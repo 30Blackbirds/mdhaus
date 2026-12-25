@@ -29,7 +29,6 @@ const da: MessageSchema = {
     layout: "Layout",
     instructions: "Vejledning",
     shortcuts: "Genvejstaster",
-    unsaved: "Ugemt",
     language: "Sprog",
     theme: "Tema",
     increaseFontSize: "Forøg editor skriftstørrelse",
@@ -99,7 +98,6 @@ const da: MessageSchema = {
     copyPathHint: "Kopiér relativ sti (⌥-klik: fuld sti)",
     filteredBy: "Filtreret på #{tag}",
     clearFilter: "Ryd filter",
-    changedHint: "Ændret siden sidste commit",
     moreActions: "Flere handlinger for {name}",
     renameHint: "Skriv en ny mappe foran navnet for at flytte filen, fx arkiv/{name}",
     deleteKeep: "Behold filen",
@@ -337,6 +335,13 @@ const da: MessageSchema = {
     noFolderTitle: "Ingen mappe åben",
     noFolderText: "Åbn en mappe med markdown-filer for at se filer, søge og bruge Git her.",
   },
+  saveState: {
+    legend: "Hvad lamperne betyder",
+    unsaved: "Ugemt",
+    saved: "Gemt",
+    uncommitted: "Gemt, ikke committet",
+    committed: "Gemt og committet",
+  },
   topBar: {
     folderMenu: "Mappe: åbn, skift eller luk",
     documentMenu: "Dokumentmenu",
@@ -348,7 +353,6 @@ const da: MessageSchema = {
     preview: "Preview",
     hideEditor: "Skjul editoren",
     hidePreview: "Skjul preview",
-    saved: "Gemt",
     export: "Eksporter",
   },
   search: {
