@@ -61,7 +61,7 @@ function hideSteps() {
             :aria-label="t('start.hide')"
             @click="hideSteps"
           >
-            <GTIcon name="close" size="xs" />
+            <GTIcon name="close" size="sm" />
           </button>
         </header>
         <ol>

@@ -16,9 +16,10 @@ const emit = defineEmits<{
 const { t } = useI18n();
 const commands = useCommands();
 
-const ICONS: Record<Exclude<LeftPanel, "git">, string> = {
+const ICONS: Record<LeftPanel, string> = {
   files: "folder",
   search: "search",
+  git: "git-branch",
   tags: "tag",
 };
 
@@ -39,15 +40,15 @@ function title(panel: LeftPanel): string {
       :title="title(panel)"
       @click="emit('toggle', panel)"
     >
-      <span v-if="panel === 'git'" class="rail__count">{{ changedCount }}</span>
-      <GTIcon v-else :name="ICONS[panel]" size="md" />
+      <GTIcon :name="ICONS[panel]" size="sm" />
+      <span v-if="panel === 'git' && changedCount" class="rail__count">{{ changedCount }}</span>
       {{ t(`panels.${panel}`) }}
     </button>
 
     <span class="rail__spacer" />
 
     <button type="button" class="rail__button" :title="t('toolbar.instructions')" @click="commands.run('help.guide')">
-      <GTIcon name="help-circle" size="md" />
+      <GTIcon name="help-circle" size="sm" />
       {{ t("panels.help") }}
     </button>
     <button
@@ -56,7 +57,7 @@ function title(panel: LeftPanel): string {
       :title="commands.hint('settings.open', t('settings.title'))"
       @click="commands.run('settings.open')"
     >
-      <GTIcon name="settings" size="md" />
+      <GTIcon name="settings" size="sm" />
       {{ t("panels.settings") }}
     </button>
   </nav>
@@ -75,6 +76,7 @@ function title(panel: LeftPanel): string {
   background: var(--color-surface);
 
   &__button {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -107,12 +109,15 @@ function title(panel: LeftPanel): string {
   }
 
   &__count {
+    position: absolute;
+    top: 2px;
+    right: 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 5px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
     border-radius: var(--radius-full);
     background: var(--color-warning);
     // Dark text in both themes: the badge is yellow in both.

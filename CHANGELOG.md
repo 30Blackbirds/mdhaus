@@ -21,6 +21,8 @@
 - Diagrams follow the light and dark theme.
 - A title in the metadata that is repeated as the first heading is listed once in the outline.
 - Newer versions of Mermaid (diagrams), KaTeX (formulas), the text editor and Tauri.
+- Pixel icons in the whole app. Git has its own icon, and its number shows only when files have
+  changed.
 - Edges of fields, focus rings, secondary text and comments in the editor are easier to see, in both
   themes.
 

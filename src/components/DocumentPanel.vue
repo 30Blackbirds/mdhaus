@@ -32,8 +32,8 @@ const commands = useCommands();
 const ICONS: Record<DocumentTab, string> = {
   outline: "list",
   links: "link",
-  metadata: "tag",
-  syntax: "book-open",
+  metadata: "info-circle",
+  syntax: "braces",
 };
 
 const headings = computed(() => (tab.value === "outline" ? extractHeadings(props.source) : []));
@@ -80,7 +80,7 @@ function moveTab(event: KeyboardEvent, step: number) {
         :title="name === 'syntax' ? commands.hint('view.syntax', t('panels.syntax')) : undefined"
         @click="tab = name"
       >
-        <GTIcon :name="ICONS[name]" size="xs" />{{ t(`panels.${name}`) }}
+        <GTIcon :name="ICONS[name]" size="sm" />{{ t(`panels.${name}`) }}
       </button>
     </div>
 
@@ -149,7 +149,7 @@ function moveTab(event: KeyboardEvent, step: number) {
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 272px;
+  width: 288px;
   min-height: 0;
   border-left: 1px solid var(--color-border-light);
   background: var(--color-surface);

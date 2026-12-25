@@ -52,7 +52,7 @@ function copyPath(event: MouseEvent) {
           :title="t('files.copyPathHint')"
           @click="copyPath"
         >
-          <GTIcon name="copy" size="xs" />
+          <GTIcon name="copy" size="sm" />
         </button>
         <button
           type="button"
@@ -60,7 +60,7 @@ function copyPath(event: MouseEvent) {
           :aria-label="t('files.closeTab', { name: basename(path) })"
           @click="emit('close', path)"
         >
-          <GTIcon name="close" size="xs" />
+          <GTIcon name="close" size="sm" />
         </button>
       </div>
     </nav>

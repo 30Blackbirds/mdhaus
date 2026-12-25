@@ -36,7 +36,7 @@ function runAction() {
           :aria-label="t('notices.close')"
           @click="emit('dismiss')"
         >
-          <GTIcon name="close" size="xs" />
+          <GTIcon name="close" size="sm" />
         </button>
       </div>
     </div>

@@ -87,10 +87,10 @@ watch(
   <header class="files__header">
     <h2>{{ t("panels.files") }}</h2>
     <button type="button" class="mh-button" :title="commands.hint('file.new')" @click="commands.run('file.new')">
-      <GTIcon name="plus" size="sm" />{{ t("files.newFileTitle") }}
+      <GTIcon name="file-plus" size="sm" />{{ t("files.newFileTitle") }}
     </button>
     <button type="button" class="mh-button" @click="commands.run('folder.new')">
-      <GTIcon name="folder" size="sm" />{{ t("files.newFolder") }}
+      <GTIcon name="folder-plus" size="sm" />{{ t("files.newFolder") }}
     </button>
   </header>
 
@@ -159,7 +159,7 @@ watch(
           :aria-expanded="expanded"
           @click="toggleFolder(node.path, expanded)"
         >
-          <GTIcon :name="expanded ? 'chevron-down' : 'chevron-right'" size="xs" />
+          <GTIcon :name="expanded ? 'chevron-down' : 'chevron-right'" size="sm" />
           <span class="mh-row__name">{{ node.name }}</span>
           <span class="mh-row__detail">{{ fileCount }}</span>
         </button>
@@ -200,7 +200,7 @@ watch(
             :name="t('files.moreActions', { name: node.name })"
             @update:open="menuPath = $event ? node.path : null"
           >
-            <GTIcon name="menu" size="sm" :label="t('files.moreActions', { name: node.name })" />
+            <GTIcon name="more-horizontal" size="sm" :label="t('files.moreActions', { name: node.name })" />
           </ActionMenu>
         </div>
       </li>

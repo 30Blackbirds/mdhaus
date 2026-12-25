@@ -26,10 +26,10 @@ const label = computed(() =>
     <span class="selection__lines">{{ label }}</span>
     <code class="mh-hide-small">{{ reference }}</code>
     <GTButton size="sm" variant="outlined" :title="t('ai.copyReferenceHint')" @click="commands.run('ai.copy')">
-      <GTIcon name="copy" size="xs" />{{ t("ai.copyReference") }}
+      <GTIcon name="copy" size="sm" />{{ t("ai.copyReference") }}
     </GTButton>
     <GTButton size="sm" @click="commands.run('ai.open')">
-      <GTIcon name="external-link" size="xs" />{{ commands.label("ai.open") }}
+      <GTIcon name="external-link" size="sm" />{{ commands.label("ai.open") }}
     </GTButton>
   </div>
 </template>

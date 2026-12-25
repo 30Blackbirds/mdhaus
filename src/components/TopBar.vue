@@ -111,7 +111,7 @@ const segments = computed(() => [
           <strong>{{ workspaceRoot ? basename(workspaceRoot) : t("files.noFolder") }}</strong>
           <span v-if="branch" class="top-bar__secondary"> · {{ branch }}</span>
         </span>
-        <GTIcon name="chevron-down" size="xs" />
+        <GTIcon name="chevron-down" size="sm" />
       </ActionMenu>
 
       <div class="top-bar__document">
@@ -125,7 +125,7 @@ const segments = computed(() => [
             <span v-if="crumbs" class="top-bar__secondary mh-hide-medium">{{ crumbs }} /</span>
             <strong class="top-bar__name">{{ fileName }}</strong>
             <span v-if="dirty" class="mh-unsaved-badge">{{ t("toolbar.unsaved") }}</span>
-            <GTIcon name="chevron-down" size="xs" />
+            <GTIcon name="chevron-down" size="sm" />
           </ActionMenu>
           <button
             type="button"
@@ -192,7 +192,7 @@ const segments = computed(() => [
       >
         <GTIcon name="download" size="sm" />
         <span class="mh-hide-medium">{{ t("topBar.export") }}</span>
-        <GTIcon name="chevron-down" size="xs" />
+        <GTIcon name="chevron-down" size="sm" />
       </ActionMenu>
     </template>
 
