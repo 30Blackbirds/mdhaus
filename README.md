@@ -56,9 +56,10 @@ The packaged app is written to `src-tauri/target/release/bundle/` as **open mdHa
 ## Install (Homebrew)
 
 ```bash
-brew tap klanghaus/tap
-brew install --cask open-mdhaus
+brew install --cask klanghaus/tap/open-mdhaus
 ```
+
+Use the full name: Homebrew refuses the short name from a tap it does not trust yet.
 
 Or download the `.dmg` from [Releases](https://github.com/30Blackbirds/mdhaus/releases).
 
