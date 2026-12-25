@@ -27,6 +27,7 @@ export interface CommandContext {
   aiAppName: State<string>;
 
   spellcheck: Ref<boolean>;
+  suggestSyntax: Ref<boolean>;
   autoBackup: Ref<boolean>;
   paletteOpen: Ref<boolean>;
 
@@ -502,6 +503,13 @@ export function createCommands(ctx: CommandContext): Command[] {
       labelKey: "toolbar.spellcheck",
       toggle: { isOn: () => ctx.spellcheck.value, onLabelKey: "toolbar.spellcheckOff" },
       run: flip(ctx.spellcheck),
+    },
+    {
+      id: "settings.suggestSyntax",
+      group: "settings",
+      labelKey: "toolbar.suggestSyntax",
+      toggle: { isOn: () => ctx.suggestSyntax.value, onLabelKey: "toolbar.suggestSyntaxOff" },
+      run: flip(ctx.suggestSyntax),
     },
     {
       id: "settings.autoBackup",

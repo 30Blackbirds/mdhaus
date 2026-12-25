@@ -46,6 +46,8 @@ export interface MessageSchema {
     showDiff: string;
     spellcheck: string;
     spellcheckOff: string;
+    suggestSyntax: string;
+    suggestSyntaxOff: string;
     autoBackup: string;
     autoBackupOff: string;
     closeFolder: string;
@@ -423,8 +425,32 @@ export interface MessageSchema {
     aiExampleNote: string;
     writing: string;
     spellcheck: string;
+    suggestSyntax: string;
     autoBackup: string;
     autoBackupHint: string;
+  };
+  suggestions: {
+    syntax: string;
+    notes: string;
+    languages: string;
+    tags: string;
+    noLanguage: string;
+    help: string;
+    heading1: string;
+    heading2: string;
+    heading3: string;
+    bulletList: string;
+    numberedList: string;
+    task: string;
+    quote: string;
+    inlineCode: string;
+    codeBlock: string;
+    mermaid: string;
+    table: string;
+    formula: string;
+    divider: string;
+    link: string;
+    bold: string;
   };
   pdf: {
     title: string;

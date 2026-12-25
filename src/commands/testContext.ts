@@ -21,6 +21,7 @@ export function createTestContext(overrides: Partial<CommandContext> = {}): Comm
     syntaxOpen: ref(false),
     aiAppName: ref("Claude Desktop"),
     spellcheck: ref(false),
+    suggestSyntax: ref(false),
     autoBackup: ref(false),
     paletteOpen: ref(false),
     openFile: vi.fn(),

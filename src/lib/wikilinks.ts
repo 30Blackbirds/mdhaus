@@ -16,7 +16,7 @@ const WIKILINK_PATTERN = /\[\[([^\]\n]+)\]\]/g;
 const CODE_REGION_PATTERN = /(```[\s\S]*?```|`[^`\n]+`)/g;
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
 
-function stripExtension(name: string): string {
+export function stripExtension(name: string): string {
   return name.replace(/\.(md|markdown|mdx|txt)$/i, "");
 }
 
@@ -24,7 +24,7 @@ function normalizeTarget(target: string): string {
   return stripExtension(target.trim());
 }
 
-function fileStem(filePath: string): string {
+export function fileStem(filePath: string): string {
   return stripExtension(basename(filePath));
 }
 

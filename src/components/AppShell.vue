@@ -167,6 +167,17 @@ watch(leftPanelOpen, (open) => saveSidebarOpen(FILES_SIDEBAR_OPEN_KEY, open));
 watch(documentPanelOpen, (open) => saveSidebarOpen(DOCUMENT_PANEL_OPEN_KEY, open));
 
 const hasFile = computed(() => filePath.value !== null);
+const suggestions = computed(() =>
+  preferences.suggestSyntax
+    ? {
+        files: workspaceFiles.value,
+        tags: workspaceTags.value,
+        workspaceRoot: workspaceRoot.value,
+        currentFilePath: filePath.value,
+        t,
+      }
+    : null,
+);
 const hasWorkspace = computed(() => workspaceRoot.value !== null);
 const isEmpty = computed(() => !hasFile.value && !hasWorkspace.value);
 const visibleLayout = computed<PaneLayout>(() => {
@@ -569,6 +580,7 @@ const commands = createCommands({
   syntaxOpen,
   aiAppName: ai.appName,
   spellcheck: toRef(preferences, "spellcheck"),
+  suggestSyntax: toRef(preferences, "suggestSyntax"),
   autoBackup: toRef(preferences, "autoBackup"),
   paletteOpen,
   openFile,
@@ -780,6 +792,7 @@ onUnmounted(() => {
                   :document-id="documentId"
                   :readonly="readOnly || !hasFile"
                   :spellcheck="preferences.spellcheck"
+                  :suggestions="suggestions"
                   @update:model-value="setContent"
                   @scroll="onEditorScroll"
                   @selection="selection = $event"

@@ -7,6 +7,10 @@
 - A lamp on every file shows if it is unsaved, saved or committed. It is the same in the tabs, the
   file tree, the Git panel and the status bar, and is explained below the tree.
 
+- Suggestions while you write. Type `/` for all syntax, `[[` for notes, three backticks for code
+  languages, or start a line with `#`, `-`, `|` or `$`. In `tags: [` it suggests the tags you already
+  use. Turn it off in Settings.
+
 ### Fixed
 
 - A commit made in another app shows as soon as mdHaus is in front again.

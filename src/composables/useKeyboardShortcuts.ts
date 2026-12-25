@@ -12,6 +12,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || target.isContentEditable;
 }
 
+/** The list at the caret in the editor closes with Escape before anything else does. */
+function closesSuggestions(event: KeyboardEvent): boolean {
+  return (
+    event.key === "Escape" &&
+    event.target instanceof Element &&
+    Boolean(event.target.closest(".cm-editor")?.querySelector(".cm-tooltip-autocomplete"))
+  );
+}
+
 /** Runs the command whose shortcut is pressed. `run` returns false to let the key through. */
 export function useKeyboardShortcuts(
   commands: readonly Command[],
@@ -20,6 +29,10 @@ export function useKeyboardShortcuts(
   const apple = isApplePlatform();
 
   function onKeyDown(event: KeyboardEvent) {
+    if (closesSuggestions(event)) {
+      return;
+    }
+
     const typing = isTypingTarget(event.target);
     const command = findCommandForEvent(commands, event, { apple, typing });
     if (command && run(command)) {

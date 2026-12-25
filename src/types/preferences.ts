@@ -4,6 +4,8 @@ export const PREFERENCES_STORAGE_KEY = "open-mdhaus-preferences";
 
 export interface AppPreferences {
   spellcheck: boolean;
+  /** Suggest markdown syntax, notes and tags at the caret. */
+  suggestSyntax: boolean;
   autoBackup: boolean;
   aiApp: AiAppId;
   aiMode: AiMode;
@@ -13,6 +15,7 @@ export interface AppPreferences {
 
 const DEFAULT_PREFERENCES: AppPreferences = {
   spellcheck: true,
+  suggestSyntax: true,
   autoBackup: false,
   aiApp: "claude",
   aiMode: "copy",
@@ -29,6 +32,7 @@ export function loadPreferences(): AppPreferences {
     const parsed = JSON.parse(stored) as Partial<AppPreferences>;
     return {
       spellcheck: parsed.spellcheck !== false,
+      suggestSyntax: parsed.suggestSyntax !== false,
       autoBackup: parsed.autoBackup === true,
       aiApp: isAiAppId(parsed.aiApp) ? parsed.aiApp : DEFAULT_PREFERENCES.aiApp,
       aiMode: isAiMode(parsed.aiMode) ? parsed.aiMode : DEFAULT_PREFERENCES.aiMode,
