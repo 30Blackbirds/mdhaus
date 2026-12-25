@@ -235,7 +235,7 @@ const sv: MessageSchema = {
       goToFile: "Gå till fil",
     },
     palette: {
-      title: "Kommandon",
+      title: "Hitta och kör",
       inputLabel: "Sök efter ett kommando eller en fil",
       placeholder: "Sök kommando eller fil…",
       empty: "Inga kommandon eller filer matchar sökningen.",
@@ -329,8 +329,6 @@ const sv: MessageSchema = {
     search: "Sök",
     git: "Git",
     tags: "Taggar",
-    help: "Hjälp",
-    settings: "Inställn.",
     document: "Dokumentpanel",
     outline: "Innehåll",
     links: "Länkar",
@@ -348,6 +346,8 @@ const sv: MessageSchema = {
     split: "Delad",
     editor: "Editor",
     preview: "Visning",
+    hideEditor: "Dölj redigeraren",
+    hidePreview: "Dölj förhandsgranskningen",
     saved: "Sparad",
     export: "Exportera",
   },
@@ -361,7 +361,6 @@ const sv: MessageSchema = {
     files: "{count} filer",
   },
   outline: {
-    title: "Rubriker i dokumentet",
     empty: "Inga rubriker ännu. Börja en rad med # för att skapa en.",
   },
   ai: {
@@ -388,6 +387,7 @@ const sv: MessageSchema = {
   },
   start: {
     title: "Välkommen till mdHaus",
+    heading: "Öppna en mapp för att komma igång",
     text: "Skriv markdown till vänster och se resultatet till höger. Öppna en mapp för filträd, sökning, taggar och Git.",
     gettingStarted: "Kom igång på 1 minut",
     hide: "Dölj kom igång",

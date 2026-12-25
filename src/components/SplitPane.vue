@@ -3,6 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { PaneLayout } from "../types/layout";
 import { useI18n } from "../i18n/useI18n";
 
+/** The gap between the windows, which is also what is dragged. */
+const DIVIDER_WIDTH = 16;
+
 const { t } = useI18n();
 
 const props = withDefaults(
@@ -49,7 +52,7 @@ function onPointerMove(event: PointerEvent) {
   }
 
   const rect = container.value.getBoundingClientRect();
-  const next = (event.clientX - rect.left) / rect.width;
+  const next = (event.clientX - rect.left - DIVIDER_WIDTH / 2) / rect.width;
   const minRatio = props.minPane / rect.width;
   const maxRatio = 1 - minRatio;
   ratio.value = Math.min(maxRatio, Math.max(minRatio, next));
@@ -102,7 +105,6 @@ onBeforeUnmount(() => {
   height: 100%;
   width: 100%;
   min-height: 0;
-  overflow: hidden;
 
   &--dragging {
     cursor: col-resize;
@@ -115,7 +117,6 @@ onBeforeUnmount(() => {
   min-width: 200px;
   min-height: 0;
   height: 100%;
-  overflow: hidden;
 }
 
 .mh-split--editor .mh-split__left {
@@ -125,22 +126,19 @@ onBeforeUnmount(() => {
 
 .mh-split__divider {
   position: relative;
-  z-index: 1;
-  width: 1px;
+  width: 16px;
   flex-shrink: 0;
   cursor: col-resize;
-  background: var(--color-border-light);
 
-  // A one pixel line is hard to hit, so the area around it can be grabbed too.
   &::before {
     content: "";
     position: absolute;
-    inset: 0 -4px;
+    inset: 0 7px;
   }
 
-  &:hover,
-  .mh-split--dragging & {
-    background: var(--color-primary);
+  &:hover::before,
+  .mh-split--dragging &::before {
+    background: var(--color-border-strong);
   }
 }
 
@@ -149,7 +147,6 @@ onBeforeUnmount(() => {
   min-width: 200px;
   min-height: 0;
   height: 100%;
-  overflow: hidden;
 }
 
 .mh-split__right--solo {

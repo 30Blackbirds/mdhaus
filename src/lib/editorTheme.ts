@@ -32,7 +32,7 @@ export function createEditorTheme(fontSizePx = DEFAULT_EDITOR_FONT_SIZE): Extens
       borderLeftColor: "var(--color-primary, #5b4cdb)",
     },
     ".cm-selectionBackground, &.cm-focused .cm-selectionBackground, .cm-content ::selection": {
-      backgroundColor: "color-mix(in srgb, var(--color-primary, #5b4cdb) 28%, transparent) !important",
+      backgroundColor: "color-mix(in srgb, var(--selected) 45%, transparent) !important",
     },
     ".cm-gutters": {
       color: "var(--color-text-secondary, #5c5c6f)",

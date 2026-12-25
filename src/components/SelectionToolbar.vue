@@ -37,18 +37,18 @@ const label = computed(() =>
 <style scoped lang="scss">
 .selection {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
+  right: 30px;
+  bottom: 30px;
   z-index: 5;
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: calc(100% - 28px);
+  max-width: calc(100% - 60px);
   padding: 6px 6px 6px 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-hard);
   font-size: 13px;
   white-space: nowrap;
 

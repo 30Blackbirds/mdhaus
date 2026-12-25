@@ -1,13 +1,8 @@
 <script setup lang="ts" generic="T extends string">
-import { GTIcon } from "@grundtone/vue";
-
 export interface Segment<V extends string> {
   value: V;
   label: string;
-  icon?: string;
   title?: string;
-  /** Hide the text, but keep the icon, in a narrow window. */
-  collapsible?: boolean;
 }
 
 defineProps<{
@@ -27,12 +22,10 @@ const model = defineModel<T | null>({ required: true });
       class="mh-segments__item"
       :class="{ 'mh-segments__item--active': segment.value === model }"
       :aria-pressed="segment.value === model"
-      :aria-label="segment.label"
       :title="segment.title"
       @click="model = segment.value"
     >
-      <GTIcon v-if="segment.icon" :name="segment.icon" size="sm" />
-      <span :class="{ 'mh-hide-medium': segment.collapsible }">{{ segment.label }}</span>
+      {{ segment.label }}
     </button>
   </div>
 </template>
@@ -42,17 +35,11 @@ const model = defineModel<T | null>({ required: true });
   display: flex;
   flex: none;
   gap: 2px;
-  padding: 2px;
-  border-radius: var(--radius-md);
-  background: var(--color-secondary);
 
   &__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     height: 28px;
     padding: 0 10px;
-    border: 0;
+    border: 1px solid transparent;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--color-text-secondary);
@@ -60,11 +47,14 @@ const model = defineModel<T | null>({ required: true });
     font-size: 13px;
     cursor: pointer;
 
-    &--active {
-      background: var(--color-surface-raised);
+    &:hover {
       color: var(--color-text);
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
+    }
+
+    &--active {
+      border-color: var(--color-border-strong);
+      background: var(--active);
+      color: var(--color-text);
     }
   }
 }

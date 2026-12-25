@@ -245,8 +245,9 @@ watch(
     gap: 6px;
     margin: 0 10px 8px;
     padding: 6px 8px 6px 10px;
-    border-radius: var(--radius-md);
-    background: var(--color-info-light);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--active);
     font-size: 12px;
 
     span {
@@ -294,7 +295,6 @@ watch(
 
   &__folder {
     color: var(--color-text-secondary);
-    font-weight: 600;
   }
 
   &__file {
@@ -307,7 +307,7 @@ watch(
   }
 
   &__favourite {
-    color: var(--wood);
+    color: inherit;
     font-size: 11px;
     font-weight: 500;
   }

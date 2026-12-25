@@ -186,8 +186,6 @@ function onArticleClick(event: MouseEvent) {
 
   :deep(h2) {
     margin: 28px 0 10px;
-    padding-bottom: 6px;
-    border-bottom: 1px solid var(--color-border-light);
     font-size: 21px;
     line-height: 1.3;
   }
@@ -202,15 +200,13 @@ function onArticleClick(event: MouseEvent) {
     padding: 16px;
     border: 1px solid var(--color-border-light);
     border-radius: var(--radius-lg);
-    background: var(--color-surface);
   }
 
   :deep(blockquote) {
     margin: 16px 0;
-    padding: 2px 16px;
-    border-left: 3px solid var(--wood);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    padding: 0 20px;
+    border: 0;
+    background: none;
     color: var(--color-text-secondary);
     font-style: italic;
   }

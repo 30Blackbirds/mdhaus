@@ -26,6 +26,7 @@ const emit = defineEmits<{
 }>();
 
 const tab = defineModel<DocumentTab>("tab", { required: true });
+const open = defineModel<boolean>("open", { required: true });
 const { t } = useI18n();
 const commands = useCommands();
 
@@ -49,49 +50,25 @@ const syntaxExamples = computed(() => [
   { code: "---", note: t("syntax.frontMatterNote") },
 ]);
 
-function moveTab(event: KeyboardEvent, step: number) {
-  const index = DOCUMENT_TABS.indexOf(tab.value);
-  tab.value = DOCUMENT_TABS[(index + step + DOCUMENT_TABS.length) % DOCUMENT_TABS.length]!;
-  const buttons = (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[role=tab]");
-  buttons[DOCUMENT_TABS.indexOf(tab.value)]?.focus();
+function choose(name: DocumentTab) {
+  if (open.value && tab.value === name) {
+    open.value = false;
+  } else {
+    tab.value = name;
+    open.value = true;
+  }
+}
+
+function title(name: DocumentTab): string {
+  return name === "syntax" ? commands.hint("view.syntax", t("panels.syntax")) : t(`panels.${name}`);
 }
 </script>
 
 <template>
   <aside class="document-panel" :aria-label="t('panels.document')">
-    <div
-      class="document-panel__tabs"
-      role="tablist"
-      :aria-label="t('panels.document')"
-      @keydown.left.prevent="moveTab($event, -1)"
-      @keydown.right.prevent="moveTab($event, 1)"
-    >
-      <button
-        v-for="name in DOCUMENT_TABS"
-        :id="`document-tab-${name}`"
-        :key="name"
-        type="button"
-        role="tab"
-        class="document-panel__tab"
-        :class="{ 'document-panel__tab--active': tab === name }"
-        :aria-selected="tab === name"
-        aria-controls="document-panel-body"
-        :tabindex="tab === name ? 0 : -1"
-        :title="name === 'syntax' ? commands.hint('view.syntax', t('panels.syntax')) : undefined"
-        @click="tab = name"
-      >
-        <GTIcon :name="ICONS[name]" size="sm" />{{ t(`panels.${name}`) }}
-      </button>
-    </div>
-
-    <div
-      id="document-panel-body"
-      class="document-panel__body"
-      role="tabpanel"
-      :aria-labelledby="`document-tab-${tab}`"
-    >
+    <div v-if="open" class="document-panel__body">
+      <h2>{{ t(`panels.${tab}`) }}</h2>
       <template v-if="tab === 'outline'">
-        <h3 class="mh-section-label">{{ t("outline.title") }}</h3>
         <p v-if="headings.length === 0" class="mh-hint">{{ t("outline.empty") }}</p>
         <button
           v-for="heading in headings"
@@ -141,6 +118,22 @@ function moveTab(event: KeyboardEvent, step: number) {
         <button type="button" class="mh-link" @click="emit('open-syntax-guide')">{{ t("syntax.fullGuide") }}</button>
       </div>
     </div>
+
+    <nav class="mh-rail document-panel__rail" :aria-label="t('panels.document')">
+      <button
+        v-for="name in DOCUMENT_TABS"
+        :key="name"
+        type="button"
+        class="mh-rail__button"
+        :class="{ 'mh-rail__button--active': open && tab === name }"
+        :aria-pressed="open && tab === name"
+        :aria-label="t(`panels.${name}`)"
+        :title="title(name)"
+        @click="choose(name)"
+      >
+        <GTIcon :name="ICONS[name]" size="sm" />
+      </button>
+    </nav>
   </aside>
 </template>
 
@@ -148,52 +141,33 @@ function moveTab(event: KeyboardEvent, step: number) {
 .document-panel {
   display: flex;
   flex: none;
-  flex-direction: column;
-  width: 288px;
   min-height: 0;
-  border-left: 1px solid var(--color-border-light);
   background: var(--color-surface);
 
-  &__tabs {
-    display: flex;
-    flex: none;
-    border-bottom: 1px solid var(--color-border-light);
-  }
+  &__rail {
+    width: 48px;
+    border-left: 1px solid var(--color-border-strong);
 
-  &__tab {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-width: 0;
-    height: 36px;
-    padding: 0 2px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font: inherit;
-    font-size: 12px;
-    cursor: pointer;
-
-    &--active {
-      border-bottom-color: var(--color-primary);
-      color: var(--color-primary);
-      font-weight: 600;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-focus);
-      outline-offset: -2px;
+    .mh-rail__button {
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      padding: 0;
     }
   }
 
   &__body {
-    flex: 1;
+    width: 264px;
     min-height: 0;
-    padding: 12px;
+    padding: 14px 10px;
+    border-left: 1px solid var(--color-border-strong);
     overflow: auto;
+
+    h2 {
+      margin: 0 0 14px 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
 
     h3 {
       margin: 0 0 8px 8px;

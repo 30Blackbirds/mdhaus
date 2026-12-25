@@ -14,7 +14,7 @@ function configureMermaid() {
       darkMode: document.documentElement.dataset.colorMode === "dark",
       background: token("--color-background"),
       primaryColor: token("--color-background"),
-      primaryBorderColor: token("--wood"),
+      primaryBorderColor: token("--color-border-strong"),
       primaryTextColor: token("--color-text"),
       secondaryColor: token("--color-surface-alt"),
       tertiaryColor: token("--color-surface"),

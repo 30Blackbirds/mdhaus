@@ -333,8 +333,6 @@ export interface MessageSchema {
     search: string;
     git: string;
     tags: string;
-    help: string;
-    settings: string;
     document: string;
     outline: string;
     links: string;
@@ -352,6 +350,8 @@ export interface MessageSchema {
     split: string;
     editor: string;
     preview: string;
+    hideEditor: string;
+    hidePreview: string;
     saved: string;
     export: string;
   };
@@ -365,7 +365,6 @@ export interface MessageSchema {
     files: string;
   };
   outline: {
-    title: string;
     empty: string;
   };
   ai: {
@@ -392,6 +391,7 @@ export interface MessageSchema {
   };
   start: {
     title: string;
+    heading: string;
     text: string;
     gettingStarted: string;
     hide: string;

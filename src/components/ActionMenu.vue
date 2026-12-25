@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { GTOverflowMenu, type OverflowMenuGroup, type OverflowMenuItem } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
 import { shortcutName, shortcutText } from "../lib/shortcutText";
@@ -24,14 +24,27 @@ const props = withDefaults(
     name: string;
     align?: "left" | "center" | "right";
     width?: number;
+    /** Place the panel in the window, for a menu inside something that scrolls. */
+    floating?: boolean;
   }>(),
-  { align: "left", width: 270 },
+  { align: "left", width: 270, floating: false },
 );
 
 const open = defineModel<boolean>("open", { default: false });
 const commands = useCommands();
 
 const DANGER = new Set(["file.delete"]);
+
+const menu = ref<InstanceType<typeof GTOverflowMenu> | null>(null);
+const position = ref({});
+
+watch(open, (isOpen) => {
+  const trigger = (menu.value?.$el as HTMLElement | undefined)?.getBoundingClientRect();
+  if (isOpen && props.floating && trigger) {
+    const left = Math.max(12, Math.min(trigger.left, window.innerWidth - props.width - 12));
+    position.value = { "--menu-left": `${left}px`, "--menu-top": `${trigger.bottom + 4}px` };
+  }
+});
 
 const groups = computed<OverflowMenuGroup[]>(() =>
   open.value
@@ -77,10 +90,11 @@ async function onSelect(item: OverflowMenuItem) {
 
 <template>
   <GTOverflowMenu
+    ref="menu"
     v-model:open="open"
     class="mh-menu"
-    :class="`mh-menu--${align}`"
-    :style="{ '--menu-width': `${width}px` }"
+    :class="[`mh-menu--${align}`, { 'mh-menu--floating': floating }]"
+    :style="{ '--menu-width': `${width}px`, ...position }"
     :groups="groups"
     :aria-label="name"
     @select="onSelect"
@@ -110,14 +124,10 @@ async function onSelect(item: OverflowMenuItem) {
     white-space: nowrap;
   }
 
-  &--bordered :deep(.gt-overflow-menu__trigger) {
-    border-color: var(--color-border-medium);
-  }
-
   &--square :deep(.gt-overflow-menu__trigger) {
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     padding: 0;
   }
 
@@ -125,9 +135,10 @@ async function onSelect(item: OverflowMenuItem) {
     width: var(--menu-width);
     max-width: calc(100vw - 24px);
     padding: 6px;
-    border-color: var(--color-border-light);
+    border-color: var(--color-border-strong);
     border-radius: var(--radius-lg);
     background: var(--color-surface-raised);
+    box-shadow: var(--shadow-hard);
   }
 
   // Grundtone places the panel by where the button is in the window; these menus have a fixed side.
@@ -145,6 +156,13 @@ async function onSelect(item: OverflowMenuItem) {
     right: auto !important;
     left: 50% !important;
     transform: translateX(-50%);
+  }
+
+  &--floating :deep(.gt-overflow-menu__panel) {
+    position: fixed !important;
+    top: var(--menu-top) !important;
+    bottom: auto !important;
+    left: var(--menu-left) !important;
   }
 
   :deep(.gt-overflow-menu__list) {
@@ -189,6 +207,15 @@ async function onSelect(item: OverflowMenuItem) {
   :deep(.gt-overflow-menu__icon) {
     width: 16px;
     height: 16px;
+  }
+
+  :deep(.gt-overflow-menu__link:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"])) {
+    background: var(--selected);
+    color: var(--on-selected);
+
+    .gt-overflow-menu__description {
+      color: inherit;
+    }
   }
 
   // Grundtone has no icon for every item; keep the texts in one column.

@@ -235,7 +235,7 @@ const es: MessageSchema = {
       goToFile: "Ir al archivo",
     },
     palette: {
-      title: "Comandos",
+      title: "Buscar y ejecutar",
       inputLabel: "Buscar un comando o archivo",
       placeholder: "Buscar comando o archivo…",
       empty: "Ningún comando o archivo coincide con la búsqueda.",
@@ -329,8 +329,6 @@ const es: MessageSchema = {
     search: "Buscar",
     git: "Git",
     tags: "Etiquetas",
-    help: "Ayuda",
-    settings: "Ajustes",
     document: "Panel del documento",
     outline: "Índice",
     links: "Enlaces",
@@ -348,6 +346,8 @@ const es: MessageSchema = {
     split: "Dividida",
     editor: "Editor",
     preview: "Vista previa",
+    hideEditor: "Ocultar el editor",
+    hidePreview: "Ocultar la vista previa",
     saved: "Guardado",
     export: "Exportar",
   },
@@ -361,7 +361,6 @@ const es: MessageSchema = {
     files: "{count} archivos",
   },
   outline: {
-    title: "Títulos del documento",
     empty: "Aún no hay títulos. Empieza una línea con # para crear uno.",
   },
   ai: {
@@ -388,6 +387,7 @@ const es: MessageSchema = {
   },
   start: {
     title: "Te damos la bienvenida a mdHaus",
+    heading: "Abre una carpeta para empezar",
     text: "Escribe markdown a la izquierda y mira el resultado a la derecha. Abre una carpeta para tener árbol de archivos, búsqueda, etiquetas y Git.",
     gettingStarted: "Empieza en 1 minuto",
     hide: "Ocultar primeros pasos",
