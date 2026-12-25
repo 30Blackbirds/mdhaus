@@ -7,7 +7,6 @@ use std::process::Command;
 pub struct FileGitAuthor {
     pub name: String,
     pub email: String,
-    pub committed_relative: String,
     pub committed_at: String,
 }
 
@@ -231,15 +230,14 @@ fn parse_file_git_author(output: &str) -> Result<Option<FileGitAuthor>, String> 
     }
 
     let parts: Vec<&str> = line.split('\t').collect();
-    if parts.len() != 4 {
+    if parts.len() != 3 {
         return Err("Unexpected git log format.".to_string());
     }
 
     Ok(Some(FileGitAuthor {
         name: parts[0].trim().to_string(),
         email: parts[1].trim().to_string(),
-        committed_relative: parts[2].trim().to_string(),
-        committed_at: parts[3].trim().to_string(),
+        committed_at: parts[2].trim().to_string(),
     }))
 }
 
@@ -292,7 +290,7 @@ pub fn get_file_last_author(file_path: &str) -> Result<Option<FileGitAuthor>, St
             "log",
             "-1",
             "--follow",
-            "--format=%an\t%ae\t%ar\t%ci",
+            "--format=%an\t%ae\t%cI",
             "--",
             &relative,
         ],
@@ -591,13 +589,12 @@ mod tests {
 
     #[test]
     fn parses_git_log_author_line() {
-        let parsed =
-            parse_file_git_author("Allan\ta@example.com\t2 days ago\t2026-06-23 10:00:00 +0200")
-                .unwrap()
-                .unwrap();
+        let parsed = parse_file_git_author("Allan\ta@example.com\t2026-06-23T10:00:00+02:00")
+            .unwrap()
+            .unwrap();
         assert_eq!(parsed.name, "Allan");
         assert_eq!(parsed.email, "a@example.com");
-        assert_eq!(parsed.committed_relative, "2 days ago");
+        assert_eq!(parsed.committed_at, "2026-06-23T10:00:00+02:00");
     }
 
     #[test]
