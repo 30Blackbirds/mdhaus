@@ -4,7 +4,7 @@ import { GTCommandPalette, GTKbd, type CommandPaletteItem } from "@grundtone/vue
 import { buildPaletteGroups, paletteItemFilePath, type PaletteFile } from "../commands/palette";
 import type { Command } from "../commands/types";
 import { useI18n } from "../i18n/useI18n";
-import { WINDOW_DIALOG } from "../lib/windowDialog";
+import { WINDOW } from "../lib/window";
 
 const props = defineProps<{
   commands: readonly Command[];
@@ -49,7 +49,7 @@ async function onSelect(item: CommandPaletteItem) {
 
 <template>
   <GTCommandPalette
-    v-bind="WINDOW_DIALOG"
+    v-bind="WINDOW"
     v-model:open="open"
     v-model:query="query"
     :groups="groups"

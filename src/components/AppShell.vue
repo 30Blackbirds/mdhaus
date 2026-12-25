@@ -23,7 +23,7 @@ import type { FileTemplateId } from "../lib/fileTemplates";
 import { findHeadingLineNumber, findHeadingReference } from "../lib/headings";
 import { markdownImageReference, readFileAsBytes, suggestImageDestination } from "../lib/imageDrop";
 import { basename, relativePath } from "../lib/paths";
-import { WINDOW_DIALOG } from "../lib/windowDialog";
+import { WINDOW } from "../lib/window";
 import { loadPaneLayout, savePaneLayout, type PaneLayout } from "../types/layout";
 import {
   type DialogId,
@@ -966,7 +966,7 @@ onUnmounted(() => {
       @save="closeGuard.saveAndClose"
     />
     <GTConfirmDialog
-      v-bind="WINDOW_DIALOG"
+      v-bind="WINDOW"
       :open="dialog === 'delete'"
       :title="t('files.deleteConfirmTitle')"
       :message="deleteMessage"

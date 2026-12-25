@@ -287,41 +287,18 @@ body,
   }
 }
 
-// Buttons stand 2px up from the surface and go down when they are pressed.
-.gt-btn:is(.gt-btn--primary, .gt-btn--outlined, .gt-btn--secondary, .gt-btn--negative) {
-  border-color: var(--color-border-strong);
+// Grundtone raises the buttons through `buttons-raised` on <body>. Secondary ones are plain here.
+.gt-btn {
   border-radius: var(--radius-md);
-  box-shadow: 0 2px 0 var(--color-border-strong);
 
-  &:active:not(:disabled, [aria-disabled="true"]) {
-    box-shadow: none;
-    transform: translateY(2px);
-  }
-
-  &:focus-visible {
-    outline-width: 2px;
-    outline-offset: 3px;
-  }
-}
-
-.gt-btn:is(.gt-btn--outlined, .gt-btn--secondary, .gt-btn--negative) {
-  &,
-  &:hover:not(:disabled, [aria-disabled="true"]) {
+  &--secondary,
+  &--secondary:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--color-surface);
     color: var(--color-text);
   }
 
-  &:hover:not(:disabled, [aria-disabled="true"]) {
+  &--secondary:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--color-surface-alt);
-  }
-}
-
-.gt-btn.gt-btn--negative {
-  &,
-  &:hover:not(:disabled, [aria-disabled="true"]) {
-    border-color: var(--color-error);
-    box-shadow: 0 2px 0 var(--color-error);
-    color: var(--color-error);
   }
 }
 
@@ -349,7 +326,8 @@ body,
   white-space: nowrap;
 }
 
-.gt-modal__dialog--window .gt-modal__close--box {
+.gt-modal__dialog--window .gt-modal__close--box,
+.gt-card--window .gt-card__close--box {
   --titlebar-close-size: 14px;
   padding: 0;
 
