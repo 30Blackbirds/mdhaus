@@ -1,6 +1,6 @@
 [package]
 name = "mdhaus"
-version = "0.2.0"
+version = "0.3.0"
 description = "open mdHaus — open-source Markdown editor with live split-pane preview"
 authors = ["Klanghaus"]
 edition = "2021"

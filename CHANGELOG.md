@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0
+
 ### Added
 
 - A lamp on every file shows if it is unsaved, saved or committed. It is the same in the tabs, the
@@ -14,6 +16,8 @@
 ### Fixed
 
 - A commit made in another app shows as soon as mdHaus is in front again.
+
+- The time of the last commit in the status bar follows the language of the app.
 
 ## 0.2.0
 
