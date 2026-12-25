@@ -64,8 +64,7 @@ jobs:
             ### Homebrew
 
             ```bash
-            brew tap klanghaus/tap
-            brew install --cask open-mdhaus
+            brew install --cask klanghaus/tap/open-mdhaus
             ```
 
             Or download the `.dmg` below. The first time you open a new version, macOS stops it because
