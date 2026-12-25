@@ -1,0 +1,157 @@
+import { emit } from "@tauri-apps/api/event";
+import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import { GT_ICON_REGISTRY_KEY, GrundtoneThemeProvider } from "@grundtone/vue";
+import { iconRegistry } from "@grundtone/icons";
+import { EditorView } from "@codemirror/view";
+import { createApp, h, type App } from "vue";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import fixture from "../commands/fixtures/files.da.seed-42.json";
+import { installI18n } from "../i18n";
+import AppShell from "./AppShell.vue";
+
+const ROOT = "/songs";
+const NAMES = [fixture[0]!, fixture[1]!].map((path) => path.split("/").pop()!);
+const [FIRST, SECOND] = NAMES as [string, string];
+
+let app: App;
+let disk: Record<string, string>;
+let closed: boolean;
+
+function handle(command: string, args: Record<string, string>): unknown {
+  switch (command) {
+    case "plugin:dialog|open":
+      return ROOT;
+    case "list_markdown_tree":
+      return Object.keys(disk).map((path) => ({
+        name: path.split("/").pop()!,
+        path,
+        kind: "file",
+        children: [],
+      }));
+    case "read_markdown_file":
+      return { path: args.path, content: disk[args.path!] };
+    case "delete_markdown_path":
+      delete disk[args.path!];
+      return null;
+    case "close_window":
+      closed = true;
+      return null;
+    case "read_workspace_git_changed_paths":
+    case "read_workspace_git_contributors":
+      return [];
+    default:
+      return null;
+  }
+}
+
+const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
+const byText = (selector: string, text: string) =>
+  all(selector).find((element) => element.textContent!.trim().startsWith(text));
+
+async function click(selector: string, text: string) {
+  const element = await vi.waitUntil(() => byText(selector, text));
+  element.click();
+}
+
+function press(key: string, modifiers: KeyboardEventInit = {}) {
+  (document.activeElement ?? document.body).dispatchEvent(
+    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...modifiers }),
+  );
+}
+
+async function openFirstFile() {
+  await click("main button, .shell button", "Open folder");
+  await click(".files__file .mh-row", FIRST);
+  await vi.waitUntil(() => document.querySelector(".cm-content")?.textContent?.includes("Verse"));
+}
+
+const dialog = () => document.querySelector<HTMLElement>("[role=dialog], [role=alertdialog]");
+const topBar = () => document.querySelector(".top-bar");
+
+beforeEach(() => {
+  localStorage.clear();
+  closed = false;
+  localStorage.setItem("open-mdhaus-locale", "en");
+  disk = Object.fromEntries(NAMES.map((name) => [`${ROOT}/${name}`, `# ${name}\n\nVerse\n`]));
+  mockWindows("main");
+  mockIPC((command, args) => handle(command, args as Record<string, string>), {
+    shouldMockEvents: true,
+  });
+  Object.defineProperty(navigator, "platform", { value: "MacIntel", configurable: true });
+  vi.stubGlobal("matchMedia", () => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  document.body.innerHTML = '<div id="app"></div>';
+  app = createApp({ render: () => h(GrundtoneThemeProvider, { mode: "light" }, () => h(AppShell)) });
+  app.provide(GT_ICON_REGISTRY_KEY, iconRegistry);
+  installI18n(app);
+  app.mount("#app");
+});
+
+afterEach(() => {
+  app.unmount();
+  clearMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("AppShell", () => {
+  it("starts with an invitation and shows the files of the folder that is opened", async () => {
+    expect(document.body.textContent).toContain("Welcome to mdHaus");
+    await openFirstFile();
+    expect(all(".files__file").map((row) => row.textContent)).toHaveLength(2);
+    expect(topBar()!.textContent).toContain(FIRST);
+  });
+
+  it("asks before it deletes, and names the file of the menu, not the open one", async () => {
+    await openFirstFile();
+    const row = byText(".files__file", SECOND)!;
+    row.querySelector<HTMLElement>(".gt-overflow-menu__trigger")!.click();
+    await click(".gt-overflow-menu__link", "Delete");
+    await vi.waitUntil(dialog);
+    expect(dialog()!.textContent).toContain(SECOND);
+    expect(Object.keys(disk)).toHaveLength(2);
+    expect(dialog()!.querySelector("[aria-label=Close]")).not.toBeNull();
+
+    await click("[role=dialog] button, [role=alertdialog] button", "Delete");
+    await vi.waitUntil(() => all(".files__file").length === 1);
+    expect(Object.keys(disk)).toEqual([`${ROOT}/${FIRST}`]);
+  });
+
+  it("does not run shortcuts behind a dialog", async () => {
+    await openFirstFile();
+    press(",", { metaKey: true });
+    await vi.waitUntil(dialog);
+    press("Enter", { metaKey: true, shiftKey: true });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(topBar()).not.toBeNull();
+  });
+
+  it("leaves focus mode with Escape and keeps the layout", async () => {
+    await openFirstFile();
+    press("Enter", { metaKey: true, shiftKey: true });
+    await vi.waitUntil(() => topBar() === null);
+    press("Escape");
+    await vi.waitUntil(() => topBar() !== null);
+    expect(document.querySelector(".top-bar [aria-pressed=true], .top-bar [aria-checked=true]")!.textContent)
+      .toContain("Split");
+  });
+
+  it("asks before it closes with unsaved changes, also while another dialog is open", async () => {
+    await openFirstFile();
+    const editor = EditorView.findFromDOM(document.querySelector<HTMLElement>(".cm-editor")!)!;
+    editor.dispatch({ changes: { from: 0, insert: "New line " }, userEvent: "input.type" });
+    press(",", { metaKey: true });
+    await vi.waitUntil(dialog);
+
+    await emit("confirm-close");
+    const save = await vi.waitUntil(() => byText("[role=dialog] button", "Save and close"));
+    const question = save.closest("[role=dialog]")!;
+    expect(question.textContent).toContain(FIRST);
+    await vi.waitUntil(() => question.contains(document.activeElement));
+
+    await click("[role=dialog] button", "Close without saving");
+    await vi.waitUntil(() => closed);
+  });
+});

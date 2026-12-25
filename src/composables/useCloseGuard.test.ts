@@ -14,9 +14,9 @@ let app: App;
 let workspace: ReturnType<typeof useWorkspace>;
 let disk: Record<string, string>;
 let failing: string | null;
-let savedAs: string | null;
 let backupError: string | undefined;
 const calls = vi.fn();
+const notify = vi.fn();
 
 function handle(command: string, args: Record<string, string>): unknown {
   switch (command) {
@@ -28,8 +28,6 @@ function handle(command: string, args: Record<string, string>): unknown {
       }
       disk[args.path!] = args.content!;
       return { path: args.path, content: args.content, backupError };
-    case "plugin:dialog|save":
-      return savedAs;
     case "plugin:dialog|open":
       return "/songs";
     case "list_markdown_tree":
@@ -68,9 +66,9 @@ async function editBothFiles() {
 beforeEach(async () => {
   localStorage.clear();
   calls.mockReset();
+  notify.mockReset();
   disk = { [FIRST]: "first", [SECOND]: "second" };
   failing = null;
-  savedAs = null;
   backupError = undefined;
   mockWindows("main");
   mockIPC((command, args) => handle(command, args as Record<string, string>), {
@@ -80,11 +78,11 @@ beforeEach(async () => {
   document.body.innerHTML = '<div id="app"></div>';
   app = createApp(
     defineComponent(() => {
-      workspace = useWorkspace();
+      workspace = useWorkspace({ notify });
       const guard = useCloseGuard(workspace);
       return () =>
+        guard.asking.value &&
         h(UnsavedChangesModal, {
-          open: guard.asking.value,
           files: workspace.unsavedFiles.value,
           saving: guard.saving.value,
           onCancel: guard.cancel,
@@ -155,24 +153,9 @@ describe("closing with unsaved changes", () => {
     button("Save and close").click();
     await vi.waitUntil(() => !dialog());
     expect(closed()).toBe(false);
-    expect(workspace.status.value).toContain("disk full");
+    expect(notify).toHaveBeenLastCalledWith("error", expect.stringContaining("disk full"), undefined);
     expect(workspace.unsavedFiles.value).toEqual([FIRST.split("/").pop()]);
     expect(disk[SECOND]).toBe("second, changed");
-  });
-
-  it("asks where to save text without a file, and stays open if that is cancelled", async () => {
-    workspace.setContent("a new song");
-    await askToClose();
-    button("Save and close").click();
-    await vi.waitUntil(() => !dialog());
-    expect(closed()).toBe(false);
-    expect(workspace.content.value).toBe("a new song");
-
-    savedAs = "/songs/new.md";
-    await askToClose();
-    button("Save and close").click();
-    await vi.waitUntil(closed);
-    expect(disk["/songs/new.md"]).toBe("a new song");
   });
 
   it("says so when the backup failed", async () => {
@@ -180,7 +163,7 @@ describe("closing with unsaved changes", () => {
     workspace.setContent("changed");
     backupError = "no space";
     await workspace.saveFile();
-    expect(workspace.status.value).toContain("no space");
+    expect(notify).toHaveBeenLastCalledWith("error", expect.stringContaining("no space"), undefined);
     expect(workspace.dirty.value).toBe(false);
   });
 

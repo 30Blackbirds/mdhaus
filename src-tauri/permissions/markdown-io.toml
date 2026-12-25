@@ -84,6 +84,11 @@ description = "Enables the delete_markdown_path command."
 commands.allow = ["delete_markdown_path"]
 
 [[permission]]
+identifier = "allow-open-in-app"
+description = "Enables the open_in_app command."
+commands.allow = ["open_in_app"]
+
+[[permission]]
 identifier = "allow-close-guard"
 description = "Enables the commands that ask before unsaved changes are lost."
 commands.allow = ["set_unsaved_changes", "close_window"]

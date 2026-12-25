@@ -1,12 +1,4 @@
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
-
-function dirname(filePath: string): string {
-  const lastSlash = filePath.lastIndexOf("/");
-  return lastSlash === -1 ? "" : filePath.slice(0, lastSlash);
-}
+import { basename, dirname } from "./paths";
 
 function sanitizeFileName(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");

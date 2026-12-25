@@ -2,9 +2,9 @@ import { parseKeys } from "@grundtone/vue";
 import { ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import rust from "../../src-tauri/src/lib.rs?raw";
-import { messages } from "../i18n";
+import { createI18n, messages } from "../i18n";
 import { SUPPORTED_LOCALES } from "../i18n/types";
-import { createCommands, MORE_MENU_COMMANDS, NATIVE_MENU_COMMANDS } from "./registry";
+import { createCommands, NATIVE_MENU_COMMANDS } from "./registry";
 import { createTestContext } from "./testContext";
 import { COMMAND_GROUPS, commandLabel, runCommand, type Command } from "./types";
 
@@ -72,8 +72,7 @@ describe("command registry", () => {
     }
   });
 
-  it("only refers to commands that exist from the menus", () => {
-    expect(ids).toEqual(expect.arrayContaining(MORE_MENU_COMMANDS));
+  it("only refers to commands that exist from the native menu", () => {
     expect(ids).toEqual(expect.arrayContaining(Object.values(NATIVE_MENU_COMMANDS)));
   });
 
@@ -106,9 +105,20 @@ describe("running commands", () => {
     expect(commandLabel(command, t)).toBe("Slå stavekontrol fra");
   });
 
+  it("puts the chosen app in the label", () => {
+    const list = createCommands(createTestContext({ aiAppName: ref("Cursor") }));
+    expect(commandLabel(byId(list, "ai.send"), createI18n().t)).toContain("Cursor");
+  });
+
+  it("needs an open file for the commands that act on one", () => {
+    const save = vi.fn();
+    runCommand(byId(createCommands(createTestContext({ hasFile: ref(false), save })), "file.save"));
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("does not run a disabled or hidden command", () => {
     const commit = vi.fn();
-    const clean = createCommands(createTestContext({ canCommit: ref(false), commit }));
+    const clean = createCommands(createTestContext({ hasChanges: ref(false), commit }));
     const noRepo = createCommands(createTestContext({ hasGitRepo: ref(false), commit }));
 
     runCommand(byId(clean, "git.commit"));

@@ -1,7 +1,7 @@
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { open, save, confirm } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../i18n/useI18n";
 import type { FileTreeNode, MarkdownDocument } from "../types/files";
 import type {
@@ -39,18 +39,10 @@ import { extractHeadings } from "../lib/headings";
 import { findBacklinksForFile, type BacklinkEntry } from "../lib/backlinks";
 import { listWorkspaceTags, type TagEntry } from "../lib/tags";
 import { APP_NAME } from "../lib/brand";
+import { basename, dirname, isInside } from "../lib/paths";
+import type { NoticeAction, NoticeKind, Notify } from "./useNotice";
 
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
-
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
-
-function dirname(filePath: string): string {
-  const lastSlash = filePath.lastIndexOf("/");
-  return lastSlash === -1 ? "" : filePath.slice(0, lastSlash);
-}
 
 function isValidFileName(name: string): boolean {
   if (name.trim().length === 0) {
@@ -98,7 +90,7 @@ function buildMarkdownToc(source: string): string {
     .join("\n");
 }
 
-export function useWorkspace() {
+export function useWorkspace({ notify }: { notify: Notify }) {
   const { t, locale } = useI18n();
 
   const content = ref("");
@@ -130,6 +122,12 @@ export function useWorkspace() {
   const backlinks = ref<BacklinkEntry[]>([]);
   const backlinksLoading = ref(false);
 
+  /** The outcome of an action: shown as a notice and kept in the status bar. */
+  function report(kind: NoticeKind, message: string, action?: NoticeAction) {
+    status.value = message;
+    notify(kind, message, action);
+  }
+
   function addToOpenTabs(path: string) {
     if (!openTabs.value.includes(path)) {
       openTabs.value = [...openTabs.value, path];
@@ -150,30 +148,39 @@ export function useWorkspace() {
     }
   }
 
+  /** Text of each file, with unsaved changes. Unreadable files are left out. */
+  async function readSources(paths: readonly string[]): Promise<Record<string, string>> {
+    const sources: Record<string, string> = {};
+    for (const path of paths) {
+      const cached = contentCache.get(path);
+      if (cached !== undefined) {
+        sources[path] = cached;
+        continue;
+      }
+
+      try {
+        const doc = await invoke<MarkdownDocument>("read_markdown_file", { path });
+        sources[path] = doc.content;
+      } catch {
+        // Skip unreadable files.
+      }
+    }
+    return sources;
+  }
+
   async function refreshBacklinks() {
     if (!filePath.value) {
       backlinks.value = [];
       return;
     }
 
+    const target = filePath.value;
     backlinksLoading.value = true;
     try {
-      const sources: Record<string, string> = {};
-      for (const path of workspaceFiles.value) {
-        if (contentCache.has(path)) {
-          sources[path] = contentCache.get(path) ?? "";
-          continue;
-        }
-
-        try {
-          const doc = await invoke<MarkdownDocument>("read_markdown_file", { path });
-          sources[path] = doc.content;
-        } catch {
-          // Skip unreadable files.
-        }
+      const sources = await readSources(workspaceFiles.value);
+      if (filePath.value === target) {
+        backlinks.value = findBacklinksForFile(target, sources, workspaceFiles.value);
       }
-
-      backlinks.value = findBacklinksForFile(filePath.value, sources, workspaceFiles.value);
     } finally {
       backlinksLoading.value = false;
     }
@@ -198,7 +205,7 @@ export function useWorkspace() {
     }
 
     rememberCurrentFile();
-    resetWelcome();
+    showNothing();
   }
 
   function touchRecentFolder(path: string) {
@@ -226,29 +233,21 @@ export function useWorkspace() {
     return Object.fromEntries(contentCache);
   }
 
-  function buildWelcomeContent() {
-    return `# ${t("welcome.title")}\n\n${t("welcome.body")}\n`;
-  }
-
   function showDocument(path: string | null, text: string) {
     filePath.value = path;
     content.value = text;
     documentId.value += 1;
   }
 
-  function resetWelcome() {
-    showDocument(null, buildWelcomeContent());
+  function showNothing() {
+    showDocument(null, "");
     dirty.value = false;
   }
 
-  resetWelcome();
   status.value = t("status.ready");
 
   watch(locale, () => {
     status.value = t("status.ready");
-    if (!filePath.value) {
-      content.value = buildWelcomeContent();
-    }
   });
 
   function markDirty(path: string) {
@@ -270,15 +269,15 @@ export function useWorkspace() {
   }
 
   const title = computed(() => {
-    const name = filePath.value ? basename(filePath.value) : t("files.untitledShort");
+    if (!filePath.value) {
+      return APP_NAME;
+    }
+    const name = basename(filePath.value);
     return `${dirty.value ? "• " : ""}${name} — ${APP_NAME}`;
   });
 
-  /** Names of everything that has changes not saved to disk. */
-  const unsavedFiles = computed(() => {
-    const names = Object.keys(dirtyPathMap.value).map(basename);
-    return dirty.value && !filePath.value ? [t("files.untitledShort"), ...names] : names;
-  });
+  /** Names of the files with changes that are not saved to disk. */
+  const unsavedFiles = computed(() => Object.keys(dirtyPathMap.value).map(basename));
 
   const workspaceLabel = computed(() => {
     if (!workspaceRoot.value) {
@@ -304,14 +303,15 @@ export function useWorkspace() {
   }
 
   function setContent(value: string) {
+    if (!filePath.value) {
+      return;
+    }
+
     content.value = value;
     dirty.value = true;
-
-    if (filePath.value) {
-      contentCache.set(filePath.value, value);
-      bumpCacheRevision();
-      markDirty(filePath.value);
-    }
+    contentCache.set(filePath.value, value);
+    bumpCacheRevision();
+    markDirty(filePath.value);
   }
 
   function applyDiskContent(path: string, diskContent: string) {
@@ -330,7 +330,7 @@ export function useWorkspace() {
     try {
       await invoke("start_workspace_watch", { root });
     } catch (error) {
-      status.value = t("status.watchFailed", { error: String(error) });
+      report("error", t("status.watchFailed", { error: String(error) }));
     }
   }
 
@@ -350,7 +350,7 @@ export function useWorkspace() {
   }
 
   async function refreshWorkspaceGitChangedPaths() {
-    if (!workspaceRoot.value) {
+    if (!workspaceRoot.value || !workspaceGitInfo.value) {
       workspaceGitChangedPaths.value = {};
       return;
     }
@@ -417,23 +417,13 @@ export function useWorkspace() {
       return;
     }
 
+    const root = workspaceRoot.value;
     tagsLoading.value = true;
     try {
-      const sources: Record<string, string> = { ...getCachedContents() };
-      for (const path of workspaceFiles.value) {
-        if (sources[path]) {
-          continue;
-        }
-
-        try {
-          const doc = await invoke<MarkdownDocument>("read_markdown_file", { path });
-          sources[path] = doc.content;
-        } catch {
-          // Skip unreadable files.
-        }
+      const sources = await readSources(workspaceFiles.value);
+      if (workspaceRoot.value === root) {
+        workspaceTags.value = listWorkspaceTags(sources);
       }
-
-      workspaceTags.value = listWorkspaceTags(sources);
     } finally {
       tagsLoading.value = false;
     }
@@ -450,7 +440,47 @@ export function useWorkspace() {
       await refreshWorkspaceGitState();
       void refreshWorkspaceTags();
     } catch (error) {
-      status.value = t("status.treeRefreshFailed", { error: String(error) });
+      report("error", t("status.treeRefreshFailed", { error: String(error) }));
+    }
+  }
+
+  /** Closes what belongs to the old folder. Files with unsaved changes stay open. */
+  function leaveWorkspace(nextRoot: string | null) {
+    rememberCurrentFile();
+    const keep = (path: string) => isDirtyPath(path) || isInside(path, nextRoot);
+
+    openTabs.value = openTabs.value.filter(keep);
+    for (const path of contentCache.keys()) {
+      if (!keep(path)) {
+        contentCache.delete(path);
+      }
+    }
+    diskContentByPath.value = Object.fromEntries(
+      Object.entries(diskContentByPath.value).filter(([path]) => keep(path)),
+    );
+    bumpCacheRevision();
+
+    if (filePath.value && !keep(filePath.value)) {
+      showNothing();
+    }
+  }
+
+  async function closeFolder() {
+    if (!workspaceRoot.value) {
+      return;
+    }
+
+    leaveWorkspace(null);
+    workspaceRoot.value = null;
+    fileTree.value = [];
+    workspaceTags.value = [];
+    backlinks.value = [];
+    await invoke("stop_workspace_watch").catch(() => undefined);
+    await refreshWorkspaceGitState();
+    if (openTabs.value.length > 0) {
+      report("info", t("status.unsavedStayOpen"));
+    } else {
+      status.value = t("status.ready");
     }
   }
 
@@ -458,6 +488,9 @@ export function useWorkspace() {
     status.value = t("status.scanning");
     try {
       const tree = await invoke<FileTreeNode[]>("list_markdown_tree", { root });
+      if (workspaceRoot.value !== root) {
+        leaveWorkspace(root);
+      }
       workspaceRoot.value = root;
       fileTree.value = tree;
       await startWorkspaceWatch(root);
@@ -466,7 +499,7 @@ export function useWorkspace() {
       void refreshWorkspaceTags();
       status.value = t("status.openedFolder", { name: basename(root) });
     } catch (error) {
-      status.value = t("status.folderScanFailed", { error: String(error) });
+      report("error", t("status.folderScanFailed", { error: String(error) }));
     }
   }
 
@@ -497,6 +530,10 @@ export function useWorkspace() {
     }
 
     rememberCurrentFile();
+    if (isDirtyPath(selected)) {
+      await openFileFromTree(selected);
+      return;
+    }
     status.value = t("status.opening");
 
     try {
@@ -510,14 +547,14 @@ export function useWorkspace() {
       touchRecentFile(doc.path);
       status.value = t("status.openedFile", { name: basename(doc.path) });
     } catch (error) {
-      status.value = t("status.openFailed", { error: String(error) });
+      report("error", t("status.openFailed", { error: String(error) }));
     }
   }
 
   async function openAdjacentFile(direction: 1 | -1) {
     const files = workspaceFiles.value;
     if (files.length === 0) {
-      status.value = t("status.noFilesInWorkspace");
+      report("info", t("status.noFilesInWorkspace"));
       return;
     }
 
@@ -573,7 +610,7 @@ export function useWorkspace() {
       status.value = t("status.openedFile", { name: basename(doc.path) });
       return true;
     } catch (error) {
-      status.value = t("status.openFailed", { error: String(error) });
+      report("error", t("status.openFailed", { error: String(error) }));
       return false;
     } finally {
       loadingPath.value = null;
@@ -631,7 +668,7 @@ export function useWorkspace() {
 
   async function createNewFile(templateId: FileTemplateId = "blank") {
     if (!workspaceRoot.value) {
-      status.value = t("status.chooseFolderFirst");
+      report("info", t("status.chooseFolderFirst"));
       return;
     }
 
@@ -652,28 +689,27 @@ export function useWorkspace() {
       await refreshWorkspaceTree();
       contentCache.set(saved.path, saved.content);
       bumpCacheRevision();
-      filePath.value = saved.path;
-      content.value = saved.content;
+      showDocument(saved.path, saved.content);
       dirty.value = false;
       diskContentByPath.value = { ...diskContentByPath.value, [saved.path]: saved.content };
       addToOpenTabs(saved.path);
       touchRecentFile(saved.path);
-      status.value = t("status.createdFile", { name: basename(saved.path) });
+      report("success", t("status.createdFile", { name: basename(saved.path) }));
     } catch (error) {
-      status.value = t("status.createFileFailed", { error: String(error) });
+      report("error", t("status.createFileFailed", { error: String(error) }));
     }
   }
 
-  async function createNewFolder(folderName: string) {
+  async function createNewFolder(folderName: string): Promise<boolean> {
     if (!workspaceRoot.value) {
-      status.value = t("status.chooseFolderFirst");
-      return;
+      report("info", t("status.chooseFolderFirst"));
+      return false;
     }
 
     const trimmed = folderName.trim();
     if (!isValidFileName(trimmed)) {
-      status.value = t("status.invalidFileName");
-      return;
+      report("error", t("status.invalidFileName"));
+      return false;
     }
 
     const parent = getCreateFolderParent();
@@ -683,19 +719,23 @@ export function useWorkspace() {
     try {
       await invoke<string>("create_markdown_folder", { path: target });
       await refreshWorkspaceTree();
-      status.value = t("status.createdFolder", { name: trimmed });
+      report("success", t("status.createdFolder", { name: trimmed }));
+      return true;
     } catch (error) {
       const message = String(error);
-      status.value =
+      report(
+        "error",
         message.includes("Destination already exists")
           ? t("status.folderExists")
-          : t("status.createFolderFailed", { error: message });
+          : t("status.createFolderFailed", { error: message }),
+      );
+      return false;
     }
   }
 
   function reportFailedBackup({ path, backupError }: MarkdownDocument) {
     if (backupError) {
-      status.value = t("status.backupFailed", { name: basename(path), error: backupError });
+      report("error", t("status.backupFailed", { name: basename(path), error: backupError }));
     }
   }
 
@@ -734,16 +774,19 @@ export function useWorkspace() {
       addToOpenTabs(saved.path);
       touchRecentFile(saved.path);
       await invoke("notify_file_saved", { path: saved.path });
-      status.value = t("status.savedFile", { name: basename(saved.path) });
+      report("success", t("status.savedFile", { name: basename(saved.path) }));
       reportFailedBackup(saved);
       await refreshWorkspaceGitChangedPaths();
     } catch (error) {
-      status.value = t("status.saveFailed", { error: String(error) });
+      report("error", t("status.saveFailed", { error: String(error) }));
     }
   }
 
   function handleWorkspaceFileChanged(payload: WorkspaceFileChanged) {
     const { path, content: diskContent } = payload;
+    if (path in diskContentByPath.value) {
+      diskContentByPath.value = { ...diskContentByPath.value, [path]: diskContent };
+    }
 
     if (filePath.value !== path) {
       if (!isDirtyPath(path)) {
@@ -759,7 +802,7 @@ export function useWorkspace() {
 
     if (!dirty.value) {
       applyDiskContent(path, diskContent);
-      status.value = t("status.reloadedFromDisk", { name: basename(path) });
+      report("info", t("status.reloadedFromDisk", { name: basename(path) }));
       return;
     }
 
@@ -768,7 +811,7 @@ export function useWorkspace() {
 
   function keepExternalChanges() {
     externalChange.value = null;
-    status.value = t("status.keptUnsaved");
+    report("info", t("status.keptUnsaved"));
   }
 
   function reloadExternalChanges() {
@@ -779,7 +822,7 @@ export function useWorkspace() {
     const { path, content: diskContent } = externalChange.value;
     applyDiskContent(path, diskContent);
     externalChange.value = null;
-    status.value = t("status.reloadedFromDisk", { name: basename(path) });
+    report("info", t("status.reloadedFromDisk", { name: basename(path) }));
   }
 
   function migrateFilePath(from: string, to: string) {
@@ -796,24 +839,31 @@ export function useWorkspace() {
       dirtyPathMap.value = next;
     }
 
+    if (from in diskContentByPath.value) {
+      const { [from]: moved, ...rest } = diskContentByPath.value;
+      diskContentByPath.value = { ...rest, [to]: moved! };
+    }
+
+    openTabs.value = openTabs.value.map((path) => (path === from ? to : path));
+
     if (filePath.value === from) {
       filePath.value = to;
       dirty.value = isDirtyPath(to);
     }
   }
 
-  async function renameFile(from: string, newPath: string) {
+  async function renameFile(from: string, newPath: string): Promise<boolean> {
     const trimmed = newPath.trim();
     if (!isValidRelativePath(trimmed)) {
-      status.value = t("status.invalidFileName");
-      return;
+      report("error", t("status.invalidFileName"));
+      return false;
     }
 
     let to = "";
     if (trimmed.includes("/")) {
       if (!workspaceRoot.value) {
-        status.value = t("status.invalidFileName");
-        return;
+        report("error", t("status.invalidFileName"));
+        return false;
       }
       to = `${workspaceRoot.value}/${trimmed}`;
     } else {
@@ -822,7 +872,7 @@ export function useWorkspace() {
     }
 
     if (to === from) {
-      return;
+      return true;
     }
 
     status.value = t("status.saving");
@@ -832,40 +882,22 @@ export function useWorkspace() {
       recentFiles.value = renameRecentFile(from, renamedPath);
       favouriteFiles.value = replaceFavouriteFilePath(from, renamedPath);
       await refreshWorkspaceTree();
-      status.value = t("status.renamedFile", { name: basename(renamedPath) });
+      report("success", t("status.renamedFile", { name: basename(renamedPath) }));
+      return true;
     } catch (error) {
       const message = String(error);
-      status.value =
+      report(
+        "error",
         message.includes("Destination already exists")
           ? t("status.fileExists")
-          : t("status.renameFailed", { error: message });
+          : t("status.renameFailed", { error: message }),
+      );
+      return false;
     }
   }
 
   async function deleteFile(path: string) {
     const name = basename(path);
-    const hasUnsaved = isDirtyPath(path) || (filePath.value === path && dirty.value);
-
-    const confirmed = await confirm(t("files.deleteConfirmBody", { name }), {
-      title: t("files.deleteConfirmTitle"),
-      kind: "warning",
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    if (hasUnsaved) {
-      const forceDelete = await confirm(t("files.deleteDirtyBody", { name }), {
-        title: t("files.deleteDirtyTitle"),
-        kind: "warning",
-      });
-
-      if (!forceDelete) {
-        return;
-      }
-    }
-
     try {
       await invoke("delete_markdown_path", { path });
       contentCache.delete(path);
@@ -876,24 +908,24 @@ export function useWorkspace() {
       removeFromOpenTabs(path);
 
       if (filePath.value === path) {
-        const remaining = workspaceFiles.value.filter((candidate) => candidate !== path);
-        if (remaining.length > 0) {
-          await openFileFromTree(remaining[0]);
-        } else {
-          resetWelcome();
+        // Forget it first, or opening the next file would save it as unsaved text.
+        showNothing();
+        const [nextTab] = openTabs.value;
+        if (nextTab) {
+          await openFileFromTree(nextTab);
         }
       }
 
       await refreshWorkspaceTree();
-      status.value = t("status.deletedFile", { name });
+      report("info", t("status.deletedFile", { name }));
     } catch (error) {
-      status.value = t("status.deleteFailed", { error: String(error) });
+      report("error", t("status.deleteFailed", { error: String(error) }));
     }
   }
 
   async function exportCurrentDocumentToHtml() {
-    if (content.value.trim().length === 0) {
-      status.value = t("status.exportHtmlEmpty");
+    if (!filePath.value || content.value.trim().length === 0) {
+      report("info", t("status.exportHtmlEmpty"));
       return;
     }
 
@@ -912,7 +944,7 @@ export function useWorkspace() {
     status.value = t("status.exportingHtml");
 
     try {
-      const docTitle = filePath.value ? basename(filePath.value) : t("files.untitledShort");
+      const docTitle = basename(filePath.value);
       const html = await buildHtmlDocument({
         title: docTitle.replace(/\.[^./]+$/, "") || docTitle,
         markdown: content.value,
@@ -925,24 +957,24 @@ export function useWorkspace() {
         content: html,
         backup: false,
       });
-      status.value = t("status.exportedHtml", { name: basename(saved.path) });
+      report("success", t("status.exportedHtml", { name: basename(saved.path) }));
     } catch (error) {
       if (error instanceof ExportHtmlDocumentError && error.message === "empty") {
-        status.value = t("status.exportHtmlEmpty");
+        report("info", t("status.exportHtmlEmpty"));
         return;
       }
 
-      status.value = t("status.exportHtmlFailed", { error: String(error) });
+      report("error", t("status.exportHtmlFailed", { error: String(error) }));
     }
   }
 
   async function printCurrentDocument() {
-    if (content.value.trim().length === 0) {
-      status.value = t("status.printEmpty");
+    if (!filePath.value || content.value.trim().length === 0) {
+      report("info", t("status.printEmpty"));
       return;
     }
 
-    const docTitle = filePath.value ? basename(filePath.value) : t("files.untitledShort");
+    const docTitle = basename(filePath.value);
     status.value = t("status.printing");
 
     try {
@@ -956,33 +988,18 @@ export function useWorkspace() {
       status.value = t("status.printed", { name: docTitle });
     } catch (error) {
       if (error instanceof PrintDocumentError && error.message === "empty") {
-        status.value = t("status.printEmpty");
+        report("info", t("status.printEmpty"));
         return;
       }
 
-      status.value = t("status.printFailed", { error: String(error) });
-    }
-  }
-
-  async function exportCurrentDocumentToPdf() {
-    if (content.value.trim().length === 0) {
-      status.value = t("status.printEmpty");
-      return;
-    }
-
-    status.value = t("status.printing");
-    try {
-      await printCurrentDocument();
-      status.value = t("status.exportPdfHint");
-    } catch (error) {
-      status.value = t("status.printFailed", { error: String(error) });
+      report("error", t("status.printFailed", { error: String(error) }));
     }
   }
 
   async function exportDocumentToc() {
     const toc = buildMarkdownToc(content.value);
     if (toc.length === 0) {
-      status.value = t("status.exportTocEmpty");
+      report("info", t("status.exportTocEmpty"));
       return;
     }
 
@@ -1004,15 +1021,15 @@ export function useWorkspace() {
         content: `${toc}\n`,
         backup: false,
       });
-      status.value = t("status.exportedToc", { name: basename(selected) });
+      report("success", t("status.exportedToc", { name: basename(selected) }));
     } catch (error) {
-      status.value = t("status.exportTocFailed", { error: String(error) });
+      report("error", t("status.exportTocFailed", { error: String(error) }));
     }
   }
 
   async function pushWorkspace(): Promise<boolean> {
     if (!workspaceRoot.value || !workspaceGitInfo.value) {
-      status.value = t("git.syncNoRepo");
+      report("info", t("git.syncNoRepo"));
       return false;
     }
 
@@ -1023,10 +1040,13 @@ export function useWorkspace() {
         workspacePath: workspaceRoot.value,
       });
       await refreshWorkspaceGitState();
-      status.value = t("git.pushed", { summary });
+      report("success", t("git.pushed", { summary }));
       return true;
     } catch (error) {
-      status.value = t("git.pushFailed", { error: String(error) });
+      report("error", t("git.pushFailed", { error: String(error) }), {
+        label: t("notices.retry"),
+        run: pushWorkspace,
+      });
       return false;
     } finally {
       gitSyncing.value = null;
@@ -1035,7 +1055,7 @@ export function useWorkspace() {
 
   async function pullWorkspace(): Promise<boolean> {
     if (!workspaceRoot.value || !workspaceGitInfo.value) {
-      status.value = t("git.syncNoRepo");
+      report("info", t("git.syncNoRepo"));
       return false;
     }
 
@@ -1051,10 +1071,10 @@ export function useWorkspace() {
         const doc = await invoke<MarkdownDocument>("read_markdown_file", { path: filePath.value });
         applyDiskContent(filePath.value, doc.content);
       }
-      status.value = t("git.pulled", { summary });
+      report("success", t("git.pulled", { summary }));
       return true;
     } catch (error) {
-      status.value = t("git.pullFailed", { error: String(error) });
+      report("error", t("git.pullFailed", { error: String(error) }));
       return false;
     } finally {
       gitSyncing.value = null;
@@ -1095,7 +1115,7 @@ export function useWorkspace() {
         clearDirty(saved.path);
         reportFailedBackup(saved);
       } catch (error) {
-        status.value = t("status.saveFailed", { error: String(error) });
+        report("error", t("status.saveFailed", { error: String(error) }));
       }
     }
 
@@ -1108,13 +1128,8 @@ export function useWorkspace() {
     return !paths.some(isDirtyPath);
   }
 
-  /** False when something is still unsaved, because a save failed or was cancelled. */
-  async function saveAllChanges(): Promise<boolean> {
-    if (dirty.value && !filePath.value) {
-      await saveFile();
-    }
-    await saveChangedFiles(Object.keys(dirtyPathMap.value));
-    return unsavedFiles.value.length === 0;
+  function saveAllChanges(): Promise<boolean> {
+    return saveChangedFiles(Object.keys(dirtyPathMap.value));
   }
 
   function saveDirtyFilesForCommit(selectedRelativePaths: string[]): Promise<boolean> {
@@ -1124,32 +1139,33 @@ export function useWorkspace() {
 
   async function commitWorkspace(message: string, files: string[]): Promise<boolean> {
     if (!workspaceRoot.value || !workspaceGitInfo.value) {
-      status.value = t("git.commitNoRepo");
+      report("info", t("git.commitNoRepo"));
       return false;
     }
 
     if (files.length === 0) {
-      status.value = t("git.commitNoFilesSelected");
+      report("info", t("git.commitNoFilesSelected"));
       return false;
     }
-
-    if (!(await saveDirtyFilesForCommit(files))) {
-      return false;
-    }
-    await refreshWorkspaceGitChangedPaths();
 
     status.value = t("git.committing");
     try {
+      if (!(await saveDirtyFilesForCommit(files))) {
+        return false;
+      }
       const result = await invoke<GitCommitResult>("git_commit_workspace", {
         workspacePath: workspaceRoot.value,
         message,
         files,
       });
       await refreshWorkspaceGitState();
-      status.value = t("git.committed", { summary: result.summary });
+      report("success", t("git.committed", { summary: result.summary }), {
+        label: t("notices.pushNow"),
+        run: pushWorkspace,
+      });
       return true;
     } catch (error) {
-      status.value = t("git.commitFailed", { error: String(error) });
+      report("error", t("git.commitFailed", { error: String(error) }));
       return false;
     }
   }
@@ -1167,13 +1183,15 @@ export function useWorkspace() {
 
   onMounted(async () => {
     unlisteners = await Promise.all([
-      listen("workspace-file-changed", (event) =>
-        handleWorkspaceFileChanged(event.payload as WorkspaceFileChanged),
-      ),
+      listen("workspace-file-changed", async (event) => {
+        handleWorkspaceFileChanged(event.payload as WorkspaceFileChanged);
+        await refreshWorkspaceGitChangedPaths();
+      }),
       listen("workspace-tree-changed", async (event) => {
         const payload = event.payload as WorkspaceTreeChanged;
         if (payload.root === workspaceRoot.value) {
           await refreshWorkspaceTree();
+          await refreshWorkspaceGitChangedPaths();
         }
       }),
     ]);
@@ -1209,13 +1227,14 @@ export function useWorkspace() {
     openNextFile,
     openPreviousFile,
     exportCurrentDocumentToHtml,
-    exportCurrentDocumentToPdf,
     exportDocumentToc,
     printCurrentDocument,
     recentFiles,
     recentFolders,
     reloadExternalChanges,
     commitWorkspace,
+    closeFolder,
+    readSources,
     refreshWorkspaceGitChangedPaths,
     pushWorkspace,
     pullWorkspace,
