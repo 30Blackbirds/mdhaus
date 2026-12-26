@@ -10,6 +10,9 @@
 - Create a docs repository on GitHub from the start screen: choose the name, who can see it and what to
   start with, and begin to write in a folder on your Mac that is already committed and pushed.
 
+- Open a repository from GitHub: find it in the list, and mdHaus gets it onto your Mac, or opens the folder
+  if you have it already.
+
 ### Fixed
 
 - Escape closes a dialog also after a click inside it, and Tab stays in the dialog.

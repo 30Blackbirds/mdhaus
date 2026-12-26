@@ -16,6 +16,21 @@ defineProps<{
 
 const emit = defineEmits<{ "open-recent-folder": [path: string] }>();
 
+const GITHUB_CHOICES = [
+  {
+    command: "folder.newDocs",
+    icon: "folder-plus",
+    label: "github.new.open",
+    hint: "github.new.openHint",
+  },
+  {
+    command: "folder.openFromGithub",
+    icon: "download",
+    label: "github.open.open",
+    hint: "github.open.openHint",
+  },
+] as const;
+
 const HIDDEN_KEY = "open-mdhaus-getting-started-hidden";
 
 const { t } = useI18n();
@@ -44,11 +59,17 @@ function hideSteps() {
           <h2 class="start__label">
             {{ t("github.title") }}<template v-if="githubLogin"> · {{ githubLogin }}</template>
           </h2>
-          <button type="button" class="mh-row start__folder" @click="commands.run('folder.newDocs')">
-            <GTIcon name="folder-plus" size="sm" />
+          <button
+            v-for="choice in GITHUB_CHOICES"
+            :key="choice.command"
+            type="button"
+            class="mh-row start__folder"
+            @click="commands.run(choice.command)"
+          >
+            <GTIcon :name="choice.icon" size="sm" />
             <span class="start__choice">
-              <strong>{{ t("github.new.open") }}</strong>
-              <span class="mh-hint mh-hint--small">{{ t("github.new.openHint") }}</span>
+              <strong>{{ t(choice.label) }}</strong>
+              <span class="mh-hint mh-hint--small">{{ t(choice.hint) }}</span>
             </span>
           </button>
         </section>

@@ -1,13 +1,10 @@
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import { documentDir, homeDir } from "@tauri-apps/api/path";
-import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../i18n/useI18n";
 import { docsFiles, type DocsTemplateId } from "../lib/docsTemplates";
 import { repositoryName } from "../lib/repositoryName";
-
-/** The folder new repositories are put in, when it is not Documents. */
-export const REPOSITORY_PARENT_STORAGE_KEY = "open-mdhaus-repository-parent";
+import { useRepositoryParent } from "./useRepositoryParent";
+import { useWindowFocus } from "./useWindowFocus";
 
 export interface NewRepository {
   folder: string;
@@ -40,8 +37,7 @@ export function useNewDocsRepository(
   const name = ref("docs");
   const visibility = ref<"private" | "public">("private");
   const template = ref<DocsTemplateId>("simple");
-  const parent = ref(localStorage.getItem(REPOSITORY_PARENT_STORAGE_KEY) ?? "");
-  const home = ref("");
+  const { parent, load, choose: chooseParent, short } = useRepositoryParent();
 
   /** Null until GitHub has answered. */
   const accounts = ref<Account[] | null>(null);
@@ -53,11 +49,7 @@ export function useNewDocsRepository(
 
   const slug = computed(() => repositoryName(name.value));
   const folder = computed(() => `${parent.value}/${slug.value}`);
-  const shownFolder = computed(() =>
-    home.value && folder.value.startsWith(`${home.value}/`)
-      ? `~${folder.value.slice(home.value.length)}`
-      : folder.value,
-  );
+  const shownFolder = computed(() => short(folder.value));
   const files = computed(() => docsFiles(template.value, name.value.trim(), locale.value));
   const owners = computed(() => [
     login,
@@ -106,14 +98,6 @@ export function useNewDocsRepository(
       if (step.value === "form") {
         fail(reason);
       }
-    }
-  }
-
-  async function chooseParent() {
-    const selected = await open({ directory: true, multiple: false, defaultPath: parent.value });
-    if (typeof selected === "string") {
-      parent.value = selected;
-      localStorage.setItem(REPOSITORY_PARENT_STORAGE_KEY, selected);
     }
   }
 
@@ -171,14 +155,8 @@ export function useNewDocsRepository(
   }
 
   // Access is given in the browser, so look again when the user comes back.
-  const refresh = () => void loadAccounts();
-  onMounted(async () => {
-    window.addEventListener("focus", refresh);
-    refresh();
-    home.value = await homeDir();
-    parent.value ||= await documentDir();
-  });
-  onUnmounted(() => window.removeEventListener("focus", refresh));
+  useWindowFocus(loadAccounts);
+  void load();
 
   return {
     owner,

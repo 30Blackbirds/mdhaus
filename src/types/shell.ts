@@ -11,6 +11,7 @@ export type DialogId =
   | "githubConnect"
   | "guide"
   | "newDocs"
+  | "openFromGithub"
   | "newFile"
   | "newFolder"
   | "pdf"

@@ -464,6 +464,10 @@ export interface MessageSchema {
     accessGone: string;
     refreshFailed: string;
     chooseRepositories: string;
+    private: string;
+    public: string;
+    savedIn: string;
+    chooseFolder: string;
     new: {
       title: string;
       open: string;
@@ -474,14 +478,10 @@ export interface MessageSchema {
       nameMissing: string;
       nameTaken: string;
       visibility: string;
-      private: string;
-      public: string;
       privateHint: string;
       publicHint: string;
       startWith: string;
       files: string;
-      savedIn: string;
-      chooseFolder: string;
       folderTaken: string;
       organizationHint: string;
       accessTitle: string;
@@ -502,6 +502,23 @@ export interface MessageSchema {
         full: { label: string; description: string; };
         empty: { label: string; description: string; };
       };
+    };
+    open: {
+      title: string;
+      open: string;
+      openHint: string;
+      find: string;
+      repositories: string;
+      changed: string;
+      onThisMac: string;
+      notFound: string;
+      missingHint: string;
+      clone: string;
+      openFolder: string;
+      cloning: string;
+      failed: string;
+      folderTaken: string;
+      cloned: string;
     };
   };
   suggestions: {

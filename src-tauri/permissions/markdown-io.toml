@@ -108,3 +108,8 @@ commands.allow = [
 identifier = "allow-github-new-repository"
 description = "Enables creating a repository on GitHub with its first files."
 commands.allow = ["github_accounts", "github_create_repository", "github_start_repository"]
+
+[[permission]]
+identifier = "allow-github-open-repository"
+description = "Enables listing the repositories on GitHub and getting one."
+commands.allow = ["github_repositories", "github_clone_repository"]

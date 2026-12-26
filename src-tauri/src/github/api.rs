@@ -116,10 +116,22 @@ struct RefusalDetail {
     message: String,
 }
 
+/// A repository the user has let the app into.
+#[derive(Debug, PartialEq, Deserialize)]
+pub struct ListedRepository {
+    pub full_name: String,
+    pub private: bool,
+    pub pushed_at: Option<String>,
+}
+
 #[derive(Deserialize)]
 struct Repositories {
     total_count: u64,
+    repositories: Vec<ListedRepository>,
 }
+
+/// The most GitHub gives in one answer.
+const PAGE_SIZE: usize = 100;
 
 pub fn now() -> u64 {
     SystemTime::now()
@@ -287,16 +299,45 @@ impl Api {
         }
     }
 
+    fn repositories_page(
+        &self,
+        token: &str,
+        installation: &Installation,
+        size: usize,
+        page: usize,
+    ) -> Result<Repositories, ApiError> {
+        let path = format!(
+            "/user/installations/{}/repositories?per_page={size}&page={page}",
+            installation.id
+        );
+        self.get(&path, token)
+    }
+
+    /// The repositories the user has let the app into, the latest changed first.
+    pub fn repositories(&self, token: &str) -> Result<Vec<ListedRepository>, ApiError> {
+        let mut found = Vec::new();
+        for installation in self.installations(token)? {
+            for page in 1.. {
+                let answer = self.repositories_page(token, &installation, PAGE_SIZE, page)?;
+                let is_last = answer.repositories.len() < PAGE_SIZE;
+                found.extend(answer.repositories);
+                if is_last {
+                    break;
+                }
+            }
+        }
+        // The dates are all in the same form, so the text sorts like the time.
+        found.sort_by(|a, b| b.pushed_at.cmp(&a.pushed_at));
+        Ok(found)
+    }
+
     /// How many repositories the user has let the app into, over all their accounts.
     pub fn repository_count(&self, token: &str) -> Result<u64, ApiError> {
         self.installations(token)?
             .iter()
             .try_fold(0, |sum, installation| {
-                let path = format!(
-                    "/user/installations/{}/repositories?per_page=1",
-                    installation.id
-                );
-                Ok(sum + self.get::<Repositories>(&path, token)?.total_count)
+                let answer = self.repositories_page(token, installation, 1, 1)?;
+                Ok(sum + answer.total_count)
             })
     }
 }

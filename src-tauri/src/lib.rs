@@ -1,5 +1,6 @@
 mod ai_apps;
 mod backup;
+mod cloned_repository;
 mod close_guard;
 mod git_info;
 mod github;
@@ -423,6 +424,8 @@ pub fn run() {
             github::github_accounts,
             github::github_create_repository,
             github::github_start_repository,
+            github::github_repositories,
+            github::github_clone_repository,
             close_guard::set_unsaved_changes,
             close_guard::close_window,
         ])

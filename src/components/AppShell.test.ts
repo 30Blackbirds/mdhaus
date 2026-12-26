@@ -391,4 +391,78 @@ describe("AppShell", () => {
       expect(sent.github_start_login).toHaveLength(2);
     });
   });
+
+  describe("opening a repository from GitHub", () => {
+    const text = () => dialog()?.textContent ?? "";
+    const submit = () => document.querySelector<HTMLButtonElement>("[role=dialog] [type=submit]")!;
+    const pick = (name: string) => click("[role=dialog] label", name);
+
+    beforeEach(async () => {
+      answers.github_repositories = [
+        { name: "ronjariff/riff-arkivet", private: true, pushedAt: "2026-01-01T00:00:00Z", folder: null },
+        { name: "feedback-nat/turne", private: false, pushedAt: null, folder: ROOT },
+      ];
+      answers.github_clone_repository = true;
+      await click(".start button", "Open from GitHub…");
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+      await click("[role=dialog] button", "Copy code and open GitHub");
+      approve({ status: "connected", login: "ronjariff" });
+      await vi.waitUntil(() => text().includes("ronjariff/riff-arkivet"));
+    });
+
+    it("gets the repository and opens its folder", async () => {
+      expect(submit().disabled || submit().ariaDisabled === "true").toBe(true);
+      await pick("ronjariff/riff-arkivet");
+      await vi.waitUntil(() => text().includes("~/Documents/riff-arkivet"));
+      await click("[role=dialog] button", "Get and open");
+      await vi.waitUntil(() => !dialog());
+      expect(sent.github_clone_repository).toEqual([
+        { repository: "ronjariff/riff-arkivet", folder: "/Users/ronja/Documents/riff-arkivet" },
+      ]);
+      await vi.waitUntil(() => topBar()!.textContent!.includes("riff-arkivet"));
+      expect(document.body.textContent).toContain("riff-arkivet is now on your Mac");
+    });
+
+    it("opens the folder when the repository is on this Mac already", async () => {
+      expect(text()).toContain("Already on your Mac");
+      await pick("feedback-nat/turne");
+      await click("[role=dialog] button", "Open folder");
+      await vi.waitUntil(() => all(".files__file").length === 2);
+      expect(calls).not.toContain("github_clone_repository");
+    });
+
+    it("finds by name, and does not get what is not in the list", async () => {
+      await pick("ronjariff/riff-arkivet");
+      const input = document.querySelector<HTMLInputElement>("[role=dialog] input")!;
+      input.value = "TURNE";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitUntil(() => !text().includes("ronjariff/riff-arkivet"));
+      expect(text()).toContain("feedback-nat/turne");
+      submit().click();
+      input.value = "jazz";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await vi.waitUntil(() => text().includes('No repository has "jazz" in its name'));
+      expect(calls).not.toContain("github_clone_repository");
+    });
+
+    it("tells when the folder is taken or GitHub says no", async () => {
+      answers.github_clone_repository = false;
+      await pick("ronjariff/riff-arkivet");
+      await click("[role=dialog] button", "Get and open");
+      await vi.waitUntil(() => text().includes("already a folder with that name"));
+      answers.github_clone_repository = new Error("the line went dead");
+      await click("[role=dialog] button", "Get and open");
+      await vi.waitUntil(() => text().includes("the line went dead"));
+      expect(text()).not.toContain("already a folder with that name");
+    });
+
+    it("looks again when the user comes back, and connects again when the access is gone", async () => {
+      answers.github_repositories = [];
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => text().includes("mdHaus cannot use any repositories yet"));
+      answers.github_repositories = null;
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+    });
+  });
 });

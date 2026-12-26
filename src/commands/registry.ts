@@ -45,6 +45,7 @@ export interface CommandContext {
   openFolder: () => unknown;
   closeFolder: () => unknown;
   newDocsRepository: () => unknown;
+  openFromGithub: () => unknown;
   find: () => unknown;
   setLayout: (layout: PaneLayout) => unknown;
   toggleReadOnly: () => unknown;
@@ -361,6 +362,13 @@ export function createCommands(ctx: CommandContext): Command[] {
       labelKey: "github.new.open",
       icon: "folder-plus",
       run: ctx.newDocsRepository,
+    },
+    {
+      id: "folder.openFromGithub",
+      group: "folder",
+      labelKey: "github.open.open",
+      icon: "download",
+      run: ctx.openFromGithub,
     },
     {
       id: "folder.files",

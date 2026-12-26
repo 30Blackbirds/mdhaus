@@ -38,6 +38,7 @@ export function createTestContext(overrides: Partial<CommandContext> = {}): Comm
     openFolder: vi.fn(),
     closeFolder: vi.fn(),
     newDocsRepository: vi.fn(),
+    openFromGithub: vi.fn(),
     find: vi.fn(),
     setLayout: vi.fn(),
     toggleReadOnly: vi.fn(),
