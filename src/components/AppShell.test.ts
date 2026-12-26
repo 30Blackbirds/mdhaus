@@ -354,6 +354,15 @@ describe("AppShell", () => {
       await vi.waitUntil(() => !text().includes("does not have access to ronjariff"));
     });
 
+    it("begins with the organization when only that has let mdHaus in", async () => {
+      answers.github_accounts = [{ login: "feedback-nat", kind: "Organization" }];
+      await openForm();
+      await create();
+      await vi.waitUntil(() => calls.includes("github_create_repository"));
+      expect(sent.github_create_repository![0]).toMatchObject({ organization: "feedback-nat" });
+      expect(text()).not.toContain("does not have access");
+    });
+
     it("goes on where it stopped when the folder could not be made", async () => {
       answers.github_start_repository = new Error("disk full");
       await openForm();

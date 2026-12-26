@@ -93,7 +93,12 @@ export function useNewDocsRepository(
         on.signedOut();
         return;
       }
+      // The first time an account has let mdHaus in, begin with one that has.
+      const isFirst = !accounts.value?.length;
       accounts.value = answer;
+      if (isFirst && answer[0] && !answer.some((account) => account.login === owner.value)) {
+        owner.value = answer[0].login;
+      }
       if (problem.value === "noAccess") {
         problem.value = null;
       }
