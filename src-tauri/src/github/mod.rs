@@ -13,7 +13,7 @@ use std::sync::Arc;
 use token_store::{Keychain, TokenStore};
 
 /// Public by design: it names the app, and signing in with a code needs no secret.
-const CLIENT_ID: &str = "";
+const CLIENT_ID: &str = "Iv23liUFKLyxZuwBmh0b";
 
 /// What the app keeps while it runs. Tokens never leave this module.
 #[derive(Clone)]
