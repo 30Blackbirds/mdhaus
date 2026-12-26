@@ -1,4 +1,5 @@
 import { emit } from "@tauri-apps/api/event";
+import { BaseDirectory } from "@tauri-apps/api/path";
 import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { GT_ICON_REGISTRY_KEY, GrundtoneThemeProvider } from "@grundtone/vue";
 import { pixelIconRegistry } from "@grundtone/icons";
@@ -19,10 +20,32 @@ let closed: boolean;
 let opened: string[];
 let approve: (result: unknown) => void;
 let calls: string[];
+/** Answers that differ from the ones below: a value, or an Error to refuse with. */
+let answers: Record<string, unknown>;
+let sent: Record<string, Record<string, unknown>[]>;
 
 function handle(command: string, args: Record<string, string>): unknown {
   calls.push(command);
+  (sent[command] ??= []).push(args);
+  if (command in answers) {
+    const answer = answers[command];
+    if (answer instanceof Error) {
+      throw answer.message;
+    }
+    return answer;
+  }
   switch (command) {
+    case "plugin:path|resolve_directory":
+      return Number(args.directory) === BaseDirectory.Home
+        ? "/Users/ronja"
+        : "/Users/ronja/Documents";
+    case "github_accounts":
+      return [
+        { login: "ronjariff", kind: "User" },
+        { login: "feedback-nat", kind: "Organization" },
+      ];
+    case "github_create_repository":
+      return { status: "created", repository: "ronjariff/riff-arkivet" };
     case "plugin:dialog|open":
       return ROOT;
     case "list_markdown_tree":
@@ -88,6 +111,8 @@ beforeEach(() => {
   closed = false;
   opened = [];
   calls = [];
+  answers = {};
+  sent = {};
   localStorage.setItem("open-mdhaus-locale", "en");
   disk = Object.fromEntries(NAMES.map((name) => [`${ROOT}/${name}`, `# ${name}\n\nVerse\n`]));
   mockWindows("main");
@@ -252,6 +277,118 @@ describe("AppShell", () => {
       await vi.waitUntil(() => byText("[role=dialog] button", "Connect GitHub…"));
       expect(calls).toContain("github_cancel_login");
       expect(calls).not.toContain("github_account");
+    });
+  });
+
+  describe("creating a docs repository", () => {
+    const text = () => dialog()?.textContent ?? "";
+    const FOLDER = "/Users/ronja/Documents/riff-arkivet";
+
+    async function connect() {
+      await click(".start button", "New docs repository…");
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+      await click("[role=dialog] button", "Copy code and open GitHub");
+      approve({ status: "connected", login: "ronjariff" });
+    }
+
+    async function openForm() {
+      await connect();
+      await vi.waitUntil(() => text().includes("~/Documents/docs"));
+      await vi.waitUntil(() => calls.includes("github_accounts"));
+      typeName("Riff Arkivet");
+      await vi.waitUntil(() => text().includes("~/Documents/riff-arkivet"));
+    }
+
+    function typeName(name: string) {
+      const input = document.querySelector<HTMLInputElement>("[role=dialog] input")!;
+      input.value = name;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    const create = () => click("[role=dialog] button", "Create repository");
+
+    beforeEach(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: vi.fn() },
+        configurable: true,
+      });
+      disk[`${FOLDER}/README.md`] = "# Riff Arkivet";
+    });
+
+    it("connects first, then creates, fills and sends the repository and opens it", async () => {
+      await openForm();
+      await create();
+      await vi.waitUntil(() => document.body.textContent!.includes("was created on GitHub"));
+
+      expect(sent.github_create_repository).toEqual([
+        { organization: null, name: "riff-arkivet", private: true, folder: FOLDER },
+      ]);
+      const [start] = sent.github_start_repository!;
+      expect(start).toMatchObject({ repository: "ronjariff/riff-arkivet", folder: FOLDER });
+      expect((start!.files as { path: string }[]).map((file) => file.path)).toEqual([
+        "README.md",
+        "guides/getting-started.md",
+      ]);
+      expect(sent.git_push_workspace).toEqual([{ workspacePath: FOLDER }]);
+      expect(document.querySelector(".cm-content")!.textContent).toBe("# Riff Arkivet");
+      expect(dialog()).toBeNull();
+    });
+
+    it("says when the name is taken, until another one is typed", async () => {
+      answers.github_create_repository = { status: "nameTaken" };
+      await openForm();
+      await create();
+      await vi.waitUntil(() => text().includes("already has a repository called riff-arkivet"));
+      expect(document.querySelector("[role=dialog] input[aria-invalid=true]")).not.toBeNull();
+      expect(calls).not.toContain("github_start_repository");
+      typeName("Riff");
+      await vi.waitUntil(() => !text().includes("already has"));
+    });
+
+    it("asks for access when the account has not let mdHaus in", async () => {
+      answers.github_accounts = [];
+      await connect();
+      await vi.waitUntil(() => text().includes("mdHaus does not have access to ronjariff"));
+      delete answers.github_accounts;
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => !text().includes("does not have access to ronjariff"));
+    });
+
+    it("begins with the organization when only that has let mdHaus in", async () => {
+      answers.github_accounts = [{ login: "feedback-nat", kind: "Organization" }];
+      await openForm();
+      await create();
+      await vi.waitUntil(() => calls.includes("github_create_repository"));
+      expect(sent.github_create_repository![0]).toMatchObject({ organization: "feedback-nat" });
+      expect(text()).not.toContain("does not have access");
+    });
+
+    it("goes on where it stopped when the folder could not be made", async () => {
+      answers.github_start_repository = new Error("disk full");
+      await openForm();
+      await create();
+      await vi.waitUntil(() => text().includes("disk full"));
+      delete answers.github_start_repository;
+      await create();
+      await vi.waitUntil(() => calls.includes("git_push_workspace"));
+      expect(sent.github_create_repository).toHaveLength(1);
+      expect(sent.github_start_repository).toHaveLength(2);
+    });
+
+    it("opens the folder also when it could not be sent", async () => {
+      answers.git_push_workspace = new Error("no network");
+      await openForm();
+      await create();
+      await vi.waitUntil(() => document.body.textContent!.includes("not sent to GitHub: no network"));
+      expect(document.querySelector(".cm-content")!.textContent).toBe("# Riff Arkivet");
+    });
+
+    it("connects again when the access is gone", async () => {
+      await openForm();
+      answers.github_accounts = null;
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+      expect(sent.github_start_login).toHaveLength(2);
     });
   });
 });

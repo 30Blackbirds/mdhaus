@@ -24,7 +24,7 @@ export function useGithub({ notify }: { notify: Notify }) {
     /** Null until GitHub has answered. */
     repositoryCount: null as number | null,
     error: null as string | null,
-    connected,
+    connected: remember,
     refresh,
     disconnect,
   });
@@ -38,11 +38,6 @@ export function useGithub({ notify }: { notify: Notify }) {
       github.repositoryCount = null;
       localStorage.removeItem(GITHUB_LOGIN_STORAGE_KEY);
     }
-  }
-
-  function connected(login: string) {
-    remember(login);
-    notify("success", t("github.connected", { login }));
   }
 
   /** Asks only when connected: reading the keychain can make macOS ask for permission. */

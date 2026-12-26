@@ -66,7 +66,7 @@ onUnmounted(() => window.removeEventListener("focus", refresh));
     overflow-wrap: anywhere;
   }
 
-  :deep(.gt-button) {
+  :deep(.gt-btn) {
     flex: none;
   }
 }

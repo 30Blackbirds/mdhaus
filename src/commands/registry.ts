@@ -44,6 +44,7 @@ export interface CommandContext {
   openInAiApp: () => unknown;
   openFolder: () => unknown;
   closeFolder: () => unknown;
+  newDocsRepository: () => unknown;
   find: () => unknown;
   setLayout: (layout: PaneLayout) => unknown;
   toggleReadOnly: () => unknown;
@@ -353,6 +354,13 @@ export function createCommands(ctx: CommandContext): Command[] {
       icon: "folder-plus",
       enabled: hasWorkspace,
       run: () => ctx.openDialog("newFolder"),
+    },
+    {
+      id: "folder.newDocs",
+      group: "folder",
+      labelKey: "github.new.open",
+      icon: "folder-plus",
+      run: ctx.newDocsRepository,
     },
     {
       id: "folder.files",

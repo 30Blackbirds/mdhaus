@@ -31,24 +31,63 @@ pub struct WorkspaceGitInfo {
 }
 
 /// What Git answered, without the line break at the end.
-fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
+pub fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
     git_output(workspace, args).map(|output| output.trim().to_string())
 }
 
 /// Exactly what Git answered, for output where spaces and line breaks matter.
 fn git_output(workspace: &Path, args: &[&str]) -> Result<String, String> {
-    let output = Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(args)
-        .output()
-        .map_err(|error| error.to_string())?;
+    git_answer(git_command(workspace).args(args))
+}
+
+fn git_command(workspace: &Path) -> Command {
+    let mut command = Command::new("git");
+    command.arg("-C").arg(workspace);
+    command
+}
+
+fn git_answer(command: &mut Command) -> Result<String, String> {
+    let output = command.output().map_err(|error| error.to_string())?;
 
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
     }
 
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// Set in repositories mdHaus made. Others keep using the sign-in Git already has.
+const APP_ACCESS_KEY: &str = "mdhaus.github";
+const TOKEN_VARIABLE: &str = "MDHAUS_GITHUB_TOKEN";
+
+pub fn use_app_access(repository: &Path) -> Result<(), String> {
+    run_git(repository, &["config", APP_ACCESS_KEY, "true"]).map(|_| ())
+}
+
+pub fn uses_app_access(workspace_path: &str) -> bool {
+    run_git(
+        Path::new(workspace_path),
+        &["config", "--type=bool", APP_ACCESS_KEY],
+    )
+    .is_ok_and(|value| value == "true")
+}
+
+/// Git that talks to a remote. A token is used for github.com only, and in place of every other
+/// helper: those would save it, and it stops working after some hours.
+fn remote_git_command(workspace: &Path, token: Option<&str>) -> Command {
+    let mut command = git_command(workspace);
+    // There is no terminal to ask in.
+    command.env("GIT_TERMINAL_PROMPT", "0");
+    if let Some(token) = token {
+        let helper =
+            format!("!echo username=x-access-token; echo \"password=${TOKEN_VARIABLE}\"; :");
+        command
+            .args(["-c", "credential.https://github.com.helper="])
+            .arg("-c")
+            .arg(format!("credential.https://github.com.helper={helper}"))
+            .env(TOKEN_VARIABLE, token);
+    }
+    command
 }
 
 fn canonicalize_path(path: &Path) -> Result<PathBuf, String> {
@@ -464,25 +503,31 @@ fn workspace_git_remote(workspace_path: &str) -> Result<Option<WorkspaceGitRemot
     }))
 }
 
-pub fn git_push_workspace(workspace_path: &str) -> Result<String, String> {
+pub fn git_push_workspace(workspace_path: &str, token: Option<&str>) -> Result<String, String> {
     let Some(ctx) = workspace_git_remote(workspace_path)? else {
         return Err("Not a git repository with a remote.".to_string());
     };
 
-    run_git(&ctx.repository, &["push", &ctx.remote_name, &ctx.branch])?;
+    git_answer(remote_git_command(&ctx.repository, token).args([
+        "push",
+        &ctx.remote_name,
+        &ctx.branch,
+    ]))?;
 
     Ok(format!("Pushed to {}/{}", ctx.remote_name, ctx.branch))
 }
 
-pub fn git_pull_workspace(workspace_path: &str) -> Result<String, String> {
+pub fn git_pull_workspace(workspace_path: &str, token: Option<&str>) -> Result<String, String> {
     let Some(ctx) = workspace_git_remote(workspace_path)? else {
         return Err("Not a git repository with a remote.".to_string());
     };
 
-    run_git(
-        &ctx.repository,
-        &["pull", "--ff-only", &ctx.remote_name, &ctx.branch],
-    )?;
+    git_answer(remote_git_command(&ctx.repository, token).args([
+        "pull",
+        "--ff-only",
+        &ctx.remote_name,
+        &ctx.branch,
+    ]))?;
 
     Ok(format!("Pulled from {}/{}", ctx.remote_name, ctx.branch))
 }
@@ -542,6 +587,47 @@ mod tests {
             .collect();
         paths.sort();
         paths
+    }
+
+    /// What Git would sign in to this host with. Never asks the sign-ins of the person testing.
+    fn credentials(dir: &TestDir, host: &str, token: Option<&str>) -> Result<String, String> {
+        dir.write("ask", &format!("protocol=https\nhost={host}\n\n"));
+        let ask = std::fs::File::open(dir.path().join("ask")).unwrap();
+        git_answer(
+            remote_git_command(dir.path(), token)
+                .args(["credential", "fill"])
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_ASKPASS", "false")
+                .stdin(ask),
+        )
+    }
+
+    #[test]
+    fn signs_in_to_github_with_the_token_and_nowhere_else() {
+        let dir = repository("git-token", &["a.md"]);
+        let own = "!echo username=ronja; echo password=own; :";
+        git(&dir, &["config", "credential.helper", own]);
+        git(
+            &dir,
+            &["config", "credential.https://github.com.helper", own],
+        );
+
+        let github = credentials(&dir, "github.com", Some("secret")).unwrap();
+        assert!(github.contains("username=x-access-token\npassword=secret"));
+        for (host, token) in [("example.com", Some("secret")), ("github.com", None)] {
+            let answer = credentials(&dir, host, token).unwrap();
+            assert!(answer.contains("password=own"), "{host}");
+        }
+    }
+
+    #[test]
+    fn uses_the_app_access_only_where_it_was_asked_for() {
+        let dir = repository("git-access", &["a.md"]);
+        let path = dir.path().to_string_lossy().to_string();
+        assert!(!uses_app_access(&path));
+        use_app_access(dir.path()).unwrap();
+        assert!(uses_app_access(&path));
     }
 
     #[test]

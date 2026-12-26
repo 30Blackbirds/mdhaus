@@ -464,6 +464,45 @@ export interface MessageSchema {
     accessGone: string;
     refreshFailed: string;
     chooseRepositories: string;
+    new: {
+      title: string;
+      open: string;
+      openHint: string;
+      owner: string;
+      ownerYou: string;
+      name: string;
+      nameMissing: string;
+      nameTaken: string;
+      visibility: string;
+      private: string;
+      public: string;
+      privateHint: string;
+      publicHint: string;
+      startWith: string;
+      files: string;
+      savedIn: string;
+      chooseFolder: string;
+      folderTaken: string;
+      organizationHint: string;
+      accessTitle: string;
+      accessText: string;
+      giveAccess: string;
+      create: string;
+      failed: string;
+      commitMessage: string;
+      created: string;
+      createdNotSent: string;
+      steps: {
+        creating: string;
+        filling: string;
+        sending: string;
+      };
+      templates: {
+        simple: { label: string; description: string; };
+        full: { label: string; description: string; };
+        empty: { label: string; description: string; };
+      };
+    };
   };
   suggestions: {
     syntax: string;

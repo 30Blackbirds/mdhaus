@@ -10,6 +10,7 @@ export type DialogId =
   | "diff"
   | "githubConnect"
   | "guide"
+  | "newDocs"
   | "newFile"
   | "newFolder"
   | "pdf"

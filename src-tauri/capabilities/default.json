@@ -29,6 +29,7 @@
     "allow-delete-markdown-path",
     "allow-open-in-app",
     "allow-close-guard",
-    "allow-github-login"
+    "allow-github-login",
+    "allow-github-new-repository"
   ]
 }

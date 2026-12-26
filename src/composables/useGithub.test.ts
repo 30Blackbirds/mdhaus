@@ -30,9 +30,7 @@ describe("useGithub", () => {
   });
 
   it("remembers who is connected", () => {
-    const { github, notify } = setup();
-    github.connected("ronjariff");
-    expect(notify).toHaveBeenCalledWith("success", expect.stringContaining("ronjariff"));
+    setup().github.connected("ronjariff");
     expect(setup().github.login).toBe("ronjariff");
   });
 
