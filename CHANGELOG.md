@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Escape closes a dialog also after a click inside it, and Tab stays in the dialog.
+
 ## 0.3.0
 
 ### Added
