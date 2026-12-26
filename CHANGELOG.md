@@ -13,6 +13,9 @@
 - Open a repository from GitHub: find it in the list, and mdHaus gets it onto your Mac, or opens the folder
   if you have it already.
 
+- Publish a folder that is only on your Mac to GitHub from the Git panel. You see which files are included
+  before anything is sent.
+
 ### Fixed
 
 - Escape closes a dialog also after a click inside it, and Tab stays in the dialog.

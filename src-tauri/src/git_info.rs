@@ -1,6 +1,7 @@
 use serde::Serialize;
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 #[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -36,7 +37,7 @@ pub fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 /// Exactly what Git answered, for output where spaces and line breaks matter.
-fn git_output(workspace: &Path, args: &[&str]) -> Result<String, String> {
+pub fn git_output(workspace: &Path, args: &[&str]) -> Result<String, String> {
     git_answer(git_command(workspace).args(args))
 }
 
@@ -54,6 +55,28 @@ fn git_answer(command: &mut Command) -> Result<String, String> {
     }
 
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// The same for a command that reads this text.
+fn git_answer_to(command: &mut Command, input: &str) -> Result<(), String> {
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    // Git can stop before it has read it all. Its own message tells why.
+    let written = child
+        .stdin
+        .take()
+        .map_or(Ok(()), |mut stdin| stdin.write_all(input.as_bytes()));
+    let output = child
+        .wait_with_output()
+        .map_err(|error| error.to_string())?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
+    }
+    written.map_err(|error| error.to_string())
 }
 
 /// Set in repositories mdHaus made or got from GitHub. Others keep using the sign-in Git already has.
@@ -468,6 +491,25 @@ pub fn git_commit_file(file_path: &str, message: &str) -> Result<String, String>
     )?;
 
     Ok(summary)
+}
+
+/// Commit exactly these files, and what is changed or removed in those Git knows already.
+/// Does nothing when all of it is committed.
+pub fn commit_listed_files(
+    repository: &Path,
+    files: &[String],
+    message: &str,
+) -> Result<(), String> {
+    run_git(repository, &["add", "--update"])?;
+    // The names go in as text: there can be more than fit in a command.
+    let mut command = git_command(repository);
+    command.args(["--literal-pathspecs", "add"]);
+    command.args(["--pathspec-from-file=-", "--pathspec-file-nul"]);
+    git_answer_to(&mut command, &files.join("\0"))?;
+    if run_git(repository, &["diff", "--cached", "--quiet"]).is_err() {
+        run_git(repository, &["commit", "-q", "-m", message])?;
+    }
+    Ok(())
 }
 
 struct WorkspaceGitRemote {

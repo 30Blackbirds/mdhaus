@@ -11,6 +11,8 @@ import SaveLamp from "./SaveLamp.vue";
 
 const props = defineProps<{
   branch: string | null;
+  /** The folder has no copy outside this Mac. */
+  localOnly: boolean;
   changedCount: number;
   filePath: string | null;
   workspaceRoot: string | null;
@@ -33,6 +35,7 @@ const stats = computed(() => formatDocumentStats(getDocumentStats(props.source),
     <button v-if="branch" type="button" class="mh-link mh-link--quiet" @click="commands.run('git.changes')">
       {{ branch }} · {{ t("git.changedCount", { count: changedCount }) }}
     </button>
+    <span v-else-if="localOnly">{{ t("github.publish.localOnly") }}</span>
     <template v-if="filePath">
       <span class="status-bar__path mh-hide-small" :title="filePath">{{ relativePath(filePath, workspaceRoot) }}</span>
       <span>{{ stats }}</span>

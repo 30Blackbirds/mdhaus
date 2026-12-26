@@ -43,7 +43,14 @@ function initials(name: string): string {
   </header>
 
   <div class="git__body">
-    <p v-if="!info" class="mh-hint">{{ t("git.noRepo") }}</p>
+    <template v-if="commands.isVisible('git.publish')">
+      <p class="git__local">{{ t("github.publish.localTitle") }}</p>
+      <p class="mh-hint">{{ t("github.publish.localText") }}</p>
+      <GTButton size="sm" @click="commands.run('git.publish')">
+        {{ t("github.publish.open") }}
+      </GTButton>
+    </template>
+    <p v-else-if="!info" class="mh-hint">{{ t("git.noRepo") }}</p>
 
     <template v-else>
       <p v-if="changedFiles.length === 0" class="mh-hint">{{ t("git.allCommitted") }}</p>
@@ -135,6 +142,12 @@ function initials(name: string): string {
     h3 {
       margin-top: 10px;
     }
+  }
+
+  &__local {
+    margin: 4px 4px 0;
+    font-size: 13px;
+    font-weight: 600;
   }
 
   &__file {

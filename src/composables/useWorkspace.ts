@@ -111,6 +111,8 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   const recentFolders = ref(getRecentFolders());
   const recentFiles = ref(getRecentFiles());
   const workspaceGitInfo = ref<WorkspaceGitInfo | null>(null);
+  /** The folder is only on this Mac, so it can be published. */
+  const canPublishWorkspace = ref(false);
   const workspaceGitChangedPaths = ref<Record<string, boolean>>({});
   /** False when Git could not say, so that no file is called committed by mistake. */
   const workspaceGitChangesKnown = ref(false);
@@ -348,15 +350,25 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   async function refreshWorkspaceGitInfo() {
     if (!workspaceRoot.value) {
       workspaceGitInfo.value = null;
+      canPublishWorkspace.value = false;
       return;
     }
 
+    const root = workspaceRoot.value;
     try {
       workspaceGitInfo.value = await invoke<WorkspaceGitInfo | null>("read_workspace_git_info", {
         workspacePath: workspaceRoot.value,
       });
     } catch {
       workspaceGitInfo.value = null;
+    }
+
+    const canPublish =
+      !workspaceGitInfo.value &&
+      (await invoke<boolean>("can_publish_folder", { folder: root }).catch(() => false));
+    // Another folder may have been opened while waiting.
+    if (workspaceRoot.value === root) {
+      canPublishWorkspace.value = canPublish;
     }
   }
 
@@ -1278,6 +1290,9 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     workspaceGitChangedPaths,
     saveStateFor,
     workspaceGitInfo,
+    canPublishWorkspace,
+    refreshWorkspaceGitState,
+    saveDirtyFilesForCommit,
     fileGitAuthor,
     gitContributors,
     workspaceTags,

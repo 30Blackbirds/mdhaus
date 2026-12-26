@@ -15,6 +15,7 @@ export type DialogId =
   | "newFile"
   | "newFolder"
   | "pdf"
+  | "publishFolder"
   | "rename"
   | "settings"
   | "shortcuts"

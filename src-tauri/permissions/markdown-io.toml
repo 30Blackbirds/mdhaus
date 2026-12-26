@@ -113,3 +113,8 @@ commands.allow = ["github_accounts", "github_create_repository", "github_start_r
 identifier = "allow-github-open-repository"
 description = "Enables listing the repositories on GitHub and getting one."
 commands.allow = ["github_repositories", "github_clone_repository"]
+
+[[permission]]
+identifier = "allow-github-publish-folder"
+description = "Enables sending a folder on this Mac to a new repository on GitHub."
+commands.allow = ["can_publish_folder", "files_to_publish", "github_publish_folder"]

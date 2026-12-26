@@ -1,6 +1,7 @@
 //! A new folder with its first files, committed and ready to be sent to GitHub.
 
-use crate::git_info::{run_git, use_app_access};
+use crate::git_info::run_git;
+use crate::published_folder::connect;
 use serde::Deserialize;
 use std::fs;
 use std::path::{Component, Path};
@@ -51,10 +52,7 @@ fn fill(
         write_file(folder, file)?;
     }
     run_git(folder, &["init", "-q", "-b", "main"])?;
-    run_git(folder, &["remote", "add", "origin", remote_url])?;
-    run_git(folder, &["config", "branch.main.remote", "origin"])?;
-    run_git(folder, &["config", "branch.main.merge", "refs/heads/main"])?;
-    use_app_access(folder)?;
+    connect(folder, remote_url, "main")?;
     use_identity(folder, identity)?;
     run_git(folder, &["add", "--", "."])?;
     run_git(folder, &["commit", "-q", "-m", message])?;
