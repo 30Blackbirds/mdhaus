@@ -1,4 +1,6 @@
-use super::api::{now, Api, ApiError, DeviceCode, TokenReply};
+use super::api::{
+    now, Account, Api, ApiError, CreateReply, DeviceCode, NewRepository, TokenReply, User,
+};
 use super::token_store::{TokenStore, Tokens};
 use super::GitHubAccount;
 use serde::Serialize;
@@ -127,14 +129,14 @@ impl Login {
     }
 
     fn finish(&self, tokens: &Tokens) -> Result<LoginResult, String> {
-        let login = self.api.user(&tokens.access_token).map_err(message)?;
+        let User { login, .. } = self.api.user(&tokens.access_token).map_err(message)?;
         let _guard = lock(&self.tokens);
         self.store.save(tokens)?;
         Ok(LoginResult::Connected { login })
     }
 
     /// A token that works now, renewed when it has run out. Nothing when not signed in.
-    fn access_token(&self) -> Result<Option<String>, String> {
+    pub fn access_token(&self) -> Result<Option<String>, String> {
         let _guard = lock(&self.tokens);
         let Some(tokens) = self.store.load()? else {
             return Ok(None);
@@ -168,7 +170,7 @@ impl Login {
         let Some(token) = self.access_token()? else {
             return Ok(None);
         };
-        let account = self.api.user(&token).and_then(|login| {
+        let account = self.api.user(&token).and_then(|User { login, .. }| {
             let repository_count = self.api.repository_count(&token)?;
             Ok(GitHubAccount {
                 login,
@@ -181,6 +183,37 @@ impl Login {
             Err(ApiError::SignedOut) => self.disconnect().map(|()| None),
             Err(error) => Err(message(error)),
         }
+    }
+
+    /// The accounts that have let the app in, or nothing when not signed in.
+    pub fn accounts(&self) -> Result<Option<Vec<Account>>, String> {
+        let Some(token) = self.access_token()? else {
+            return Ok(None);
+        };
+        match self.api.accounts(&token) {
+            Ok(accounts) => Ok(Some(accounts)),
+            Err(ApiError::SignedOut) => self.disconnect().map(|()| None),
+            Err(error) => Err(message(error)),
+        }
+    }
+
+    fn required_token(&self) -> Result<String, String> {
+        self.access_token()?
+            .ok_or_else(|| message(ApiError::SignedOut))
+    }
+
+    pub fn create_repository(
+        &self,
+        organization: Option<&str>,
+        repository: &NewRepository,
+    ) -> Result<CreateReply, String> {
+        self.api
+            .create_repository(&self.required_token()?, organization, repository)
+            .map_err(message)
+    }
+
+    pub fn user(&self) -> Result<User, String> {
+        self.api.user(&self.required_token()?).map_err(message)
     }
 
     pub fn disconnect(&self) -> Result<(), String> {
@@ -221,7 +254,7 @@ mod tests {
             }))))
         }
 
-        fn access_token(&self) -> Option<String> {
+        pub fn access_token(&self) -> Option<String> {
             lock(&self.0)
                 .as_ref()
                 .map(|tokens| tokens.access_token.clone())
@@ -232,7 +265,10 @@ mod tests {
         r#"{"device_code":"device","user_code":"WDJB-MJHT","expires_in":900,"interval":5}"#;
     const PENDING: &str = r#"{"error":"authorization_pending"}"#;
     const TOKENS: &str = r#"{"access_token":"new","expires_in":28800,"refresh_token":"next"}"#;
-    const USER: &str = r#"{"login":"ronjariff"}"#;
+    const USER: &str = r#"{"login":"ronjariff","id":7}"#;
+    const INSTALLATIONS: &str = r#"{"installations":[
+        {"id":1,"account":{"login":"ronjariff","type":"User"}},
+        {"id":2,"account":{"login":"feedback-nat","type":"Organization"}}]}"#;
 
     fn login(server: &MockServer, store: &Memory) -> Login {
         let api = Api::new("client", server.url(), server.url(), false);
@@ -317,7 +353,7 @@ mod tests {
     fn counts_the_repositories_of_every_installation() {
         let server = MockServer::new(&[
             (200, USER),
-            (200, r#"{"installations":[{"id":1},{"id":2}]}"#),
+            (200, INSTALLATIONS),
             (200, r#"{"total_count":3}"#),
             (200, r#"{"total_count":1}"#),
         ]);
@@ -325,6 +361,60 @@ mod tests {
         let account = login(&server, &store).account().unwrap().unwrap();
         assert_eq!(account.login, "ronjariff");
         assert_eq!(account.repository_count, 4);
+    }
+
+    #[test]
+    fn lists_the_accounts_that_let_the_app_in() {
+        let server = MockServer::new(&[(200, INSTALLATIONS)]);
+        let accounts = login(&server, &Memory::signed_in(now() + 3600)).accounts();
+        assert_eq!(
+            serde_json::to_string(&accounts.unwrap()).unwrap(),
+            r#"[{"login":"ronjariff","kind":"User"},{"login":"feedback-nat","kind":"Organization"}]"#
+        );
+    }
+
+    #[test]
+    fn creates_a_repository_for_the_user_or_an_organization() {
+        for (organization, path) in [
+            (None, "POST /user/repos "),
+            (Some("feedback-nat"), "POST /orgs/feedback-nat/repos "),
+        ] {
+            let server = MockServer::new(&[(201, r#"{"full_name":"owner/docs"}"#)]);
+            let repository = NewRepository {
+                name: "docs",
+                private: true,
+            };
+            let reply = login(&server, &Memory::signed_in(now() + 3600))
+                .create_repository(organization, &repository);
+            assert_eq!(
+                reply.unwrap(),
+                CreateReply::Created("owner/docs".to_string())
+            );
+            let request = &server.requests()[0];
+            assert!(request.starts_with(path), "{request}");
+            assert!(request.ends_with(r#"{"name":"docs","private":true}"#));
+        }
+    }
+
+    #[test]
+    fn tells_why_a_repository_was_not_created() {
+        let create = |status, body: &str| {
+            let server = MockServer::new(&[(status, body)]);
+            let repository = NewRepository {
+                name: "docs",
+                private: false,
+            };
+            login(&server, &Memory::signed_in(now() + 3600)).create_repository(None, &repository)
+        };
+        let taken = r#"{"message":"Repository creation failed.","errors":
+            [{"field":"name","message":"name already exists on this account"}]}"#;
+        assert_eq!(create(422, taken).unwrap(), CreateReply::NameTaken);
+        assert_eq!(create(403, "{}").unwrap(), CreateReply::NoAccess);
+        let other = r#"{"message":"Failed.","errors":[{"message":"Too many."}]}"#;
+        assert!(create(422, other)
+            .unwrap_err()
+            .ends_with("Failed. Too many."));
+        assert!(create(500, "").is_err());
     }
 
     #[test]

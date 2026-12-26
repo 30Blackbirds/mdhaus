@@ -393,6 +393,12 @@
           "markdownDescription": "Enables signing in to and out of GitHub."
         },
         {
+          "description": "Enables creating a repository on GitHub with its first files.",
+          "type": "string",
+          "const": "allow-github-new-repository",
+          "markdownDescription": "Enables creating a repository on GitHub with its first files."
+        },
+        {
           "description": "Enables the list_markdown_tree command.",
           "type": "string",
           "const": "allow-list-markdown-tree",

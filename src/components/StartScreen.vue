@@ -11,6 +11,7 @@ import AppWindow from "./AppWindow.vue";
 defineProps<{
   dark: boolean;
   recentFolders: string[];
+  githubLogin: string | null;
 }>();
 
 const emit = defineEmits<{ "open-recent-folder": [path: string] }>();
@@ -38,6 +39,19 @@ function hideSteps() {
           <GTButton @click="commands.run('folder.open')">{{ commands.hint("folder.open") }}</GTButton>
           <GTButton variant="outlined" @click="commands.run('file.open')">{{ commands.hint("file.open") }}</GTButton>
         </div>
+
+        <section>
+          <h2 class="start__label">
+            {{ t("github.title") }}<template v-if="githubLogin"> · {{ githubLogin }}</template>
+          </h2>
+          <button type="button" class="mh-row start__folder" @click="commands.run('folder.newDocs')">
+            <GTIcon name="folder-plus" size="sm" />
+            <span class="start__choice">
+              <strong>{{ t("github.new.open") }}</strong>
+              <span class="mh-hint mh-hint--small">{{ t("github.new.openHint") }}</span>
+            </span>
+          </button>
+        </section>
 
         <section v-if="recentFolders.length > 0">
           <h2 class="start__label">{{ t("files.recentFolders") }}</h2>
@@ -139,6 +153,13 @@ function hideSteps() {
     margin-bottom: 6px;
     padding: 6px 12px;
     border: 1px solid var(--color-border-light);
+  }
+
+  &__choice {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    white-space: normal;
   }
 
   &__folder-name {

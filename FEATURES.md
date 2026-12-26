@@ -95,6 +95,7 @@ Track planned and completed features. Mark done items with `[x]`.
 - [x] Commit current file to git
 - [x] Git push and pull from UI
 - [x] Connect a GitHub account with a code, access in the keychain
+- [x] Create a docs repository on GitHub with its first files
 
 ## Platform and distribution
 

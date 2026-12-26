@@ -6,9 +6,12 @@ mod login;
 mod mock_server;
 mod token_store;
 
-use api::Api;
+use crate::git_info::uses_app_access;
+use crate::new_repository::{self, Identity, NewFile};
+use api::{Account, Api, CreateReply, NewRepository};
 use login::{Login, LoginResult};
 use serde::Serialize;
+use std::path::Path;
 use std::sync::Arc;
 use token_store::{Keychain, TokenStore};
 
@@ -36,6 +39,22 @@ impl GitHub {
         tauri::async_runtime::spawn_blocking(move || work(&login))
             .await
             .map_err(|error| error.to_string())?
+    }
+
+    /// Pull or push. Repositories made by mdHaus use its access, others the Git on this Mac.
+    pub async fn sync(
+        &self,
+        workspace_path: String,
+        action: fn(&str, Option<&str>) -> Result<String, String>,
+    ) -> Result<String, String> {
+        self.run(move |login| {
+            let token = match uses_app_access(&workspace_path) {
+                true => login.access_token()?,
+                false => None,
+            };
+            action(&workspace_path, token.as_deref())
+        })
+        .await
     }
 }
 
@@ -78,4 +97,74 @@ pub async fn github_account(
 #[tauri::command]
 pub async fn github_disconnect(github: tauri::State<'_, GitHub>) -> Result<(), String> {
     github.run(|login| login.disconnect()).await
+}
+
+/// The accounts mdHaus may create repositories in, or nothing when the access is gone.
+#[tauri::command]
+pub async fn github_accounts(
+    github: tauri::State<'_, GitHub>,
+) -> Result<Option<Vec<Account>>, String> {
+    github.run(|login| login.accounts()).await
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(tag = "status", rename_all = "camelCase")]
+pub enum CreateResult {
+    /// `owner/name`, as GitHub wrote it.
+    Created {
+        repository: String,
+    },
+    NameTaken,
+    NoAccess,
+    FolderTaken,
+}
+
+/// Create an empty repository on GitHub, once it is known that its folder can be made here.
+#[tauri::command]
+pub async fn github_create_repository(
+    github: tauri::State<'_, GitHub>,
+    organization: Option<String>,
+    name: String,
+    private: bool,
+    folder: String,
+) -> Result<CreateResult, String> {
+    github
+        .run(move |login| {
+            if !new_repository::is_free(Path::new(&folder)) {
+                return Ok(CreateResult::FolderTaken);
+            }
+            let repository = NewRepository {
+                name: &name,
+                private,
+            };
+            let reply = login.create_repository(organization.as_deref(), &repository)?;
+            Ok(match reply {
+                CreateReply::Created(repository) => CreateResult::Created { repository },
+                CreateReply::NameTaken => CreateResult::NameTaken,
+                CreateReply::NoAccess => CreateResult::NoAccess,
+            })
+        })
+        .await
+}
+
+/// Make the folder for a new repository and commit its first files.
+#[tauri::command]
+pub async fn github_start_repository(
+    github: tauri::State<'_, GitHub>,
+    repository: String,
+    folder: String,
+    files: Vec<NewFile>,
+    message: String,
+) -> Result<(), String> {
+    github
+        .run(move |login| {
+            let user = login.user()?;
+            let identity = Identity {
+                email: format!("{}+{}@users.noreply.github.com", user.id, user.login),
+                name: user.login,
+            };
+            let remote_url = format!("https://github.com/{repository}.git");
+            new_repository::create(Path::new(&folder), &remote_url, &files, &message, &identity)
+        })
+        .await
 }

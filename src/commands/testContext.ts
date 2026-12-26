@@ -37,6 +37,7 @@ export function createTestContext(overrides: Partial<CommandContext> = {}): Comm
     openInAiApp: vi.fn(),
     openFolder: vi.fn(),
     closeFolder: vi.fn(),
+    newDocsRepository: vi.fn(),
     find: vi.fn(),
     setLayout: vi.fn(),
     toggleReadOnly: vi.fn(),

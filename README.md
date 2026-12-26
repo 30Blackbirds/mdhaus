@@ -110,7 +110,18 @@ your documents. **Disconnect** removes it from your Mac. To remove the app from 
 open **Settings → Applications** on GitHub. After an update macOS can ask once if the new version may
 read the keychain, because the app is not signed with an Apple Developer certificate.
 
-Pull and push still use the Git you have installed, with its own sign-in.
+### A new docs repository
+
+**New docs repository…** is on the start screen and in the command palette (⌘K). Choose the account, a
+name, who can see it, and what to start with: a front page alone, with a guide, or with guides, reference
+and glossary. mdHaus creates the repository on GitHub, puts the files in a new folder on your Mac, commits
+them and pushes. Nothing is written to a folder that already exists. If the push fails, the folder is
+ready on your Mac and you can push again.
+
+The account must have let mdHaus in on GitHub, and an owner may have to approve it for an organization.
+
+Pull and push need Git on your Mac. In repositories made by mdHaus they use its access to GitHub, marked by
+`mdhaus.github` in the Git settings of the repository. In all others Git uses its own sign-in, as before.
 
 ## Backups
 

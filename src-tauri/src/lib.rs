@@ -3,6 +3,7 @@ mod backup;
 mod close_guard;
 mod git_info;
 mod github;
+mod new_repository;
 mod save;
 #[cfg(test)]
 mod test_dir;
@@ -226,14 +227,20 @@ fn read_file_git_head_content(file_path: String) -> Result<Option<String>, Strin
 
 /// Push the current branch to its configured remote.
 #[tauri::command]
-fn git_push_workspace(workspace_path: String) -> Result<String, String> {
-    run_git_push_workspace(&workspace_path)
+async fn git_push_workspace(
+    github: tauri::State<'_, github::GitHub>,
+    workspace_path: String,
+) -> Result<String, String> {
+    github.sync(workspace_path, run_git_push_workspace).await
 }
 
 /// Fast-forward pull from the configured remote branch.
 #[tauri::command]
-fn git_pull_workspace(workspace_path: String) -> Result<String, String> {
-    run_git_pull_workspace(&workspace_path)
+async fn git_pull_workspace(
+    github: tauri::State<'_, github::GitHub>,
+    workspace_path: String,
+) -> Result<String, String> {
+    github.sync(workspace_path, run_git_pull_workspace).await
 }
 
 /// Open a markdown file or folder in one of the AI apps mdHaus knows.
@@ -413,6 +420,9 @@ pub fn run() {
             github::github_cancel_login,
             github::github_account,
             github::github_disconnect,
+            github::github_accounts,
+            github::github_create_repository,
+            github::github_start_repository,
             close_guard::set_unsaved_changes,
             close_guard::close_window,
         ])

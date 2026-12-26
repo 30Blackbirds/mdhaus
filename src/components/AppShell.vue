@@ -13,6 +13,7 @@ import { provideCommands } from "../composables/useCommands";
 import { useCloseGuard } from "../composables/useCloseGuard";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useGithub } from "../composables/useGithub";
+import type { NewRepository } from "../composables/useNewDocsRepository";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useNotice } from "../composables/useNotice";
 import { usePreferences } from "../composables/usePreferences";
@@ -50,6 +51,7 @@ import DocumentPanel from "./DocumentPanel.vue";
 import ExternalChangeModal from "./ExternalChangeModal.vue";
 import FilesPanel from "./FilesPanel.vue";
 import GithubConnectModal from "./GithubConnectModal.vue";
+import NewDocsModal from "./NewDocsModal.vue";
 import GitPanel from "./GitPanel.vue";
 import InstructionsModal from "./InstructionsModal.vue";
 import MarkdownEditor from "./MarkdownEditor.vue";
@@ -480,9 +482,52 @@ async function confirmNewFolder(name: string) {
   }
 }
 
+/** What the user was about to do when they had to connect first. */
+const githubGoal = ref<"settings" | "newDocs">("settings");
+
+function connectGithub(goal: typeof githubGoal.value) {
+  githubGoal.value = goal;
+  openDialog("githubConnect");
+}
+
 function githubConnected(login: string) {
   github.connected(login);
-  openDialog("settings");
+  openDialog(githubGoal.value);
+  // The other dialogs show the account, and the message would cover their buttons.
+  if (githubGoal.value === "settings") {
+    notify("success", t("github.connected", { login }));
+  }
+}
+
+function closeGithubConnect() {
+  if (githubGoal.value === "settings") {
+    openDialog("settings");
+  } else {
+    closeDialog();
+  }
+}
+
+function newDocsRepository() {
+  if (github.login) {
+    openDialog("newDocs");
+  } else {
+    connectGithub("newDocs");
+  }
+}
+
+async function docsRepositoryCreated({ folder, frontPage, pushError }: NewRepository) {
+  closeDialog();
+  await openRecentFolder(folder);
+  await openFileFromTree(frontPage);
+  const name = basename(folder);
+  if (pushError === null) {
+    notify("success", t("github.new.created", { name }));
+  } else {
+    notify("error", t("github.new.createdNotSent", { name, error: pushError }), {
+      label: t("notices.retry"),
+      run: pushWorkspace,
+    });
+  }
 }
 
 function confirmNewFile(template: FileTemplateId) {
@@ -604,6 +649,7 @@ const commands = createCommands({
   openInAiApp: withFile((path) => ai.openInApp(path, selection.value)),
   openFolder,
   closeFolder,
+  newDocsRepository,
   find: async () => {
     if (visibleLayout.value === "preview") {
       setLayout("split");
@@ -766,6 +812,7 @@ onUnmounted(() => {
         <StartScreen
           :dark="isDark"
           :recent-folders="recentFolders"
+          :github-login="github.login"
           @open-recent-folder="openRecentFolder"
         />
       </main>
@@ -949,12 +996,19 @@ onUnmounted(() => {
       @close="closeDialog"
       @show-shortcuts="openDialog('shortcuts')"
       @show-guide="openDialog('guide')"
-      @connect-github="openDialog('githubConnect')"
+      @connect-github="connectGithub('settings')"
     />
     <GithubConnectModal
       v-else-if="dialog === 'githubConnect'"
-      @close="openDialog('settings')"
+      @close="closeGithubConnect"
       @connected="githubConnected"
+    />
+    <NewDocsModal
+      v-else-if="dialog === 'newDocs' && github.login"
+      :login="github.login"
+      @close="closeDialog"
+      @created="docsRepositoryCreated"
+      @signed-out="connectGithub('newDocs')"
     />
     <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
     <InstructionsModal
