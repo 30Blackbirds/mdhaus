@@ -56,7 +56,7 @@ The packaged app is written to `src-tauri/target/release/bundle/` as **open mdHa
 ## Install (Homebrew)
 
 ```bash
-brew install --cask klanghaus/tap/open-mdhaus
+brew install --cask 30blackbirds/tap/open-mdhaus
 ```
 
 Use the full name: Homebrew refuses the short name from a tap it does not trust yet.
@@ -84,7 +84,7 @@ pnpm tauri icon app-icon.png
    `src-tauri/Cargo.lock`, and give it a heading in `CHANGELOG.md`. A test checks that they match.
 2. When that is on `main`, tag it and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
 3. The [Release workflow](.github/workflows/release.yml) builds and publishes the release.
-4. In a checkout of [the tap](https://github.com/KlangHaus/homebrew-tap), update the version and the
+4. In a checkout of [the tap](https://github.com/30Blackbirds/homebrew-tap), update the version and the
    checksums: `./scripts/update-cask-sha.sh vX.Y.Z path/to/homebrew-tap/Casks/open-mdhaus.rb`
 5. Commit and push the tap.
 

@@ -2,6 +2,7 @@ mod ai_apps;
 mod backup;
 mod cloned_repository;
 mod close_guard;
+mod earlier_settings;
 mod git_info;
 mod github;
 mod new_repository;
@@ -391,6 +392,9 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    earlier_settings::bring_along(&context.config().identifier);
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -471,6 +475,6 @@ pub fn run() {
 
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

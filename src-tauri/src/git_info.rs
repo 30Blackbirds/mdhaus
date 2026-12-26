@@ -715,15 +715,15 @@ mod tests {
 
     #[test]
     fn parses_https_github_remote() {
-        let parsed = parse_github_repo("https://github.com/klanghaus/docs.git").unwrap();
-        assert_eq!(parsed.0, "klanghaus/docs");
-        assert_eq!(parsed.1, "https://github.com/klanghaus/docs");
+        let parsed = parse_github_repo("https://github.com/riff-arkivet/docs.git").unwrap();
+        assert_eq!(parsed.0, "riff-arkivet/docs");
+        assert_eq!(parsed.1, "https://github.com/riff-arkivet/docs");
     }
 
     #[test]
     fn parses_ssh_github_remote() {
-        let parsed = parse_github_repo("git@github.com:klanghaus/docs.git").unwrap();
-        assert_eq!(parsed.0, "klanghaus/docs");
+        let parsed = parse_github_repo("git@github.com:riff-arkivet/docs.git").unwrap();
+        assert_eq!(parsed.0, "riff-arkivet/docs");
     }
 
     #[test]
