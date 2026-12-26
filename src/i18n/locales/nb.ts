@@ -442,7 +442,7 @@ const nb: MessageSchema = {
     rightSettings:
       "endre innstillinger i de repoene du velger. GitHub gir bare lov til å opprette repoer sammen med den tilgangen.",
     keychain:
-      "Tilgangen lagres i nøkkelringen på Mac-en din og kan fjernes igjen under Innstillinger.",
+      "Tilgangen lagres i nøkkelringen på Macen din og kan fjernes igjen under Innstillinger.",
     copyAndOpen: "Kopier koden og åpne GitHub",
     openAgain: "Åpne GitHub igjen",
     newCode: "Hent ny kode",
@@ -455,7 +455,7 @@ const nb: MessageSchema = {
     connectedAs: "Koblet til som",
     disconnect: "Koble fra",
     disconnectHint:
-      "Koble fra fjerner tilgangen fra Mac-en din. Mappene og repoene dine blir der de er.",
+      "Koble fra fjerner tilgangen fra Macen din. Mappene og repoene dine blir der de er.",
     disconnectFailed: "Kunne ikke koble fra GitHub: {error}",
     accessLoading: "Ser etter hvilke repoer mdHaus har tilgang til…",
     accessNone: "mdHaus har ikke tilgang til noen repoer ennå",

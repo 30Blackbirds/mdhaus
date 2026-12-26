@@ -1,7 +1,7 @@
 {
   "name": "open-mdhaus",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "packageManager": "pnpm@10.14.0",
   "description": "open mdHaus — open-source Markdown editor with live split-pane preview for macOS",
