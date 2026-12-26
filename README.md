@@ -120,7 +120,16 @@ ready on your Mac and you can push again.
 
 The account must have let mdHaus in on GitHub, and an owner may have to approve it for an organization.
 
-Pull and push need Git on your Mac. In repositories made by mdHaus they use its access to GitHub, marked by
+### Open from GitHub
+
+**Open from GitHub…** is in the same places. It lists the repositories mdHaus may use, the latest changed
+first. Choose one, and mdHaus gets it into a folder on your Mac and opens it. A repository you have already
+is opened where it is: mdHaus looks in your recent folders and in the folder it saves repositories in.
+Nothing is written to a folder that already exists.
+
+### Pull and push
+
+Pull and push need Git on your Mac. In repositories made or fetched by mdHaus they use its access to GitHub, marked by
 `mdhaus.github` in the Git settings of the repository. In all others Git uses its own sign-in, as before.
 
 ## Backups

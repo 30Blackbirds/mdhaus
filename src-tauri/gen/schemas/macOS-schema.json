@@ -399,6 +399,12 @@
           "markdownDescription": "Enables creating a repository on GitHub with its first files."
         },
         {
+          "description": "Enables listing the repositories on GitHub and getting one.",
+          "type": "string",
+          "const": "allow-github-open-repository",
+          "markdownDescription": "Enables listing the repositories on GitHub and getting one."
+        },
+        {
           "description": "Enables the list_markdown_tree command.",
           "type": "string",
           "const": "allow-list-markdown-tree",

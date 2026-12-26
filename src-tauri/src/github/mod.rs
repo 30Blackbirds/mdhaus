@@ -6,12 +6,13 @@ mod login;
 mod mock_server;
 mod token_store;
 
+use crate::cloned_repository::{self, LocalRepositories};
 use crate::git_info::uses_app_access;
 use crate::new_repository::{self, Identity, NewFile};
-use api::{Account, Api, CreateReply, NewRepository};
+use api::{Account, Api, CreateReply, NewRepository, User};
 use login::{Login, LoginResult};
 use serde::Serialize;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use token_store::{Keychain, TokenStore};
 
@@ -158,13 +159,83 @@ pub async fn github_start_repository(
 ) -> Result<(), String> {
     github
         .run(move |login| {
-            let user = login.user()?;
-            let identity = Identity {
-                email: format!("{}+{}@users.noreply.github.com", user.id, user.login),
-                name: user.login,
-            };
-            let remote_url = format!("https://github.com/{repository}.git");
+            let identity = Identity::from(login.user()?);
+            let remote_url = remote_url(&repository);
             new_repository::create(Path::new(&folder), &remote_url, &files, &message, &identity)
+        })
+        .await
+}
+
+fn remote_url(repository: &str) -> String {
+    format!("https://github.com/{repository}.git")
+}
+
+impl From<User> for Identity {
+    fn from(user: User) -> Self {
+        Self {
+            email: format!("{}+{}@users.noreply.github.com", user.id, user.login),
+            name: user.login,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RepositoryChoice {
+    /// `owner/name`
+    name: String,
+    private: bool,
+    pushed_at: Option<String>,
+    /// Where it is, when it is on this Mac already.
+    folder: Option<PathBuf>,
+}
+
+/// The repositories mdHaus may use, or nothing when the access is gone. Those in `folders`, or
+/// already in `parent`, come with their place on this Mac.
+#[tauri::command]
+pub async fn github_repositories(
+    github: tauri::State<'_, GitHub>,
+    folders: Vec<String>,
+    parent: PathBuf,
+) -> Result<Option<Vec<RepositoryChoice>>, String> {
+    github
+        .run(move |login| {
+            let Some(repositories) = login.repositories()? else {
+                return Ok(None);
+            };
+            let local = LocalRepositories::in_folders(&folders);
+            let choices = repositories.into_iter().map(|repository| RepositoryChoice {
+                folder: local.folder_of(&repository.full_name, &parent),
+                name: repository.full_name,
+                private: repository.private,
+                pushed_at: repository.pushed_at,
+            });
+            Ok(Some(choices.collect()))
+        })
+        .await
+}
+
+/// Get a repository from GitHub. False when there is something in the way of its folder.
+#[tauri::command]
+pub async fn github_clone_repository(
+    github: tauri::State<'_, GitHub>,
+    repository: String,
+    folder: PathBuf,
+) -> Result<bool, String> {
+    github
+        .run(move |login| {
+            if !new_repository::is_free(&folder) {
+                return Ok(false);
+            }
+            let identity = Identity::from(login.user()?);
+            let token = login.access_token()?;
+            cloned_repository::clone(
+                &remote_url(&repository),
+                &folder,
+                token.as_deref(),
+                &identity,
+            )
+            .map(|()| true)
         })
         .await
 }

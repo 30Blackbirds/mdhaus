@@ -6,6 +6,7 @@ import { GITHUB_ACCESS_URL } from "../composables/useGithub";
 import { useNewDocsRepository, type NewRepository } from "../composables/useNewDocsRepository";
 import { useI18n } from "../i18n/useI18n";
 import { DOCS_TEMPLATE_IDS } from "../lib/docsTemplates";
+import ActionRow from "./ActionRow.vue";
 import AppDialog from "./AppDialog.vue";
 import SegmentedControl from "./SegmentedControl.vue";
 
@@ -49,8 +50,8 @@ const ownerOptions = computed(() =>
   })),
 );
 const visibilities = computed(() => [
-  { value: "private" as const, label: t("github.new.private") },
-  { value: "public" as const, label: t("github.new.public") },
+  { value: "private" as const, label: t("github.private") },
+  { value: "public" as const, label: t("github.public") },
 ]);
 const nameError = computed(() => {
   if (!slug.value) {
@@ -121,14 +122,16 @@ function close() {
       </GTAlert>
 
       <template v-else>
-        <div class="new-docs__row">
-          <span>{{ t("github.new.visibility") }}</span>
-          <SegmentedControl
-            v-model="visibility"
-            :label="t('github.new.visibility')"
-            :segments="visibilities"
-          />
-        </div>
+        <ActionRow>
+          {{ t("github.new.visibility") }}
+          <template #action>
+            <SegmentedControl
+              v-model="visibility"
+              :label="t('github.new.visibility')"
+              :segments="visibilities"
+            />
+          </template>
+        </ActionRow>
         <p class="mh-hint mh-hint--small">
           {{ visibility === "private" ? t("github.new.privateHint") : t("github.new.publicHint") }}
         </p>
@@ -153,21 +156,25 @@ function close() {
           </div>
         </fieldset>
 
-        <div class="new-docs__row">
-          <span>{{ t("github.new.savedIn") }} <code>{{ shownFolder }}</code></span>
-          <GTButton size="sm" variant="outlined" type="button" @click="chooseParent">
-            {{ t("github.new.chooseFolder") }}
-          </GTButton>
-        </div>
-        <p v-if="problem === 'folderTaken'" class="new-docs__error" role="alert">
+        <ActionRow>
+          {{ t("github.savedIn") }} <code>{{ shownFolder }}</code>
+          <template #action>
+            <GTButton size="sm" variant="outlined" type="button" @click="chooseParent">
+              {{ t("github.chooseFolder") }}
+            </GTButton>
+          </template>
+        </ActionRow>
+        <p v-if="problem === 'folderTaken'" class="mh-error" role="alert">
           {{ t("github.new.folderTaken") }}
         </p>
-        <div class="new-docs__row">
+        <ActionRow>
           <span class="mh-hint mh-hint--small">{{ t("github.new.organizationHint") }}</span>
-          <GTButton size="sm" variant="outlined" type="button" @click="openUrl(GITHUB_ACCESS_URL)">
-            {{ t("github.new.giveAccess") }}
-          </GTButton>
-        </div>
+          <template #action>
+            <GTButton size="sm" variant="outlined" type="button" @click="openUrl(GITHUB_ACCESS_URL)">
+              {{ t("github.new.giveAccess") }}
+            </GTButton>
+          </template>
+        </ActionRow>
       </template>
     </div>
 
@@ -217,28 +224,6 @@ function close() {
     font-weight: 600;
   }
 
-  &__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-
-    span {
-      min-width: 0;
-    }
-
-    :deep(.gt-btn) {
-      flex: none;
-      white-space: nowrap;
-    }
-  }
-
-  code {
-    font-family: var(--font-family-mono);
-    font-size: 12px;
-    overflow-wrap: anywhere;
-  }
-
   &__files,
   &__steps {
     margin: 0;
@@ -252,10 +237,6 @@ function close() {
     background: var(--color-surface-alt);
     font: 12px/1.9 var(--font-family-mono);
     overflow-wrap: anywhere;
-  }
-
-  &__error {
-    color: var(--color-error-dark);
   }
 
   &__steps {

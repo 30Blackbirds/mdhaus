@@ -96,6 +96,7 @@ Track planned and completed features. Mark done items with `[x]`.
 - [x] Git push and pull from UI
 - [x] Connect a GitHub account with a code, access in the keychain
 - [x] Create a docs repository on GitHub with its first files
+- [x] Find a repository on GitHub and open it on the Mac
 
 ## Platform and distribution
 

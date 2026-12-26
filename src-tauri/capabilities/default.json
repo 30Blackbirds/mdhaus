@@ -30,6 +30,7 @@
     "allow-open-in-app",
     "allow-close-guard",
     "allow-github-login",
-    "allow-github-new-repository"
+    "allow-github-new-repository",
+    "allow-github-open-repository"
   ]
 }

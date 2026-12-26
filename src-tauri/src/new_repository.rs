@@ -55,6 +55,14 @@ fn fill(
     run_git(folder, &["config", "branch.main.remote", "origin"])?;
     run_git(folder, &["config", "branch.main.merge", "refs/heads/main"])?;
     use_app_access(folder)?;
+    use_identity(folder, identity)?;
+    run_git(folder, &["add", "--", "."])?;
+    run_git(folder, &["commit", "-q", "-m", message])?;
+    Ok(())
+}
+
+/// Tell Git who the commits are from, unless it knows already.
+pub fn use_identity(folder: &Path, identity: &Identity) -> Result<(), String> {
     for (key, value) in [
         ("user.name", &identity.name),
         ("user.email", &identity.email),
@@ -63,8 +71,6 @@ fn fill(
             run_git(folder, &["config", key, value])?;
         }
     }
-    run_git(folder, &["add", "--", "."])?;
-    run_git(folder, &["commit", "-q", "-m", message])?;
     Ok(())
 }
 

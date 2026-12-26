@@ -1,5 +1,6 @@
 use super::api::{
-    now, Account, Api, ApiError, CreateReply, DeviceCode, NewRepository, TokenReply, User,
+    now, Account, Api, ApiError, CreateReply, DeviceCode, ListedRepository, NewRepository,
+    TokenReply, User,
 };
 use super::token_store::{TokenStore, Tokens};
 use super::GitHubAccount;
@@ -167,31 +168,35 @@ impl Login {
     }
 
     pub fn account(&self) -> Result<Option<GitHubAccount>, String> {
-        let Some(token) = self.access_token()? else {
-            return Ok(None);
-        };
-        let account = self.api.user(&token).and_then(|User { login, .. }| {
-            let repository_count = self.api.repository_count(&token)?;
+        self.ask(|token| {
             Ok(GitHubAccount {
-                login,
-                repository_count,
+                login: self.api.user(token)?.login,
+                repository_count: self.api.repository_count(token)?,
             })
-        });
-        match account {
-            Ok(account) => Ok(Some(account)),
-            // The user removed the app on GitHub.
-            Err(ApiError::SignedOut) => self.disconnect().map(|()| None),
-            Err(error) => Err(message(error)),
-        }
+        })
     }
 
     /// The accounts that have let the app in, or nothing when not signed in.
     pub fn accounts(&self) -> Result<Option<Vec<Account>>, String> {
+        self.ask(|token| self.api.accounts(token))
+    }
+
+    /// The repositories that the app was let into, or nothing when not signed in.
+    pub fn repositories(&self) -> Result<Option<Vec<ListedRepository>>, String> {
+        self.ask(|token| self.api.repositories(token))
+    }
+
+    /// Ask GitHub something as the user, and sign out when it does not know the token any more.
+    fn ask<T>(
+        &self,
+        question: impl FnOnce(&str) -> Result<T, ApiError>,
+    ) -> Result<Option<T>, String> {
         let Some(token) = self.access_token()? else {
             return Ok(None);
         };
-        match self.api.accounts(&token) {
-            Ok(accounts) => Ok(Some(accounts)),
+        match question(&token) {
+            Ok(answer) => Ok(Some(answer)),
+            // The user removed the app on GitHub.
             Err(ApiError::SignedOut) => self.disconnect().map(|()| None),
             Err(error) => Err(message(error)),
         }
@@ -354,8 +359,8 @@ mod tests {
         let server = MockServer::new(&[
             (200, USER),
             (200, INSTALLATIONS),
-            (200, r#"{"total_count":3}"#),
-            (200, r#"{"total_count":1}"#),
+            (200, r#"{"total_count":3,"repositories":[]}"#),
+            (200, r#"{"total_count":1,"repositories":[]}"#),
         ]);
         let store = Memory::signed_in(now() + 3600);
         let account = login(&server, &store).account().unwrap().unwrap();
@@ -370,6 +375,39 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&accounts.unwrap()).unwrap(),
             r#"[{"login":"ronjariff","kind":"User"},{"login":"feedback-nat","kind":"Organization"}]"#
+        );
+    }
+
+    #[test]
+    fn lists_every_repository_with_the_latest_first() {
+        let page = |names: std::ops::Range<usize>, pushed_at: &str| {
+            let repositories: Vec<String> = names
+                .map(|id| {
+                    format!(r#"{{"full_name":"o/r{id}","private":true,"pushed_at":"{pushed_at}"}}"#)
+                })
+                .collect();
+            format!(
+                r#"{{"total_count":0,"repositories":[{}]}}"#,
+                repositories.join(",")
+            )
+        };
+        let server = MockServer::new(&[
+            (200, INSTALLATIONS),
+            (200, &page(0..100, "2026-01-01T00:00:00Z")),
+            (200, &page(100..101, "2026-02-01T00:00:00Z")),
+            (200, &page(101..102, "2026-03-01T00:00:00Z")),
+        ]);
+        let login = login(&server, &Memory::signed_in(now() + 3600));
+        let found = login.repositories().unwrap().unwrap();
+        assert_eq!(found.len(), 102);
+        assert_eq!(found[0].full_name, "o/r101");
+        assert_eq!(found[1].full_name, "o/r100");
+        let requests = server.requests();
+        assert!(
+            requests[2].starts_with("GET /user/installations/1/repositories?per_page=100&page=2 ")
+        );
+        assert!(
+            requests[3].starts_with("GET /user/installations/2/repositories?per_page=100&page=1 ")
         );
     }
 

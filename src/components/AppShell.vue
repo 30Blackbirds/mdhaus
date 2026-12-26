@@ -14,6 +14,7 @@ import { useCloseGuard } from "../composables/useCloseGuard";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useGithub } from "../composables/useGithub";
 import type { NewRepository } from "../composables/useNewDocsRepository";
+import type { OpenedRepository } from "../composables/useOpenFromGithub";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useNotice } from "../composables/useNotice";
 import { usePreferences } from "../composables/usePreferences";
@@ -52,6 +53,7 @@ import ExternalChangeModal from "./ExternalChangeModal.vue";
 import FilesPanel from "./FilesPanel.vue";
 import GithubConnectModal from "./GithubConnectModal.vue";
 import NewDocsModal from "./NewDocsModal.vue";
+import OpenFromGithubModal from "./OpenFromGithubModal.vue";
 import GitPanel from "./GitPanel.vue";
 import InstructionsModal from "./InstructionsModal.vue";
 import MarkdownEditor from "./MarkdownEditor.vue";
@@ -483,9 +485,10 @@ async function confirmNewFolder(name: string) {
 }
 
 /** What the user was about to do when they had to connect first. */
-const githubGoal = ref<"settings" | "newDocs">("settings");
+type GithubGoal = "settings" | "newDocs" | "openFromGithub";
+const githubGoal = ref<GithubGoal>("settings");
 
-function connectGithub(goal: typeof githubGoal.value) {
+function connectGithub(goal: GithubGoal) {
   githubGoal.value = goal;
   openDialog("githubConnect");
 }
@@ -507,11 +510,19 @@ function closeGithubConnect() {
   }
 }
 
-function newDocsRepository() {
+function openGithubDialog(goal: GithubGoal) {
   if (github.login) {
-    openDialog("newDocs");
+    openDialog(goal);
   } else {
-    connectGithub("newDocs");
+    connectGithub(goal);
+  }
+}
+
+async function repositoryOpened({ folder, isNew }: OpenedRepository) {
+  closeDialog();
+  await openRecentFolder(folder);
+  if (isNew) {
+    notify("success", t("github.open.cloned", { name: basename(folder) }));
   }
 }
 
@@ -649,7 +660,8 @@ const commands = createCommands({
   openInAiApp: withFile((path) => ai.openInApp(path, selection.value)),
   openFolder,
   closeFolder,
-  newDocsRepository,
+  newDocsRepository: () => openGithubDialog("newDocs"),
+  openFromGithub: () => openGithubDialog("openFromGithub"),
   find: async () => {
     if (visibleLayout.value === "preview") {
       setLayout("split");
@@ -1009,6 +1021,13 @@ onUnmounted(() => {
       @close="closeDialog"
       @created="docsRepositoryCreated"
       @signed-out="connectGithub('newDocs')"
+    />
+    <OpenFromGithubModal
+      v-else-if="dialog === 'openFromGithub'"
+      :recent-folders="recentFolders"
+      @close="closeDialog"
+      @opened="repositoryOpened"
+      @signed-out="connectGithub('openFromGithub')"
     />
     <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
     <InstructionsModal

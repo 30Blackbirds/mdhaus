@@ -452,6 +452,11 @@ body,
   }
 }
 
+.mh-error {
+  margin: 0;
+  color: var(--color-error-dark);
+}
+
 // A radio button as a card.
 .mh-option {
   display: flex;

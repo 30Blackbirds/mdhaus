@@ -56,7 +56,7 @@ fn git_answer(command: &mut Command) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
-/// Set in repositories mdHaus made. Others keep using the sign-in Git already has.
+/// Set in repositories mdHaus made or got from GitHub. Others keep using the sign-in Git already has.
 const APP_ACCESS_KEY: &str = "mdhaus.github";
 const TOKEN_VARIABLE: &str = "MDHAUS_GITHUB_TOKEN";
 
@@ -88,6 +88,17 @@ fn remote_git_command(workspace: &Path, token: Option<&str>) -> Command {
             .env(TOKEN_VARIABLE, token);
     }
     command
+}
+
+/// Get a repository into an empty folder.
+pub fn clone_repository(url: &str, folder: &Path, token: Option<&str>) -> Result<(), String> {
+    git_answer(remote_git_command(folder, token).args(["clone", "-q", "--", url, "."])).map(|_| ())
+}
+
+/// The `owner/name` a folder has as its origin on GitHub.
+pub fn github_repository(folder: &Path) -> Option<String> {
+    let url = run_git(folder, &["remote", "get-url", "origin"]).ok()?;
+    parse_github_repo(&url).map(|(repository, _)| repository)
 }
 
 fn canonicalize_path(path: &Path) -> Result<PathBuf, String> {
