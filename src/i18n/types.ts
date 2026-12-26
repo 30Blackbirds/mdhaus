@@ -520,6 +520,25 @@ export interface MessageSchema {
       folderTaken: string;
       cloned: string;
     };
+    publish: {
+      title: string;
+      open: string;
+      localTitle: string;
+      localText: string;
+      localOnly: string;
+      publish: string;
+      reading: string;
+      noFiles: string;
+      oneFile: string;
+      files: string;
+      more: string;
+      history: string;
+      publicTitle: string;
+      publicText: string;
+      tooLarge: string;
+      committing: string;
+      published: string;
+    };
   };
   suggestions: {
     syntax: string;

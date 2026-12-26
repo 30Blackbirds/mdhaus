@@ -9,6 +9,7 @@ mod token_store;
 use crate::cloned_repository::{self, LocalRepositories};
 use crate::git_info::uses_app_access;
 use crate::new_repository::{self, Identity, NewFile};
+use crate::published_folder::{self, FilesToPublish};
 use api::{Account, Api, CreateReply, NewRepository, User};
 use login::{Login, LoginResult};
 use serde::Serialize;
@@ -120,18 +121,19 @@ pub enum CreateResult {
     FolderTaken,
 }
 
-/// Create an empty repository on GitHub, once it is known that its folder can be made here.
+/// Create an empty repository on GitHub. With `new_folder`, only once it is known that the folder can
+/// be made here.
 #[tauri::command]
 pub async fn github_create_repository(
     github: tauri::State<'_, GitHub>,
     organization: Option<String>,
     name: String,
     private: bool,
-    folder: String,
+    new_folder: Option<PathBuf>,
 ) -> Result<CreateResult, String> {
     github
         .run(move |login| {
-            if !new_repository::is_free(Path::new(&folder)) {
+            if new_folder.is_some_and(|folder| !new_repository::is_free(&folder)) {
                 return Ok(CreateResult::FolderTaken);
             }
             let repository = NewRepository {
@@ -162,6 +164,45 @@ pub async fn github_start_repository(
             let identity = Identity::from(login.user()?);
             let remote_url = remote_url(&repository);
             new_repository::create(Path::new(&folder), &remote_url, &files, &message, &identity)
+        })
+        .await
+}
+
+/// Is the folder only on this Mac, so it can be published?
+#[tauri::command]
+pub async fn can_publish_folder(
+    github: tauri::State<'_, GitHub>,
+    folder: PathBuf,
+) -> Result<bool, String> {
+    github
+        .run(move |_| Ok(published_folder::can_publish(&folder)))
+        .await
+}
+
+#[tauri::command]
+pub async fn files_to_publish(
+    github: tauri::State<'_, GitHub>,
+    folder: PathBuf,
+) -> Result<FilesToPublish, String> {
+    github
+        .run(move |_| published_folder::files_to_publish(&folder))
+        .await
+}
+
+/// Commit the files in a folder and connect it to its new repository. Sending them comes after.
+#[tauri::command]
+pub async fn github_publish_folder(
+    github: tauri::State<'_, GitHub>,
+    repository: String,
+    folder: PathBuf,
+    files: Vec<String>,
+    message: String,
+) -> Result<(), String> {
+    github
+        .run(move |login| {
+            let identity = Identity::from(login.user()?);
+            let remote_url = remote_url(&repository);
+            published_folder::prepare(&folder, &remote_url, &files, &message, &identity)
         })
         .await
 }

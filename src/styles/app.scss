@@ -452,6 +452,17 @@ body,
   }
 }
 
+.mh-file-list {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-alt);
+  font: 12px/1.9 var(--font-family-mono);
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 .mh-error {
   margin: 0;
   color: var(--color-error-dark);

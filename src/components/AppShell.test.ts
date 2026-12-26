@@ -321,7 +321,7 @@ describe("AppShell", () => {
       await vi.waitUntil(() => document.body.textContent!.includes("was created on GitHub"));
 
       expect(sent.github_create_repository).toEqual([
-        { organization: null, name: "riff-arkivet", private: true, folder: FOLDER },
+        { organization: null, name: "riff-arkivet", private: true, newFolder: FOLDER },
       ]);
       const [start] = sent.github_start_repository!;
       expect(start).toMatchObject({ repository: "ronjariff/riff-arkivet", folder: FOLDER });
@@ -463,6 +463,135 @@ describe("AppShell", () => {
       answers.github_repositories = null;
       window.dispatchEvent(new Event("focus"));
       await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+    });
+  });
+
+  describe("publishing a folder to GitHub", () => {
+    const text = () => dialog()?.textContent ?? "";
+    const git = () => document.querySelector(".git__body")?.textContent ?? "";
+    const submit = () => document.querySelector<HTMLButtonElement>("[role=dialog] [type=submit]")!;
+    const isOff = (button: HTMLButtonElement) => button.disabled || button.ariaDisabled === "true";
+    const publish = () => click("[role=dialog] [type=submit]", "Publish");
+    const files = NAMES;
+
+    async function openGitPanel() {
+      await click("main button, .shell button", "Open folder");
+      await vi.waitUntil(() => all(".files__file").length === 2);
+      await click(".shell button", "Git");
+    }
+
+    async function openForm() {
+      await click(".git__body button", "Publish to GitHub…");
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+      await click("[role=dialog] button", "Copy code and open GitHub");
+      approve({ status: "connected", login: "ronjariff" });
+      await vi.waitUntil(() => text().includes("Who can see it?"));
+      await vi.waitUntil(() => !text().includes("Looking for files"));
+    }
+
+    beforeEach(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: vi.fn() },
+        configurable: true,
+      });
+      answers.can_publish_folder = true;
+      answers.files_to_publish = { files, tooLarge: [], hasHistory: false };
+    });
+
+    it("shows what is sent, then creates, commits and sends it", async () => {
+      await openGitPanel();
+      expect(document.querySelector(".status-bar")!.textContent).toContain("Only on your Mac");
+      await openForm();
+      expect(document.querySelector<HTMLInputElement>("[role=dialog] input")!.value).toBe("songs");
+      expect(text()).toContain("2 files are included");
+      expect(text()).toContain(FIRST);
+      expect(text()).not.toContain("earlier versions");
+      answers.can_publish_folder = false;
+      answers.read_workspace_git_info = { branch: "main", remoteName: "origin" };
+      await publish();
+      await vi.waitUntil(() => document.body.textContent!.includes("songs is now on GitHub"));
+
+      expect(sent.github_create_repository).toEqual([
+        { organization: null, name: "songs", private: true, newFolder: null },
+      ]);
+      expect(sent.github_publish_folder).toEqual([
+        {
+          repository: "ronjariff/riff-arkivet",
+          folder: ROOT,
+          files,
+          message: "docs: first files",
+        },
+      ]);
+      expect(sent.git_push_workspace).toEqual([{ workspacePath: ROOT }]);
+      expect(dialog()).toBeNull();
+      expect(git()).toContain("Pull");
+      expect(git()).not.toContain("Publish");
+    });
+
+    it("saves the edited files first", async () => {
+      answers.write_markdown_file = { path: `${ROOT}/${FIRST}`, content: "Louder" };
+      await openFirstFile();
+      const view = EditorView.findFromDOM(document.querySelector<HTMLElement>(".cm-editor")!)!;
+      view.dispatch({ changes: { from: 0, insert: "Louder " }, userEvent: "input.type" });
+      await click(".shell button", "Git");
+      await openForm();
+      await publish();
+      await vi.waitUntil(() => calls.includes("github_publish_folder"));
+      expect(sent.write_markdown_file![0]).toMatchObject({ path: `${ROOT}/${FIRST}` });
+      expect(calls.indexOf("write_markdown_file")).toBeLessThan(
+        calls.indexOf("github_create_repository"),
+      );
+    });
+
+    it("warns before all can read it, and tells about earlier versions", async () => {
+      answers.files_to_publish = { files, tooLarge: [], hasHistory: true };
+      await openGitPanel();
+      await openForm();
+      expect(text()).toContain("earlier versions are included");
+      expect(text()).not.toContain("Everyone can read the files");
+      await click("[role=dialog] button, [role=dialog] label", "Public");
+      await vi.waitUntil(() => text().includes("Everyone can read the files"));
+    });
+
+    it("does not publish what GitHub refuses, nothing, or an unread folder", async () => {
+      answers.files_to_publish = { files, tooLarge: ["film.mov"], hasHistory: false };
+      await openGitPanel();
+      await openForm();
+      expect(text()).toContain("over 100 MB. Move them out of the folder: film.mov");
+      expect(isOff(submit())).toBe(true);
+      answers.files_to_publish = { files: [], tooLarge: [], hasHistory: false };
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => text().includes("There are no files in the folder yet"));
+      expect(isOff(submit())).toBe(true);
+      answers.files_to_publish = new Error("git is missing");
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => text().includes("git is missing"));
+      expect(isOff(submit())).toBe(true);
+      answers.files_to_publish = { files, tooLarge: [], hasHistory: false };
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitUntil(() => !isOff(submit()));
+      expect(calls).not.toContain("github_create_repository");
+    });
+
+    it("goes on where it stopped when the files could not be committed", async () => {
+      answers.github_publish_folder = new Error("disk full");
+      await openGitPanel();
+      await openForm();
+      await publish();
+      await vi.waitUntil(() => text().includes("disk full"));
+      delete answers.github_publish_folder;
+      await publish();
+      await vi.waitUntil(() => calls.includes("git_push_workspace"));
+      expect(sent.github_create_repository).toHaveLength(1);
+      expect(sent.github_publish_folder).toHaveLength(2);
+    });
+
+    it("is not offered for a folder that has a place already", async () => {
+      answers.can_publish_folder = false;
+      await openGitPanel();
+      await vi.waitUntil(() => git().includes("not a git repository with a remote"));
+      expect(git()).not.toContain("Publish");
+      expect(document.querySelector(".status-bar")!.textContent).not.toContain("Only on your Mac");
     });
   });
 });

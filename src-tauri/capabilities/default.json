@@ -31,6 +31,7 @@
     "allow-close-guard",
     "allow-github-login",
     "allow-github-new-repository",
-    "allow-github-open-repository"
+    "allow-github-open-repository",
+    "allow-github-publish-folder"
   ]
 }

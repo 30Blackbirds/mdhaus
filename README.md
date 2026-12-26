@@ -127,9 +127,20 @@ first. Choose one, and mdHaus gets it into a folder on your Mac and opens it. A 
 is opened where it is: mdHaus looks in your recent folders and in the folder it saves repositories in.
 Nothing is written to a folder that already exists.
 
+### Publish to GitHub
+
+When the open folder is only on your Mac, the Git panel offers **Publish to GitHub…**. Choose the account,
+a name and who can see it, and look through the files that are included. mdHaus creates the repository on
+GitHub, commits those files and pushes them. From then on the folder has Pull and Push like any other.
+
+- Files that Git ignores stay out, and so do `.DS_Store` and repositories inside the folder.
+- A folder that is in Git already keeps its branch, and its earlier versions are sent too.
+- GitHub does not take files over 100 MB, so mdHaus asks you to move them first.
+- A folder inside a larger repository cannot be published alone. Open the whole repository instead.
+
 ### Pull and push
 
-Pull and push need Git on your Mac. In repositories made or fetched by mdHaus they use its access to GitHub, marked by
+Pull and push need Git on your Mac. In repositories made, fetched or published by mdHaus they use its access to GitHub, marked by
 `mdhaus.github` in the Git settings of the repository. In all others Git uses its own sign-in, as before.
 
 ## Backups

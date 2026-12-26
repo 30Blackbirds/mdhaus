@@ -405,6 +405,12 @@
           "markdownDescription": "Enables listing the repositories on GitHub and getting one."
         },
         {
+          "description": "Enables sending a folder on this Mac to a new repository on GitHub.",
+          "type": "string",
+          "const": "allow-github-publish-folder",
+          "markdownDescription": "Enables sending a folder on this Mac to a new repository on GitHub."
+        },
+        {
           "description": "Enables the list_markdown_tree command.",
           "type": "string",
           "const": "allow-list-markdown-tree",

@@ -14,6 +14,8 @@ export interface CommandContext {
   hasWorkspace: State<boolean>;
   hasGitRepo: State<boolean>;
   hasGitHub: State<boolean>;
+  /** The folder is only on this Mac. */
+  canPublish: State<boolean>;
   hasChanges: State<boolean>;
   gitIdle: State<boolean>;
   isFavourite: State<boolean>;
@@ -61,6 +63,7 @@ export interface CommandContext {
   push: () => unknown;
   pull: () => unknown;
   openGitHub: () => unknown;
+  publishFolder: () => unknown;
   print: () => unknown;
   exportHtml: () => unknown;
   exportToc: () => unknown;
@@ -427,6 +430,13 @@ export function createCommands(ctx: CommandContext): Command[] {
       when: hasGitRepo,
       enabled: () => ctx.gitIdle.value,
       run: ctx.pull,
+    },
+    {
+      id: "git.publish",
+      group: "git",
+      labelKey: "github.publish.open",
+      when: () => ctx.canPublish.value,
+      run: ctx.publishFolder,
     },
     {
       id: "git.github",

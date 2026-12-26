@@ -5,7 +5,9 @@ mod close_guard;
 mod git_info;
 mod github;
 mod new_repository;
+mod published_folder;
 mod save;
+mod temp_folder;
 #[cfg(test)]
 mod test_dir;
 mod watcher;
@@ -424,6 +426,9 @@ pub fn run() {
             github::github_accounts,
             github::github_create_repository,
             github::github_start_repository,
+            github::can_publish_folder,
+            github::files_to_publish,
+            github::github_publish_folder,
             github::github_repositories,
             github::github_clone_repository,
             close_guard::set_unsaved_changes,

@@ -14,6 +14,7 @@ import { useCloseGuard } from "../composables/useCloseGuard";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useGithub } from "../composables/useGithub";
 import type { NewRepository } from "../composables/useNewDocsRepository";
+import type { SentRepository } from "../composables/useNewRepository";
 import type { OpenedRepository } from "../composables/useOpenFromGithub";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useNotice } from "../composables/useNotice";
@@ -54,6 +55,7 @@ import FilesPanel from "./FilesPanel.vue";
 import GithubConnectModal from "./GithubConnectModal.vue";
 import NewDocsModal from "./NewDocsModal.vue";
 import OpenFromGithubModal from "./OpenFromGithubModal.vue";
+import PublishFolderModal from "./PublishFolderModal.vue";
 import GitPanel from "./GitPanel.vue";
 import InstructionsModal from "./InstructionsModal.vue";
 import MarkdownEditor from "./MarkdownEditor.vue";
@@ -140,6 +142,9 @@ const {
   workspaceFiles,
   workspaceGitChangedPaths,
   workspaceGitInfo,
+  canPublishWorkspace,
+  refreshWorkspaceGitState,
+  saveDirtyFilesForCommit,
   workspaceLabel,
   workspaceRoot,
   workspaceTags,
@@ -485,7 +490,7 @@ async function confirmNewFolder(name: string) {
 }
 
 /** What the user was about to do when they had to connect first. */
-type GithubGoal = "settings" | "newDocs" | "openFromGithub";
+type GithubGoal = "settings" | "newDocs" | "openFromGithub" | "publishFolder";
 const githubGoal = ref<GithubGoal>("settings");
 
 function connectGithub(goal: GithubGoal) {
@@ -530,9 +535,18 @@ async function docsRepositoryCreated({ folder, frontPage, pushError }: NewReposi
   closeDialog();
   await openRecentFolder(folder);
   await openFileFromTree(frontPage);
-  const name = basename(folder);
+  tellIfSent("github.new.created", basename(folder), pushError);
+}
+
+async function folderPublished({ pushError }: SentRepository) {
+  closeDialog();
+  await refreshWorkspaceGitState();
+  tellIfSent("github.publish.published", basename(workspaceRoot.value ?? ""), pushError);
+}
+
+function tellIfSent(sentKey: string, name: string, pushError: string | null) {
   if (pushError === null) {
-    notify("success", t("github.new.created", { name }));
+    notify("success", t(sentKey, { name }));
   } else {
     notify("error", t("github.new.createdNotSent", { name, error: pushError }), {
       label: t("notices.retry"),
@@ -632,6 +646,7 @@ const commands = createCommands({
   hasWorkspace,
   hasGitRepo: computed(() => workspaceGitInfo.value !== null),
   hasGitHub: computed(() => Boolean(workspaceGitInfo.value?.githubUrl)),
+  canPublish: canPublishWorkspace,
   hasChanges: computed(() => commitFiles.value.length > 0),
   gitIdle: computed(() => gitSyncing.value === null),
   isFavourite: computed(() => Boolean(filePath.value && favouritePaths.value[filePath.value])),
@@ -688,6 +703,7 @@ const commands = createCommands({
     const url = workspaceGitInfo.value?.githubUrl;
     return url ? openUrl(url) : undefined;
   },
+  publishFolder: () => openGithubDialog("publishFolder"),
   print: printCurrentDocument,
   exportHtml: exportCurrentDocumentToHtml,
   exportToc: exportDocumentToc,
@@ -922,6 +938,7 @@ onUnmounted(() => {
     <StatusBar
       v-if="!focusMode"
       :branch="workspaceGitInfo?.branch ?? null"
+      :local-only="canPublishWorkspace"
       :changed-count="changedFiles.length"
       :file-path="filePath"
       :workspace-root="workspaceRoot"
@@ -1028,6 +1045,15 @@ onUnmounted(() => {
       @close="closeDialog"
       @opened="repositoryOpened"
       @signed-out="connectGithub('openFromGithub')"
+    />
+    <PublishFolderModal
+      v-else-if="dialog === 'publishFolder' && github.login && workspaceRoot"
+      :login="github.login"
+      :folder="workspaceRoot"
+      :save="saveDirtyFilesForCommit"
+      @close="closeDialog"
+      @published="folderPublished"
+      @signed-out="connectGithub('publishFolder')"
     />
     <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
     <InstructionsModal
