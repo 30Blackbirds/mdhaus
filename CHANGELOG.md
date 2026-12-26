@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0
+
 ### Added
 
 - Connect your GitHub account in Settings with a code in the browser. The access is kept in the macOS
