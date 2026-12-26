@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- mdHaus comes from 30blackbirds, also in Homebrew: `brew install --cask 30blackbirds/tap/open-mdhaus`. Your
+  settings and recent folders come along the first time you open the new version.
+
 ## 0.4.0
 
 ### Added
