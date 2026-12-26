@@ -426,6 +426,48 @@ const de: MessageSchema = {
     autoBackupHint:
       "Kopiert die Datei nach .open-mdhaus-backup/, bevor sie überschrieben wird. Mehrere Kopien werden behalten.",
   },
+  github: {
+    title: "GitHub",
+    connect: "GitHub verbinden…",
+    connectHint: "Verbinde mdHaus mit deinem GitHub-Konto.",
+    connectTitle: "GitHub verbinden",
+    loadingCode: "Code wird von GitHub geholt…",
+    codeLead: "GitHub öffnet sich in deinem Browser. Gib dort diesen Code ein:",
+    codeSpoken: "Code: {code}",
+    waitingLead: "Gib den Code im Browser ein und bestätige mdHaus:",
+    waiting: "Warten auf GitHub. Der Code gilt 15 Minuten.",
+    rightsTitle: "mdHaus darf dann",
+    rightFiles: "Dateien in den Repos lesen und schreiben, die du auswählst",
+    rightCreate: "neue Repos für dich anlegen",
+    rightSettings:
+      "Einstellungen in den Repos ändern, die du auswählst. GitHub erlaubt das Anlegen von Repos nur zusammen mit diesem Zugriff.",
+    keychain:
+      "Der Zugriff wird im Schlüsselbund auf deinem Mac gespeichert und lässt sich in den Einstellungen wieder entfernen.",
+    copyAndOpen: "Code kopieren und GitHub öffnen",
+    openAgain: "GitHub erneut öffnen",
+    newCode: "Neuen Code holen",
+    expiredTitle: "Der Code ist abgelaufen",
+    expiredText:
+      "Es sind mehr als 15 Minuten vergangen. Hole einen neuen Code und versuche es noch einmal.",
+    deniedTitle: "mdHaus wurde nicht bestätigt",
+    deniedText:
+      "Du hast auf GitHub abgelehnt. Hole einen neuen Code, falls das ein Versehen war.",
+    failedTitle: "Verbindung zu GitHub fehlgeschlagen",
+    connected: "Mit GitHub verbunden als {login}",
+    connectedAs: "Verbunden als",
+    disconnect: "Trennen",
+    disconnectHint:
+      "Trennen entfernt den Zugriff von deinem Mac. Deine Ordner und Repos bleiben, wo sie sind.",
+    disconnectFailed: "GitHub konnte nicht getrennt werden: {error}",
+    accessLoading: "Es wird geprüft, auf welche Repos mdHaus Zugriff hat…",
+    accessNone: "mdHaus hat noch auf keine Repos Zugriff",
+    accessOne: "mdHaus hat Zugriff auf 1 Repo",
+    accessMany: "mdHaus hat Zugriff auf {count} Repos",
+    accessGone:
+      "mdHaus hat keinen Zugriff mehr auf GitHub. Verbinde es in den Einstellungen erneut.",
+    refreshFailed: "GitHub konnte nicht gefragt werden: {error}",
+    chooseRepositories: "Repos auf GitHub auswählen",
+  },
   suggestions: {
     syntax: "Syntax",
     notes: "Notizen",

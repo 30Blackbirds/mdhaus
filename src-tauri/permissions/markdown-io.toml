@@ -92,3 +92,14 @@ commands.allow = ["open_in_app"]
 identifier = "allow-close-guard"
 description = "Enables the commands that ask before unsaved changes are lost."
 commands.allow = ["set_unsaved_changes", "close_window"]
+
+[[permission]]
+identifier = "allow-github-login"
+description = "Enables signing in to and out of GitHub."
+commands.allow = [
+  "github_start_login",
+  "github_wait_for_login",
+  "github_cancel_login",
+  "github_account",
+  "github_disconnect",
+]

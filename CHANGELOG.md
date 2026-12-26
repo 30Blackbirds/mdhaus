@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Connect your GitHub account in Settings with a code in the browser. The access is kept in the macOS
+  keychain, and you choose on GitHub which repositories mdHaus may use.
+
 ### Fixed
 
 - Escape closes a dialog also after a click inside it, and Tab stays in the dialog.

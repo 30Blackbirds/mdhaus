@@ -97,6 +97,21 @@ numbers. Under **Settings** (⌘,) you choose the app, and whether Send only cop
 also opens the file in the app. Claude Code opens in Terminal in the folder instead. mdHaus sends
 nothing over the network: it copies text and asks macOS to open an app on your Mac.
 
+## GitHub
+
+Choose **Connect GitHub…** in **Settings** (⌘,). mdHaus shows a code, and you enter it on github.com to
+approve the app. There is no mdHaus server: the app talks straight to GitHub, and only after you connect.
+
+You choose on GitHub which repositories mdHaus may use. In those it can read and write files and change
+settings, because GitHub only allows creating repositories together with that access.
+
+The access is kept in the macOS keychain, renews itself, and is not available to the page that shows
+your documents. **Disconnect** removes it from your Mac. To remove the app from your account as well,
+open **Settings → Applications** on GitHub. After an update macOS can ask once if the new version may
+read the keychain, because the app is not signed with an Apple Developer certificate.
+
+Pull and push still use the Git you have installed, with its own sign-in.
+
 ## Backups
 
 Turn on **Auto-backup before saving** in **Settings** (⌘,). mdHaus then copies a file to
@@ -117,7 +132,7 @@ mdhaus/
 │   ├── composables/     # Workspace, shortcuts, Tauri integration
 │   ├── lib/             # Markdown renderer, helpers
 │   └── i18n/            # Locales (da, sv, nb, en, de, es)
-└── src-tauri/           # Rust backend (I/O, watch, menu)
+└── src-tauri/           # Rust backend (I/O, watch, menu, GitHub sign-in)
 ```
 
 ## License

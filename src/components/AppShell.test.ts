@@ -16,8 +16,12 @@ const [FIRST, SECOND] = NAMES as [string, string];
 let app: App;
 let disk: Record<string, string>;
 let closed: boolean;
+let opened: string[];
+let approve: (result: unknown) => void;
+let calls: string[];
 
 function handle(command: string, args: Record<string, string>): unknown {
+  calls.push(command);
   switch (command) {
     case "plugin:dialog|open":
       return ROOT;
@@ -36,6 +40,15 @@ function handle(command: string, args: Record<string, string>): unknown {
     case "close_window":
       closed = true;
       return null;
+    case "plugin:opener|open_url":
+      opened.push(args.url!);
+      return null;
+    case "github_start_login":
+      return "WDJB-MJHT";
+    case "github_wait_for_login":
+      return new Promise((resolve) => (approve = resolve));
+    case "github_account":
+      return { login: "ronjariff", repositoryCount: 4 };
     case "read_workspace_git_changed_paths":
     case "read_workspace_git_contributors":
       return [];
@@ -73,6 +86,8 @@ const pressedView = () => document.querySelector(".document-bar [aria-pressed=tr
 beforeEach(() => {
   localStorage.clear();
   closed = false;
+  opened = [];
+  calls = [];
   localStorage.setItem("open-mdhaus-locale", "en");
   disk = Object.fromEntries(NAMES.map((name) => [`${ROOT}/${name}`, `# ${name}\n\nVerse\n`]));
   mockWindows("main");
@@ -194,5 +209,49 @@ describe("AppShell", () => {
 
     await click("[role=dialog] button", "Close without saving");
     await vi.waitUntil(() => closed);
+  });
+
+  describe("connecting GitHub", () => {
+    const writeText = vi.fn();
+    const text = () => dialog()?.textContent ?? "";
+
+    beforeEach(async () => {
+      writeText.mockReset();
+      Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      press(",", { metaKey: true });
+      await click("[role=dialog] button", "Connect GitHub…");
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+    });
+
+    it("copies the code, opens GitHub and shows the account when it is approved", async () => {
+      expect(text()).toContain("change settings in the repositories you choose");
+      await click("[role=dialog] button", "Copy code and open GitHub");
+      await vi.waitUntil(() => opened.length === 1);
+      expect(writeText).toHaveBeenCalledWith("WDJB-MJHT");
+      expect(opened).toEqual(["https://github.com/login/device"]);
+      expect(text()).toContain("Waiting for GitHub");
+
+      approve({ status: "connected", login: "ronjariff" });
+      await vi.waitUntil(() => text().includes("mdHaus can use 4 repositories"));
+      expect(text()).toContain("ronjariff");
+
+      await click("[role=dialog] button", "Disconnect");
+      await vi.waitUntil(() => byText("[role=dialog] button", "Connect GitHub…"));
+      expect(calls).toContain("github_disconnect");
+    });
+
+    it("gets a new code when the first has expired", async () => {
+      approve({ status: "expired" });
+      await click("[role=dialog] button", "Get a new code");
+      await vi.waitUntil(() => text().includes("WDJB-MJHT"));
+      expect(calls.filter((call) => call === "github_start_login")).toHaveLength(2);
+    });
+
+    it("stops waiting when the dialog is closed", async () => {
+      await click("[role=dialog] button", "Cancel");
+      await vi.waitUntil(() => byText("[role=dialog] button", "Connect GitHub…"));
+      expect(calls).toContain("github_cancel_login");
+      expect(calls).not.toContain("github_account");
+    });
   });
 });

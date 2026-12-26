@@ -4,12 +4,14 @@ import type { ThemeMode } from "@grundtone/core";
 import { GTBadge, GTButton, GTSelect, GTToggle, useTheme } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
+import type { Github } from "../composables/useGithub";
 import { useI18n } from "../i18n/useI18n";
 import { SUPPORTED_LOCALES, type Locale } from "../i18n/types";
 import { AI_APPS, type AiAppId } from "../lib/aiReference";
 import type { AppPreferences } from "../types/preferences";
 import { THEME_MODES } from "../types/theme";
 import AppDialog from "./AppDialog.vue";
+import GithubSettings from "./GithubSettings.vue";
 import SegmentedControl from "./SegmentedControl.vue";
 
 const props = defineProps<{
@@ -19,12 +21,14 @@ const props = defineProps<{
   exampleReference: string;
   /** Resolves when the choice is made or cancelled. */
   chooseAiApp: (id: AiAppId) => Promise<void>;
+  github: Github;
 }>();
 
 const emit = defineEmits<{
   close: [];
   "show-shortcuts": [];
   "show-guide": [];
+  "connect-github": [];
 }>();
 
 const preferences = defineModel<AppPreferences>("preferences", { required: true });
@@ -119,6 +123,11 @@ const aiModes = computed(() => [
         {{ t("settings.aiExample") }} <code>{{ exampleReference }}</code>
         <br />{{ t("settings.aiExampleNote") }}
       </p>
+    </section>
+
+    <section class="settings">
+      <h3>{{ t("github.title") }}</h3>
+      <GithubSettings :github="github" @connect="emit('connect-github')" />
     </section>
 
     <section class="settings">

@@ -8,6 +8,7 @@ export type DialogId =
   | "commit"
   | "delete"
   | "diff"
+  | "githubConnect"
   | "guide"
   | "newFile"
   | "newFolder"

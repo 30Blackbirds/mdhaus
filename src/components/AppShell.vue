@@ -12,6 +12,7 @@ import { useColorMode } from "../composables/useColorMode";
 import { provideCommands } from "../composables/useCommands";
 import { useCloseGuard } from "../composables/useCloseGuard";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
+import { useGithub } from "../composables/useGithub";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
 import { useNotice } from "../composables/useNotice";
 import { usePreferences } from "../composables/usePreferences";
@@ -48,6 +49,7 @@ import DocumentBar from "./DocumentBar.vue";
 import DocumentPanel from "./DocumentPanel.vue";
 import ExternalChangeModal from "./ExternalChangeModal.vue";
 import FilesPanel from "./FilesPanel.vue";
+import GithubConnectModal from "./GithubConnectModal.vue";
 import GitPanel from "./GitPanel.vue";
 import InstructionsModal from "./InstructionsModal.vue";
 import MarkdownEditor from "./MarkdownEditor.vue";
@@ -140,6 +142,7 @@ const {
 } = useWorkspace({ notify });
 
 const ai = useAiApp({ preferences, workspaceRoot, notify });
+const github = useGithub({ notify });
 
 // --- What is on screen
 
@@ -475,6 +478,11 @@ async function confirmNewFolder(name: string) {
   if (await createNewFolder(name)) {
     closeDialog();
   }
+}
+
+function githubConnected(login: string) {
+  github.connected(login);
+  openDialog("settings");
 }
 
 function confirmNewFile(template: FileTemplateId) {
@@ -936,10 +944,17 @@ onUnmounted(() => {
       v-model:preferences="preferences"
       :ai-app-name="ai.appName.value"
       :choose-ai-app="ai.choose"
+      :github="github"
       :example-reference="ai.referenceTo(filePath ?? 'notes/meeting.md', selection ?? { from: 19, to: 23 })"
       @close="closeDialog"
       @show-shortcuts="openDialog('shortcuts')"
       @show-guide="openDialog('guide')"
+      @connect-github="openDialog('githubConnect')"
+    />
+    <GithubConnectModal
+      v-else-if="dialog === 'githubConnect'"
+      @close="openDialog('settings')"
+      @connected="githubConnected"
     />
     <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
     <InstructionsModal
