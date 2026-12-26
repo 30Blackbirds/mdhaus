@@ -2,6 +2,7 @@ mod ai_apps;
 mod backup;
 mod close_guard;
 mod git_info;
+mod github;
 mod save;
 #[cfg(test)]
 mod test_dir;
@@ -384,6 +385,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(WatcherState::new()))
+        .manage(github::GitHub::new())
         .invoke_handler(tauri::generate_handler![
             read_markdown_file,
             write_binary_file,
@@ -406,6 +408,11 @@ pub fn run() {
             stop_workspace_watch,
             notify_file_saved,
             open_in_app,
+            github::github_start_login,
+            github::github_wait_for_login,
+            github::github_cancel_login,
+            github::github_account,
+            github::github_disconnect,
             close_guard::set_unsaved_changes,
             close_guard::close_window,
         ])

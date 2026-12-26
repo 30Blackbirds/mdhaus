@@ -28,6 +28,7 @@
     "allow-create-markdown-folder",
     "allow-delete-markdown-path",
     "allow-open-in-app",
-    "allow-close-guard"
+    "allow-close-guard",
+    "allow-github-login"
   ]
 }

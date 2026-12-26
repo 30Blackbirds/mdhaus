@@ -387,6 +387,12 @@
           "markdownDescription": "Enables the git_push_workspace command."
         },
         {
+          "description": "Enables signing in to and out of GitHub.",
+          "type": "string",
+          "const": "allow-github-login",
+          "markdownDescription": "Enables signing in to and out of GitHub."
+        },
+        {
           "description": "Enables the list_markdown_tree command.",
           "type": "string",
           "const": "allow-list-markdown-tree",

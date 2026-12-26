@@ -94,6 +94,7 @@ Track planned and completed features. Mark done items with `[x]`.
 - [x] Last author and contributors (read-only git log)
 - [x] Commit current file to git
 - [x] Git push and pull from UI
+- [x] Connect a GitHub account with a code, access in the keychain
 
 ## Platform and distribution
 
