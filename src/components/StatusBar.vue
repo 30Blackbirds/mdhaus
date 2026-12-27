@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { formatRelativeTime } from "@grundtone/utils";
 import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
 import { formatDocumentStats, getDocumentStats } from "../lib/documentStats";
 import { relativePath } from "../lib/paths";
-import { relativeTime } from "../lib/relativeTime";
 import type { SaveState } from "../lib/saveState";
 import type { FileGitAuthor } from "../types/git";
 import SaveLamp from "./SaveLamp.vue";
@@ -40,7 +40,7 @@ const stats = computed(() => formatDocumentStats(getDocumentStats(props.source),
       <span class="status-bar__path mh-hide-small" :title="filePath">{{ relativePath(filePath, workspaceRoot) }}</span>
       <span>{{ stats }}</span>
       <span v-if="author" class="mh-hide-small">
-        {{ t("git.lastAuthor", { name: author.name, when: relativeTime(author.committedAt, locale) }) }}
+        {{ t("git.lastAuthor", { name: author.name, when: formatRelativeTime(author.committedAt, { locale }) }) }}
       </span>
     </template>
     <span class="status-bar__spacer" />

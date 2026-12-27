@@ -423,6 +423,10 @@ describe("AppShell", () => {
       expect(document.body.textContent).toContain("riff-arkivet is now on your Mac");
     });
 
+    it("shows the date of a change more than a week old", () => {
+      expect(text()).toContain("Changed January 1, 2026");
+    });
+
     it("opens the folder when the repository is on this Mac already", async () => {
       expect(text()).toContain("Already on your Mac");
       await pick("feedback-nat/turne");

@@ -7,6 +7,12 @@
 - mdHaus comes from 30blackbirds, also in Homebrew: `brew install --cask 30blackbirds/tap/open-mdhaus`. Your
   settings and recent folders come along the first time you open the new version.
 
+- The last commit and the repositories on GitHub show the date when it is more than a week ago.
+
+### Fixed
+
+- Escape closes a dialog from the moment it opens.
+
 ## 0.4.0
 
 ### Added

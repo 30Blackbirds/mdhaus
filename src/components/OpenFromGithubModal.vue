@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { formatRelativeTime } from "@grundtone/utils";
 import { GTAlert, GTBadge, GTButton, GTInput, GTSpinner } from "@grundtone/vue";
 import { GITHUB_ACCESS_URL } from "../composables/useGithub";
 import {
@@ -9,7 +10,6 @@ import {
   type OpenedRepository,
 } from "../composables/useOpenFromGithub";
 import { useI18n } from "../i18n/useI18n";
-import { relativeTime } from "../lib/relativeTime";
 import ActionRow from "./ActionRow.vue";
 import AppDialog from "./AppDialog.vue";
 
@@ -51,7 +51,7 @@ function note({ folder, pushedAt }: GithubRepository) {
   if (folder) {
     return t("github.open.onThisMac");
   }
-  return pushedAt && t("github.open.changed", { when: relativeTime(pushedAt, locale.value) });
+  return pushedAt && t("github.open.changed", { when: formatRelativeTime(pushedAt, { locale: locale.value }) });
 }
 
 /** Git is writing the folder, so the dialog stays until it is done. */
