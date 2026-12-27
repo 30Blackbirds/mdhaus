@@ -77,14 +77,22 @@ mdHaus speichert, wenn du es sagst, und nicht von selbst.
 
 ## KI
 
-Gib eine Datei oder einige Zeilen an Claude Desktop, Claude Code, ChatGPT, Cursor oder ein anderes Programm weiter. Markiere zuerst Text, wenn es nur um einige Zeilen geht.
+Gib eine Datei oder einige Zeilen an die KI weiter, die du benutzt. Markiere zuerst Text, wenn es nur um einige Zeilen geht.
 
-- {ai.send}: Macht, was du in den Einstellungen gewählt hast: kopiert eine Referenz oder öffnet die Datei im Programm.
-- {ai.copy}: Kopiert zum Beispiel `@notizen/treffen.md#L19-23`. Das fügst du in den Chat ein.
-- {ai.open}: Öffnet die Datei im Programm und kopiert die Referenz.
-- {ai.settings}: Wähle, welches Programm du benutzt.
+Beim ersten Mal fragt mdHaus, welche KI du benutzt. Was auf deinem Mac ist, steht oben. Fehlt deine in der Liste, wähle **{settings.aiOther}**
 
-mdHaus schickt deinen Text nicht selbst irgendwohin. Das machst du, wenn du die Referenz einfügst.
+- **Kann deine KI den Ordner lesen,** bekommt sie eine Referenz auf die Datei und die Zeilen. Das gilt für Code-Programme und KIs im Terminal.
+- **Ist es ein Chat,** bekommt er den Text selbst. Das gilt auch für Chats im Browser und Modelle auf deinem eigenen Mac.
+
+Das kannst du tun:
+
+- {ai.send}: Macht, was du in den Einstellungen gewählt hast: kopiert, oder kopiert und öffnet das Programm.
+- {ai.copy}: Kopiert die Referenz, zum Beispiel `notizen/treffen.md lines 19-23`. Die Form passt zu deiner KI.
+- {ai.copyText}: Kopiert den Text mit dem Namen der Datei darüber. Das geht in jedem Chat.
+- {ai.open}: Kopiert und öffnet das Programm.
+- {ai.settings}: Wähle eine andere KI.
+
+mdHaus schickt deinen Text nicht selbst irgendwohin. Das machst du, wenn du ihn einfügst.
 
 ## Git und GitHub
 

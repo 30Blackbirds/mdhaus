@@ -77,14 +77,22 @@ mdHaus saves when you ask it to, and not by itself.
 
 ## AI
 
-Hand over a file or some lines to Claude Desktop, Claude Code, ChatGPT, Cursor or another app. Select text first if it is only about some lines.
+Hand over a file or some lines to the AI you use. Select text first if it is only about some lines.
 
-- {ai.send}: does what you have chosen in the settings: copies a reference, or opens the file in the app.
-- {ai.copy}: copies for example `@notes/meeting.md#L19-23`, which you paste into the chat.
-- {ai.open}: opens the file in the app and copies the reference.
-- {ai.settings}: choose which app you use.
+The first time, mdHaus asks which AI you use. Those on your Mac are at the top. If yours is not in the list, choose **{settings.aiOther}**
 
-mdHaus does not send your text anywhere itself. You do that when you paste the reference.
+- **If your AI can read the folder,** it gets a reference to the file and the lines. This is for code editors and AIs in Terminal.
+- **If it is a chat,** it gets the text itself. This is also for chats in the browser and models on your own Mac.
+
+What you can do:
+
+- {ai.send}: does what you have chosen in the settings: copies, or copies and opens the app.
+- {ai.copy}: copies the reference, for example `notes/meeting.md lines 19-23`. The form suits your AI.
+- {ai.copyText}: copies the text with the name of the file on top. It works in every chat.
+- {ai.open}: copies, and opens the app.
+- {ai.settings}: choose another AI.
+
+mdHaus does not send your text anywhere itself. You do that when you paste it.
 
 ## Git and GitHub
 

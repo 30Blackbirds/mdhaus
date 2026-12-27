@@ -5,6 +5,7 @@ export const DOCUMENT_TABS = ["outline", "links", "metadata", "syntax"] as const
 export type DocumentTab = (typeof DOCUMENT_TABS)[number];
 
 export type DialogId =
+  | "chooseAi"
   | "commit"
   | "delete"
   | "diff"

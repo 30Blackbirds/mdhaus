@@ -171,6 +171,26 @@ describe("AppShell", () => {
     );
   });
 
+  it("asks for the AI the first time something is sent, and copies the text for a chat", async () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    answers.installed_ai_apps = ["ollama"];
+    await openFirstFile();
+    press("l", { metaKey: true, shiftKey: true });
+    await vi.waitUntil(() => dialog()?.textContent?.includes("On this Mac") || dialog()?.querySelector("optgroup"));
+    expect(writeText).not.toHaveBeenCalled();
+
+    const select = dialog()!.querySelector("select")!;
+    await vi.waitUntil(() => select.querySelectorAll("optgroup").length === 2);
+    expect(select.querySelector("optgroup option")!.textContent).toContain("Ollama");
+    select.value = "ollama";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    await click("[role=dialog] button", "Choose");
+    await vi.waitUntil(() => writeText.mock.calls.length === 1);
+    expect(writeText.mock.calls[0]![0]).toContain(`${FIRST}:\n\n# ${FIRST}`);
+    expect(dialog()).toBeNull();
+  });
+
   it("does not run shortcuts behind a dialog", async () => {
     await openFirstFile();
     press(",", { metaKey: true });

@@ -90,8 +90,8 @@ commands.allow = ["delete_markdown_path"]
 
 [[permission]]
 identifier = "allow-open-in-app"
-description = "Enables the open_in_app command."
-commands.allow = ["open_in_app"]
+description = "Enables the commands that find and open AI apps."
+commands.allow = ["open_in_app", "installed_ai_apps"]
 
 [[permission]]
 identifier = "allow-close-guard"

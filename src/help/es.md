@@ -77,14 +77,22 @@ mdHaus guarda cuando se lo pides, no por su cuenta.
 
 ## IA
 
-Pasa un archivo o unas líneas a Claude Desktop, Claude Code, ChatGPT, Cursor u otro programa. Selecciona antes el texto si solo se trata de unas líneas.
+Pasa un archivo o unas líneas a la IA que usas. Selecciona antes el texto si solo se trata de unas líneas.
 
-- {ai.send}: hace lo que has elegido en los ajustes: copia una referencia o abre el archivo en el programa.
-- {ai.copy}: copia, por ejemplo, `@notas/reunion.md#L19-23`, que pegas en el chat.
-- {ai.open}: abre el archivo en el programa y copia la referencia.
-- {ai.settings}: elige qué programa usas.
+La primera vez, mdHaus pregunta qué IA usas. Las que están en tu Mac aparecen arriba. Si la tuya no está en la lista, elige **{settings.aiOther}**
 
-mdHaus no envía tu texto a ningún sitio. Eso lo haces tú al pegar la referencia.
+- **Si tu IA puede leer la carpeta,** recibe una referencia al archivo y a las líneas. Es el caso de los programas de código y las IA en Terminal.
+- **Si es un chat,** recibe el propio texto. También los chats en el navegador y los modelos en tu propio Mac.
+
+Esto puedes hacer:
+
+- {ai.send}: hace lo que has elegido en los ajustes: copia, o copia y abre el programa.
+- {ai.copy}: copia la referencia, por ejemplo `notas/reunion.md lines 19-23`. La forma se adapta a tu IA.
+- {ai.copyText}: copia el texto con el nombre del archivo encima. Funciona en cualquier chat.
+- {ai.open}: copia y abre el programa.
+- {ai.settings}: elige otra IA.
+
+mdHaus no envía tu texto a ningún sitio. Eso lo haces tú al pegarlo.
 
 ## Git y GitHub
 

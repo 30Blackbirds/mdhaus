@@ -9,6 +9,14 @@
   config but never runs it.
 - A help page with everything mdHaus can do, in all six languages. Open it from the **Help** menu, the
   question mark at the top, or the command palette.
+- More AIs to send to: Codex, Gemini, Gemini CLI, Kiro, LM Studio, Mistral Vibe, Ollama, opencode, Visual
+  Studio Code, and any chat in the browser. Those on your Mac are at the top of the list.
+- Copy text for AI: copies the file or the selected lines, ready to paste into any chat.
+
+### Changed
+
+- No AI is chosen in advance. mdHaus asks the first time you send something. A choice you have made is kept.
+- A chat such as ChatGPT or Claude Desktop gets the text instead of a reference it cannot read.
 
 ### Fixed
 
