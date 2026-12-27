@@ -423,6 +423,12 @@
           "markdownDescription": "Enables the commands that find and open AI apps."
         },
         {
+          "description": "Enables making the example folder in the app's own data.",
+          "type": "string",
+          "const": "allow-prepare-example",
+          "markdownDescription": "Enables making the example folder in the app's own data."
+        },
+        {
           "description": "Enables the read_docs_config command.",
           "type": "string",
           "const": "allow-read-docs-config",
