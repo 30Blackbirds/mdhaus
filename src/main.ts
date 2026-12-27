@@ -7,6 +7,8 @@ import "./styles/app.scss";
 import "katex/dist/katex.min.css";
 import "./styles/markdown-content.scss";
 import "./styles/vitepress-content.css";
+import "vitepress-plugin-color-preview/style.css";
+import "./styles/color-swatches.css";
 import "./styles/print.scss";
 import { installI18n } from "./i18n";
 

@@ -39,9 +39,16 @@ const SYNTAX: SyntaxItem[] = [
   { id: "task", syntax: "- [ ] " },
   { id: "quote", syntax: "> " },
   { id: "inlineCode", syntax: "`…`", insert: ["`", "`"], inline: true },
+  { id: "color", syntax: "`#…`", insert: ["`#", "`"], inline: true },
   { id: "codeBlock", syntax: "```", insert: ["```\n", "\n```"] },
   { id: "mermaid", syntax: "```mermaid", insert: ["```mermaid\n", "\n```"] },
   { id: "table", syntax: "| |", insert: ["| ", " |  |\n| --- | --- |\n|  |  |"] },
+  { id: "colorPalette", syntax: ":::colors", insert: [":::colors\n#", "\n:::"] },
+  {
+    id: "colorTable",
+    syntax: ":::colors |",
+    insert: [":::colors\n| Color | Token | Purpose |\n| --- | --- | --- |\n| #", " |  |  |\n:::"],
+  },
   { id: "formula", syntax: "$$", insert: ["$$\n", "\n$$"] },
   { id: "divider", syntax: "---", insert: ["---\n", ""] },
   { id: "link", syntax: "[…](…)", insert: ["[", "]()"], inline: true },
@@ -204,7 +211,7 @@ export function findSuggestions(context: CompletionContext, data: SuggestionData
   }
 
   const fence = /^\s*```([\w+#-]*)$/.exec(before);
-  const marker = /^\s*(#{1,3}|--?|\$\$?|\||`)$/.exec(before);
+  const marker = /^\s*(#{1,3}|--?|\$\$?|\||`|:::?)$/.exec(before);
   const slash = /(^|\s)\/([\p{L}\d]*)$/u.exec(before);
   const note = /\[\[([^\][|#]*)$/.exec(before);
   const trigger = note?.[0] ?? slash?.[0].trimStart() ?? fence?.[0].trimStart() ?? marker?.[1];

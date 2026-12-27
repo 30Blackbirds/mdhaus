@@ -27,6 +27,7 @@ Write in the editor. The preview follows while you write, and the two sides scro
 - **Images:** drag an image into the editor. mdHaus puts it next to the file and inserts the link.
 - **Links between notes:** type `[[name]]`, and click the link in the preview to open the note.
 - **Tasks, tables, formulas and diagrams:** the preview shows task lists, tables, formulas with KaTeX and diagrams with Mermaid.
+- **Colors:** a color in code, such as `#3b82f6`, gets a swatch in front of it, and `:::colors` shows a whole palette.
 - {settings.spellcheck}: see spelling mistakes in the editor.
 - {view.syntax}: see the most important markdown next to your text. The link at the bottom opens the full guide.
 

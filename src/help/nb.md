@@ -27,6 +27,7 @@ Skriv i editoren. Forhåndsvisningen oppdateres mens du skriver, og de to sidene
 - **Bilder:** dra et bilde inn i editoren. mdHaus legger det ved siden av filen og setter inn lenken.
 - **Lenker mellom notater:** skriv `[[navn]]`, og klikk på lenken i forhåndsvisningen for å åpne notatet.
 - **Oppgaver, tabeller, formler og diagrammer:** forhåndsvisningen viser oppgavelister, tabeller, formler med KaTeX og diagrammer med Mermaid.
+- **Farger:** en farge i kode, for eksempel `#3b82f6`, får en fargeprikk foran, og `:::colors` viser en hel palett.
 - {settings.spellcheck}: se skrivefeil i editoren.
 - {view.syntax}: se de viktigste tegnene i markdown ved siden av teksten. Lenken nederst åpner hele veiledningen.
 

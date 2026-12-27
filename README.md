@@ -159,6 +159,17 @@ GitHub, commits those files and pushes them. From then on the folder has Pull an
 Pull and push need Git on your Mac. In repositories made, fetched or published by mdHaus they use its access to GitHub, marked by
 `mdhaus.github` in the Git settings of the repository. In all others Git uses its own sign-in, as before.
 
+## Colors
+
+A color in inline code gets a swatch in front of it: hex, `rgb()`, `hsl()`, `oklch()`, `oklab()`, color names and
+Tailwind classes such as `bg-blue-500`. Blocks with `:::colors`, `:::colors-strip`, `:::colors-compare` and
+`:::colors-contrast` are shown as palettes and tables, in the preview, in print and in exported HTML. Type `/` or `:::` in the editor to
+insert a color, a palette or a table.
+
+This comes from [vitepress-plugin-color-preview](https://github.com/30Blackbirds/vitepress-plugin-color-preview), so
+a VitePress site with that plugin looks the same in mdHaus. Not shown yet: contrast ratios, tooltips, and swatches in
+fenced code blocks.
+
 ## VitePress
 
 Open the folder that holds `.vitepress`, and mdHaus shows the pages in the order of the site's sidebar. Pages

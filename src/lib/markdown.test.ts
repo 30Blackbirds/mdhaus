@@ -111,3 +111,36 @@ describe("renderMarkdown keeps preview features", () => {
     expect(root.querySelector("a")?.getAttribute("href")).toBe("https://example.com/page");
   });
 });
+
+describe.each([
+  ["a note", null],
+  ["a page of a site", { math: false }],
+])("colors in %s", (_name, site) => {
+  const render = async (markdown: string) =>
+    parse(await renderMarkdown(markdown, { workspaceFiles: [], currentFilePath: null, site }));
+  const colors = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>("[data-color]")].map((swatch) => swatch.style.getPropertyValue("--swatch").trim());
+
+  it("get a swatch in inline code, and other code does not", async () => {
+    const root = await render("Use `#3b82f6` or `bg-red-500`, not `npm test`.");
+    expect(colors(root)).toEqual(["#3b82f6", "#ef4444"]);
+    expect(root.querySelector("code.bg-surface")?.textContent).toBe("npm test");
+  });
+
+  it("are shown as a palette, also with a box around it", async () => {
+    expect(colors(await render("Palette\n\n:::colors\n#ef4444 #22c55e\n:::"))).toEqual(["#ef4444", "#22c55e"]);
+    if (site) {
+      const root = await render(":::: tip\n:::colors\n#ef4444\n:::\n::::");
+      expect(root.querySelector(".docs-box--tip .color-palette")).not.toBeNull();
+    }
+  });
+
+  it("are left as text in a code block", async () => {
+    expect(colors(await render("```css\ncolor: #3b82f6;\n```"))).toEqual([]);
+  });
+
+  it("cannot bring in markup", async () => {
+    const root = await render(':::colors\n"><img/src="x"onerror="alert(1)">\n:::');
+    expect(root.querySelector("img")).toBeNull();
+  });
+});

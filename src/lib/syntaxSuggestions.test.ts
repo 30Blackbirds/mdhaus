@@ -68,16 +68,17 @@ describe("when the list opens", () => {
   });
 
   it("shows all syntax for a slash at the start of a line", () => {
-    expect(labels("Intro\n\n/¦")).toHaveLength(15);
+    expect(labels("Intro\n\n/¦")).toHaveLength(18);
   });
 
   it("filters by what is typed after the slash", () => {
-    expect(labels("/tab¦")).toEqual(["Table"]);
+    expect(labels("/tab¦")).toEqual(["Table", "Color table"]);
+    expect(labels("/color¦")).toEqual(["Color", "Color palette", "Color table"]);
     expect(labels("/code¦")).toEqual(["Inline code", "Code block"]);
   });
 
   it("shows only what fits inside a line for a slash in text", () => {
-    expect(labels("Play it /¦")).toEqual(["Inline code", "Link", "Bold"]);
+    expect(labels("Play it /¦")).toEqual(["Inline code", "Color", "Link", "Bold"]);
   });
 
   it("shows the syntax that starts with the character", () => {
@@ -85,7 +86,8 @@ describe("when the list opens", () => {
     expect(labels("-¦")).toEqual(["Bullet list", "Task", "Divider"]);
     expect(labels("|¦")).toEqual(["Table"]);
     expect(labels("$¦")).toEqual(["Formula"]);
-    expect(labels("`¦")).toEqual(["Inline code", "Code block", "Mermaid diagram"]);
+    expect(labels("`¦")).toEqual(["Inline code", "Color", "Code block", "Mermaid diagram"]);
+    expect(labels(":::¦")).toEqual(["Color palette", "Color table"]);
   });
 
   it("shows notes, first those whose name fits and then those in the folder", () => {
@@ -108,6 +110,9 @@ describe("what is inserted", () => {
   it("puts the caret where the writing goes on", () => {
     expect(choose("/tab¦", "Table")).toBe("| ¦ |  |\n| --- | --- |\n|  |  |");
     expect(choose("-¦", "Task")).toBe("- [ ] ¦");
+    expect(choose("Lights in /col¦ now", "Color")).toBe("Lights in `#¦` now");
+    expect(choose("/col¦", "Color palette")).toBe(":::colors\n#¦\n:::");
+    expect(choose(":::¦", "Color table")).toContain("| #¦ |  |  |\n:::");
     expect(choose("Play it /b¦ now", "Bold")).toBe("Play it **¦** now");
   });
 
