@@ -173,6 +173,8 @@ function onArticleClick(event: MouseEvent) {
   height: 100%;
   min-height: 0;
   padding: 22px 32px 48px;
+  /* Holds hidden parts of the document, which would otherwise make the whole window scroll. */
+  position: relative;
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: var(--color-background);
