@@ -367,6 +367,16 @@ export interface MessageSchema {
     send: string;
     copyReference: string;
     copyReferenceHint: string;
+    copyText: string;
+    none: string;
+    browser: string;
+    browserChat: string;
+    chooseTitle: string;
+    chooseHint: string;
+    placeholder: string;
+    onThisMac: string;
+    others: string;
+    use: string;
     open: string;
     choose: string;
     selection: string;
@@ -410,7 +420,9 @@ export interface MessageSchema {
     aiOtherHint: string;
     aiChooseApp: string;
     aiOnSend: string;
+    aiCopyOnly: string;
     aiOpenApp: string;
+    aiTextNote: string;
     aiExample: string;
     aiExampleNote: string;
     writing: string;
@@ -564,10 +576,11 @@ export interface MessageSchema {
     pushNow: string;
     copied: string;
     copiedReference: string;
+    copiedText: string;
+    openedChat: string;
     copyFailed: string;
     openedInApp: string;
     openedTerminal: string;
     openAppFailed: string;
-    aiApp: string;
   };
 }

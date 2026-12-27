@@ -417,10 +417,10 @@
           "markdownDescription": "Enables the list_markdown_tree command."
         },
         {
-          "description": "Enables the open_in_app command.",
+          "description": "Enables the commands that find and open AI apps.",
           "type": "string",
           "const": "allow-open-in-app",
-          "markdownDescription": "Enables the open_in_app command."
+          "markdownDescription": "Enables the commands that find and open AI apps."
         },
         {
           "description": "Enables the read_docs_config command.",

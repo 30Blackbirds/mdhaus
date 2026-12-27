@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import type { ThemeMode } from "@grundtone/core";
 import { GTBadge, GTButton, GTSelect, GTToggle, useTheme } from "@grundtone/vue";
+import type { AiAppChoice } from "../composables/useAiApp";
 import { useCommands } from "../composables/useCommands";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import type { Github } from "../composables/useGithub";
 import { useI18n } from "../i18n/useI18n";
 import { SUPPORTED_LOCALES, type Locale } from "../i18n/types";
-import { AI_APPS, type AiAppId } from "../lib/aiReference";
+import type { AiAppId } from "../lib/aiReference";
 import type { AppPreferences } from "../types/preferences";
 import { THEME_MODES } from "../types/theme";
 import AppDialog from "./AppDialog.vue";
@@ -15,12 +16,9 @@ import GithubSettings from "./GithubSettings.vue";
 import SegmentedControl from "./SegmentedControl.vue";
 
 const props = defineProps<{
-  /** Name of the chosen AI app, also when it was picked by the user. */
-  aiAppName: string;
+  ai: AiAppChoice;
   /** What a reference to the open file looks like. */
   exampleReference: string;
-  /** Resolves when the choice is made or cancelled. */
-  chooseAiApp: (id: AiAppId) => Promise<void>;
   github: Github;
 }>();
 
@@ -47,19 +45,18 @@ const themes = computed(() => THEME_MODES.map((value) => ({ value, label: t(`the
 const languages = computed(() =>
   SUPPORTED_LOCALES.map((value) => ({ value, label: t(`languages.${value}`) })),
 );
-const aiApps = computed(() =>
-  AI_APPS.map(({ id, name }) => ({ value: id, label: name ?? t("settings.aiOther") })),
-);
+onMounted(props.ai.findInstalled);
+
 // A cancelled choice leaves the select on the wrong app; a new key draws it again.
 const aiSelectKey = ref(0);
 
 async function onAiApp(id: AiAppId) {
-  await props.chooseAiApp(id);
+  await props.ai.choose(id);
   aiSelectKey.value += 1;
 }
 
 const aiModes = computed(() => [
-  { value: "copy" as const, label: t("ai.copyReference") },
+  { value: "copy" as const, label: t("settings.aiCopyOnly") },
   { value: "open" as const, label: t("settings.aiOpenApp") },
 ]);
 </script>
@@ -101,17 +98,18 @@ const aiModes = computed(() => [
         :key="aiSelectKey"
         size="sm"
         :label="t('settings.aiSendTo')"
-        :model-value="preferences.aiApp"
-        :options="aiApps"
+        :model-value="preferences.aiApp ?? ''"
+        :placeholder="t('ai.placeholder')"
+        :options="ai.options.value"
         @update:model-value="onAiApp($event as AiAppId)"
       />
       <div v-if="preferences.aiApp === 'other'" class="settings__row">
-        <span class="mh-hint">{{ t("settings.aiOtherHint", { app: props.aiAppName }) }}</span>
+        <span class="mh-hint">{{ t("settings.aiOtherHint", { app: ai.appName.value }) }}</span>
         <GTButton size="sm" variant="outlined" type="button" @click="onAiApp('other')">
           {{ t("settings.aiChooseApp") }}
         </GTButton>
       </div>
-      <div class="settings__row">
+      <div v-if="ai.canOpen.value" class="settings__row">
         <span>{{ t("settings.aiOnSend", { keys: commands.shortcut("ai.send") }) }}</span>
         <SegmentedControl
           v-model="preferences.aiMode"
@@ -119,7 +117,8 @@ const aiModes = computed(() => [
           :segments="aiModes"
         />
       </div>
-      <p class="mh-hint mh-hint--small">
+      <p v-if="ai.asText.value" class="mh-hint mh-hint--small">{{ t("settings.aiTextNote") }}</p>
+      <p v-else class="mh-hint mh-hint--small">
         {{ t("settings.aiExample") }} <code>{{ exampleReference }}</code>
         <br />{{ t("settings.aiExampleNote") }}
       </p>

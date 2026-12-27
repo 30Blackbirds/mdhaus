@@ -7,7 +7,8 @@ export interface AppPreferences {
   /** Suggest markdown syntax, notes and tags at the caret. */
   suggestSyntax: boolean;
   autoBackup: boolean;
-  aiApp: AiAppId;
+  /** Null until the user has chosen: mdHaus does not favour one. */
+  aiApp: AiAppId | null;
   aiMode: AiMode;
   /** Path of the program picked for "Another app". */
   aiOtherApp: string | null;
@@ -17,7 +18,7 @@ const DEFAULT_PREFERENCES: AppPreferences = {
   spellcheck: true,
   suggestSyntax: true,
   autoBackup: false,
-  aiApp: "claude",
+  aiApp: null,
   aiMode: "copy",
   aiOtherApp: null,
 };

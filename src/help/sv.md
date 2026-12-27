@@ -77,14 +77,22 @@ mdHaus sparar när du ber om det, och inte av sig självt.
 
 ## AI
 
-Ge en fil eller några rader vidare till Claude Desktop, Claude Code, ChatGPT, Cursor eller ett annat program. Markera text först om det bara gäller några rader.
+Ge en fil eller några rader vidare till den AI du använder. Markera text först om det bara gäller några rader.
 
-- {ai.send}: gör det du har valt i inställningarna: kopierar en referens eller öppnar filen i programmet.
-- {ai.copy}: kopierar till exempel `@anteckningar/mote.md#L19-23`, som du klistrar in i chatten.
-- {ai.open}: öppnar filen i programmet och kopierar referensen.
-- {ai.settings}: välj vilket program du använder.
+Första gången frågar mdHaus vilken AI du använder. De som finns på din Mac står överst. Finns din inte i listan väljer du **{settings.aiOther}**
 
-mdHaus skickar inte själv din text någonstans. Det gör du när du klistrar in referensen.
+- **Kan din AI läsa mappen** får den en referens till filen och raderna. Det gäller kodprogram och AI i Terminal.
+- **Är det en chatt** får den själva texten. Det gäller också chattar i webbläsaren och modeller på din egen Mac.
+
+Det här kan du göra:
+
+- {ai.send}: gör det du har valt i inställningarna: kopierar, eller kopierar och öppnar programmet.
+- {ai.copy}: kopierar referensen, till exempel `anteckningar/mote.md lines 19-23`. Formen passar din AI.
+- {ai.copyText}: kopierar texten med filens namn överst. Det fungerar i alla chattar.
+- {ai.open}: kopierar och öppnar programmet.
+- {ai.settings}: välj en annan AI.
+
+mdHaus skickar inte själv din text någonstans. Det gör du när du klistrar in den.
 
 ## Git och GitHub
 

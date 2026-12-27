@@ -46,6 +46,7 @@ import type { MenuSection } from "./ActionMenu.vue";
 import ActivityRail from "./ActivityRail.vue";
 import AppDialog from "./AppDialog.vue";
 import AppWindow from "./AppWindow.vue";
+import ChooseAiModal from "./ChooseAiModal.vue";
 import CommandPalette from "./CommandPalette.vue";
 import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
 import CopyPathButton from "./CopyPathButton.vue";
@@ -153,7 +154,18 @@ const {
 } = useWorkspace({ notify });
 
 const { site, openPageSite } = useDocsSite({ fileTree, workspaceFiles, filePath });
-const ai = useAiApp({ preferences, workspaceRoot, notify });
+const ai = useAiApp({
+  preferences,
+  workspaceRoot,
+  notify,
+  readText: (path) =>
+    (path === filePath.value ? content.value : getCachedContents()[path]) ??
+    invoke<{ content: string }>("read_markdown_file", { path }).then((file) => file.content),
+  askForApp: (goOn) => {
+    afterAiChoice = goOn;
+    openDialog("chooseAi");
+  },
+});
 const github = useGithub({ notify });
 
 // --- What is on screen
@@ -522,6 +534,14 @@ async function confirmNewFolder(name: string) {
   }
 }
 
+/** What the user was about to do when they had to choose an AI first. */
+let afterAiChoice: () => unknown = () => undefined;
+
+function aiChosen() {
+  closeDialog();
+  return afterAiChoice();
+}
+
 /** What the user was about to do when they had to connect first. */
 type GithubGoal = "settings" | "newDocs" | "openFromGithub" | "publishFolder";
 const githubGoal = ref<GithubGoal>("settings");
@@ -691,6 +711,7 @@ const commands = createCommands({
   documentPanelOpen: showDocumentPanel,
   syntaxOpen,
   aiAppName: ai.appName,
+  aiCanOpen: ai.canOpen,
   spellcheck: toRef(preferences, "spellcheck"),
   suggestSyntax: toRef(preferences, "suggestSyntax"),
   autoBackup: toRef(preferences, "autoBackup"),
@@ -705,6 +726,7 @@ const commands = createCommands({
   copyFullPath: withFile((path) => ai.copyPath(path, true)),
   sendToAi: withFile((path) => ai.send(path, selection.value)),
   copyAiReference: withFile((path) => ai.copyReference(path, selection.value)),
+  copyAiText: withFile((path) => ai.copyText(path, selection.value)),
   openInAiApp: withFile((path) => ai.openInApp(path, selection.value)),
   openFolder,
   closeFolder,
@@ -943,6 +965,8 @@ onUnmounted(() => {
             v-if="showSelectionToolbar && selection && filePath"
             :lines="selection"
             :reference="ai.referenceTo(filePath, selection)"
+            :as-text="ai.asText.value"
+            :can-open="ai.canOpen.value"
           />
         </div>
 
@@ -1051,12 +1075,12 @@ onUnmounted(() => {
       @close="closeDialog"
       @confirm="confirmRename"
     />
+    <ChooseAiModal v-else-if="dialog === 'chooseAi'" :ai="ai" @close="closeDialog" @chosen="aiChosen" />
     <PdfModal v-else-if="dialog === 'pdf'" @close="closeDialog" @confirm="confirmPdf" />
     <SettingsModal
       v-else-if="dialog === 'settings'"
       v-model:preferences="preferences"
-      :ai-app-name="ai.appName.value"
-      :choose-ai-app="ai.choose"
+      :ai="ai"
       :github="github"
       :example-reference="ai.referenceTo(filePath ?? 'notes/meeting.md', selection ?? { from: 19, to: 23 })"
       @close="closeDialog"

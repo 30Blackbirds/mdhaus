@@ -10,8 +10,8 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
   [VitePress](#vitepress))
 - **Outline, backlinks, metadata and syntax help** for the open document on the right
 - Command palette (⌘K) that finds every function and file, and shortcuts for the common ones
-- **Copy the path of a file, or send a file or selection to an AI app** such as Claude Desktop,
-  Claude Code, ChatGPT or Cursor. The reference looks like `@notes/meeting.md#L19-23`.
+- **Hand a file or selection to the AI you use:** a reference for an AI that can read the folder, the text
+  itself for a chat (see [Sending to an AI](#sending-to-an-ai))
 - Commit, push, pull and compare with the last commit
 - **Suggestions while you write:** type `/` for syntax, `[[` for notes, or three backticks for code languages
 - A lamp on every file: unsaved, saved, or committed
@@ -93,12 +93,25 @@ pnpm tauri icon app-icon.png
 
 Optional: add Apple code-signing secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) for notarized builds without Gatekeeper warnings.
 
-## Sending to an AI app
+## Sending to an AI
 
-Press ⇧⌘L, or choose **Send to …** in the menu of a file. Select text first to include the line
-numbers. Under **Settings** (⌘,) you choose the app, and whether Send only copies the reference or
-also opens the file in the app. Claude Code opens in Terminal in the folder instead. mdHaus sends
-nothing over the network: it copies text and asks macOS to open an app on your Mac.
+Press ⇧⌘L, or choose **Send to …** in the menu of a file. Select text first to send only those lines. The
+first time, mdHaus asks which AI you use; no AI is chosen in advance. Those it finds on your Mac are at the
+top of the list. You can change it under **Settings** (⌘,).
+
+| Your AI | What it gets | Apps |
+| --- | --- | --- |
+| Opens files in a folder | A reference | Cursor, Kiro, Visual Studio Code, or any app you pick |
+| Runs in Terminal | A reference, and Terminal opens in the folder | Claude Code, Codex, Gemini CLI, Mistral Vibe, opencode |
+| Is a chat | The text, with its place on top | ChatGPT, Claude Desktop, Gemini, LM Studio, Ollama, or any chat in the browser |
+
+The reference is written the way the AI reads it: `@notes/meeting.md#L19-23`, `@notes/meeting.md lines 19-23`
+or `notes/meeting.md lines 19-23`. **Copy text for AI** in the command palette always copies the text.
+
+Under **Settings** you also choose whether Send only copies, or opens the app too. mdHaus sends nothing over
+the network: it copies text and asks macOS to open an app on your Mac.
+
+To add an AI, add it to `src/lib/aiReference.ts` and to the allow-list in `src-tauri/src/ai_apps.rs`.
 
 ## GitHub
 

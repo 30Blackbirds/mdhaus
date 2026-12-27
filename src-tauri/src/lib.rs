@@ -254,6 +254,12 @@ fn open_in_app(app_id: String, path: String, picked_app: Option<String>) -> Resu
     ai_apps::open_in_app(&app_id, &path, picked_app.as_deref())
 }
 
+/// The AI apps mdHaus knows that are on this Mac.
+#[tauri::command]
+fn installed_ai_apps() -> Vec<&'static str> {
+    ai_apps::installed()
+}
+
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let new_file_item = MenuItem::with_id(app, "new_file", "New File…", true, Some("CmdOrCtrl+N"))?;
     let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
@@ -424,6 +430,7 @@ pub fn run() {
             stop_workspace_watch,
             notify_file_saved,
             open_in_app,
+            installed_ai_apps,
             github::github_start_login,
             github::github_wait_for_login,
             github::github_cancel_login,

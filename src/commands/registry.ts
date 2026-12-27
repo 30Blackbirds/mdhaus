@@ -27,6 +27,8 @@ export interface CommandContext {
   documentPanelOpen: State<boolean>;
   syntaxOpen: State<boolean>;
   aiAppName: State<string>;
+  /** False for a chat in the browser: there is no program to open. */
+  aiCanOpen: State<boolean>;
 
   spellcheck: Ref<boolean>;
   suggestSyntax: Ref<boolean>;
@@ -43,6 +45,7 @@ export interface CommandContext {
   copyFullPath: () => unknown;
   sendToAi: () => unknown;
   copyAiReference: () => unknown;
+  copyAiText: () => unknown;
   openInAiApp: () => unknown;
   openFolder: () => unknown;
   closeFolder: () => unknown;
@@ -208,12 +211,20 @@ export function createCommands(ctx: CommandContext): Command[] {
       run: ctx.copyAiReference,
     },
     {
+      id: "ai.copyText",
+      group: "ai",
+      labelKey: "ai.copyText",
+      icon: "copy",
+      enabled: hasFile,
+      run: ctx.copyAiText,
+    },
+    {
       id: "ai.open",
       group: "ai",
       labelKey: "ai.open",
       labelParams: aiApp,
       icon: "external-link",
-      enabled: hasFile,
+      enabled: () => hasFile() && ctx.aiCanOpen.value,
       run: ctx.openInAiApp,
     },
     {

@@ -10,7 +10,7 @@ describe("preferences", () => {
       spellcheck: false,
       suggestSyntax: true,
       autoBackup: true,
-      aiApp: "claude",
+      aiApp: null,
       aiMode: "copy",
       aiOtherApp: null,
     });
@@ -18,7 +18,7 @@ describe("preferences", () => {
 
   it("falls back when a stored value is unknown or broken", () => {
     localStorage.setItem(PREFERENCES_STORAGE_KEY, '{"aiApp":"gone","aiMode":7,"aiOtherApp":3}');
-    expect(loadPreferences()).toMatchObject({ aiApp: "claude", aiMode: "copy", aiOtherApp: null });
+    expect(loadPreferences()).toMatchObject({ aiApp: null, aiMode: "copy", aiOtherApp: null });
     localStorage.setItem(PREFERENCES_STORAGE_KEY, "{");
     expect(loadPreferences().spellcheck).toBe(true);
   });
