@@ -27,7 +27,7 @@ const sv: MessageSchema = {
     print: "Skriv ut",
     exportHtml: "Exportera HTML",
     layout: "Layout",
-    instructions: "Guide",
+    instructions: "Hjälp för mdHaus",
     shortcuts: "Kortkommandon",
     language: "Språk",
     theme: "Tema",
@@ -209,8 +209,6 @@ const sv: MessageSchema = {
   modals: {
     close: "Stäng",
     shortcutsTitle: "Tangentbordsgenvägar",
-    instructionsTitle: "Guide",
-    showShortcuts: "Visa tangentbordsgenvägar",
     cancel: "Avbryt",
   },
   unsavedChanges: {
@@ -265,16 +263,6 @@ const sv: MessageSchema = {
     showOutline: "Visa innehåll",
     showBacklinks: "Visa bakåtlänkar",
     showMetadata: "Visa metadata",
-  },
-  instructions: {
-    paletteTitle: "Hitta allt med {keys}",
-    paletteText: "Kommandopaletten känner till alla funktioner och filer. Skriv några bokstäver av det du söker.",
-    leftTitle: "Vänster sida är mappen",
-    leftText: "Filer, Sök, Git och Taggar. Klicka på en aktiv ikon igen för att dölja panelen.",
-    rightTitle: "Höger sida är dokumentet",
-    rightText: "Innehåll, bakåtlänkar, metadata och syntaxhjälp för den öppna filen.",
-    diskTitle: "Liveuppdatering från disk",
-    diskText: "mdHaus följer filerna i mappen. Om ett annat program ändrar en fil där du har osparade ändringar frågar appen vad du vill behålla.",
   },
   stats: {
     wordsZero: "0 ord",

@@ -59,7 +59,7 @@ import NewDocsModal from "./NewDocsModal.vue";
 import OpenFromGithubModal from "./OpenFromGithubModal.vue";
 import PublishFolderModal from "./PublishFolderModal.vue";
 import GitPanel from "./GitPanel.vue";
-import InstructionsModal from "./InstructionsModal.vue";
+import HelpModal from "./HelpModal.vue";
 import MarkdownEditor from "./MarkdownEditor.vue";
 import MarkdownGuide from "./MarkdownGuide.vue";
 import MarkdownPreview from "./MarkdownPreview.vue";
@@ -1093,11 +1093,7 @@ onUnmounted(() => {
       @signed-out="connectGithub('publishFolder')"
     />
     <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
-    <InstructionsModal
-      v-else-if="dialog === 'guide'"
-      @close="closeDialog"
-      @show-shortcuts="openDialog('shortcuts')"
-    />
+    <HelpModal v-else-if="dialog === 'guide'" :commands="commands" @close="closeDialog" />
     <AppDialog
       v-else-if="dialog === 'syntaxGuide'"
       :title="t('syntax.title')"

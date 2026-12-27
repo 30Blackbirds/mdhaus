@@ -22,6 +22,7 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
   close without saving, or go back
 - **Optional automatic backup** before each save (see [Backups](#backups))
 - **Multi-language UI** — Danish, Swedish, Norwegian, English, German, Spanish
+- **Help in the app** with everything mdHaus can do, under **Help** in the menu bar
 - Native macOS menus
 - Rust file I/O and filesystem watching via Tauri
 - Grundtone UI components and prose styling
@@ -163,6 +164,12 @@ file, also through constants and functions there. A sidebar that is imported fro
 not read, and you see the folders instead. Not supported yet: live components, `{{ }}`, `[[toc]]`, `<<<`
 includes, line highlighting, `locales` and `rewrites`.
 
+## Help page
+
+The help in the app is in `src/help/`, with one markdown file for each language. Write `{file.save}` for the name
+and shortcut of a command, and `{panels.files}` for a text in the app. A new command must be in all six files, or
+the tests fail.
+
 ## Backups
 
 Turn on **Auto-backup before saving** in **Settings** (⌘,). mdHaus then copies a file to
@@ -181,6 +188,7 @@ mdhaus/
 │   ├── commands/        # Command registry: palette, shortcuts, menus
 │   ├── components/      # AppShell, top bar, panels, editor, preview, dialogs
 │   ├── composables/     # Workspace, shortcuts, Tauri integration
+│   ├── help/            # The help page, one file for each language
 │   ├── lib/             # Markdown renderer, helpers
 │   └── i18n/            # Locales (da, sv, nb, en, de, es)
 └── src-tauri/           # Rust backend (I/O, watch, menu, GitHub sign-in)

@@ -27,7 +27,7 @@ const nb: MessageSchema = {
     print: "Skriv ut",
     exportHtml: "Eksporter HTML",
     layout: "Layout",
-    instructions: "Veiledning",
+    instructions: "Hjelp for mdHaus",
     shortcuts: "Hurtigtaster",
     language: "Språk",
     theme: "Tema",
@@ -209,8 +209,6 @@ const nb: MessageSchema = {
   modals: {
     close: "Lukk",
     shortcutsTitle: "Tastatursnarveier",
-    instructionsTitle: "Veiledning",
-    showShortcuts: "Vis tastatursnarveier",
     cancel: "Avbryt",
   },
   unsavedChanges: {
@@ -265,16 +263,6 @@ const nb: MessageSchema = {
     showOutline: "Vis innhold",
     showBacklinks: "Vis tilbakekoblinger",
     showMetadata: "Vis metadata",
-  },
-  instructions: {
-    paletteTitle: "Finn alt med {keys}",
-    paletteText: "Kommandopaletten kjenner alle funksjoner og filer. Skriv noen bokstaver av det du leter etter.",
-    leftTitle: "Venstre side er mappen",
-    leftText: "Filer, Søk, Git og Tagger. Klikk på et aktivt ikon igjen for å skjule panelet.",
-    rightTitle: "Høyre side er dokumentet",
-    rightText: "Innhold, tilbakekoblinger, metadata og syntakshjelp for den åpne filen.",
-    diskTitle: "Liveoppdatering fra disk",
-    diskText: "mdHaus følger filene i mappen. Hvis et annet program endrer en fil du har ulagrede endringer i, spør appen hva du vil beholde.",
   },
   stats: {
     wordsZero: "0 ord",

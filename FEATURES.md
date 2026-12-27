@@ -109,7 +109,7 @@ Track planned and completed features. Mark done items with `[x]`.
 
 ## Documentation and onboarding
 
-- [x] In-app instructions modal
+- [x] Help page in the app with every function, in all languages
 - [x] README for developers
 - [ ] User guide on website / docs site
 

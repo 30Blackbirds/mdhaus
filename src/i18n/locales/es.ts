@@ -27,7 +27,7 @@ const es: MessageSchema = {
     print: "Imprimir",
     exportHtml: "Exportar HTML",
     layout: "Diseño",
-    instructions: "Guía",
+    instructions: "Ayuda de mdHaus",
     shortcuts: "Atajos de teclado",
     language: "Idioma",
     theme: "Tema",
@@ -209,8 +209,6 @@ const es: MessageSchema = {
   modals: {
     close: "Cerrar",
     shortcutsTitle: "Atajos de teclado",
-    instructionsTitle: "Guía",
-    showShortcuts: "Mostrar atajos de teclado",
     cancel: "Cancelar",
   },
   unsavedChanges: {
@@ -265,16 +263,6 @@ const es: MessageSchema = {
     showOutline: "Mostrar índice",
     showBacklinks: "Mostrar enlaces entrantes",
     showMetadata: "Mostrar metadatos",
-  },
-  instructions: {
-    paletteTitle: "Encuéntralo todo con {keys}",
-    paletteText: "La paleta de comandos conoce cada función y cada archivo. Escribe unas letras de lo que buscas.",
-    leftTitle: "La izquierda es la carpeta",
-    leftText: "Archivos, Buscar, Git y Etiquetas. Haz clic otra vez en un icono activo para ocultar el panel.",
-    rightTitle: "La derecha es el documento",
-    rightText: "Índice, enlaces entrantes, metadatos y ayuda de sintaxis del archivo abierto.",
-    diskTitle: "Actualización en vivo desde el disco",
-    diskText: "mdHaus sigue los archivos de la carpeta. Si otro programa cambia un archivo con cambios sin guardar, la app pregunta qué quieres conservar.",
   },
   stats: {
     wordsZero: "0 palabras",
