@@ -79,8 +79,8 @@ importers:
         specifier: ^13.0.0
         version: 13.0.0
       vitepress-plugin-color-preview:
-        specifier: ^0.5.0
-        version: 0.5.0(marked@15.0.12)
+        specifier: ^0.5.1
+        version: 0.5.1(marked@15.0.12)
       vue:
         specifier: ^3.5.48
         version: 3.5.48(typescript@6.0.3)
@@ -1632,8 +1632,8 @@ packages:
       yaml:
         optional: true
 
-  vitepress-plugin-color-preview@0.5.0:
-    resolution: {integrity: sha512-Z5e1GJ/gX6nSydcSVnOos8f1pXCeF77LZhlg0ls+ChzhiF8GJS/BZTagAH1NbIfNadh6sFvGdczkcZsPtzi+7w==}
+  vitepress-plugin-color-preview@0.5.1:
+    resolution: {integrity: sha512-9nU4R/2b3PM9qeVYnzdE6HMfgGtWH+A84tvZEimlhfBr5ejJr1/8ILq75tJC4He0+16ZAsWVUx7G7gHKS2SkAw==}
     peerDependencies:
       markdown-it: '>=13.0.0'
       marked: '>=15.0.0'
@@ -3361,7 +3361,7 @@ snapshots:
       fsevents: 2.3.3
       sass: 1.101.0
 
-  vitepress-plugin-color-preview@0.5.0(marked@15.0.12):
+  vitepress-plugin-color-preview@0.5.1(marked@15.0.12):
     optionalDependencies:
       marked: 15.0.12
 
