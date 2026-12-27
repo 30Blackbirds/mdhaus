@@ -4,12 +4,38 @@ use crate::git_info::run_git;
 use crate::published_folder::connect;
 use serde::Deserialize;
 use std::fs;
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 
 #[derive(Deserialize)]
 pub struct NewFile {
     path: String,
     content: String,
+}
+
+impl NewFile {
+    #[cfg(test)]
+    pub fn new(path: &str, content: &str) -> Self {
+        Self {
+            path: path.to_string(),
+            content: content.to_string(),
+        }
+    }
+
+    pub fn content(&self) -> &str {
+        &self.content
+    }
+
+    /// Where the file goes. Fails for a path that leads out of the folder.
+    pub fn path_in(&self, folder: &Path) -> Result<PathBuf, String> {
+        let relative = Path::new(&self.path);
+        let inside = relative
+            .components()
+            .all(|part| matches!(part, Component::Normal(_)));
+        if !inside || self.path.is_empty() {
+            return Err(format!("Not a path in the folder: {}", self.path));
+        }
+        Ok(folder.join(relative))
+    }
 }
 
 /// Who the commits are from, when Git on this Mac does not know yet.
@@ -73,14 +99,7 @@ pub fn use_identity(folder: &Path, identity: &Identity) -> Result<(), String> {
 }
 
 fn write_file(folder: &Path, file: &NewFile) -> Result<(), String> {
-    let relative = Path::new(&file.path);
-    let inside = relative
-        .components()
-        .all(|part| matches!(part, Component::Normal(_)));
-    if !inside || file.path.is_empty() {
-        return Err(format!("Not a path in the repository: {}", file.path));
-    }
-    let path = folder.join(relative);
+    let path = file.path_in(folder)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
@@ -94,10 +113,7 @@ mod tests {
     use crate::test_dir::TestDir;
 
     fn file(path: &str) -> NewFile {
-        NewFile {
-            path: path.to_string(),
-            content: "# Riff\n".to_string(),
-        }
+        NewFile::new(path, "# Riff\n")
     }
 
     fn create_in(folder: &Path, remote: &str, files: &[NewFile]) -> Result<(), String> {

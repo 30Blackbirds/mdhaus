@@ -106,6 +106,14 @@ const topBar = () => document.querySelector(".top-bar");
 const documentBar = () => document.querySelector(".document-bar");
 const pressedView = () => document.querySelector(".document-bar [aria-pressed=true]")?.textContent?.trim();
 
+function mount() {
+  document.body.innerHTML = '<div id="app"></div>';
+  app = createApp({ render: () => h(GrundtoneThemeProvider, { mode: "light" }, () => h(AppShell)) });
+  app.provide(GT_ICON_REGISTRY_KEY, pixelIconRegistry);
+  installI18n(app);
+  app.mount("#app");
+}
+
 beforeEach(() => {
   localStorage.clear();
   closed = false;
@@ -114,6 +122,7 @@ beforeEach(() => {
   answers = {};
   sent = {};
   localStorage.setItem("open-mdhaus-locale", "en");
+  localStorage.setItem("open-mdhaus-example-shown", "true");
   disk = Object.fromEntries(NAMES.map((name) => [`${ROOT}/${name}`, `# ${name}\n\nVerse\n`]));
   mockWindows("main");
   mockIPC((command, args) => handle(command, args as Record<string, string>), {
@@ -125,11 +134,7 @@ beforeEach(() => {
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
   }));
-  document.body.innerHTML = '<div id="app"></div>';
-  app = createApp({ render: () => h(GrundtoneThemeProvider, { mode: "light" }, () => h(AppShell)) });
-  app.provide(GT_ICON_REGISTRY_KEY, pixelIconRegistry);
-  installI18n(app);
-  app.mount("#app");
+  mount();
 });
 
 afterEach(() => {
@@ -144,6 +149,42 @@ describe("AppShell", () => {
     await openFirstFile();
     expect(all(".files__file").map((row) => row.textContent)).toHaveLength(2);
     expect(documentBar()!.textContent).toContain(FIRST);
+  });
+
+  it("opens the example the first time, and only then", async () => {
+    app.unmount();
+    localStorage.removeItem("open-mdhaus-example-shown");
+    const front = "/data/examples/Welcome to mdHaus/1 Start here.md";
+    disk = { [front]: "# Start here\n\nVerse\n" };
+    answers.prepare_example = "/data/examples/Welcome to mdHaus";
+    mount();
+    await vi.waitUntil(() => document.querySelector(".cm-content")?.textContent?.includes("Verse"));
+    expect(documentBar()!.textContent).toContain("1 Start here.md");
+    expect(sent.prepare_example![0]).toMatchObject({ name: "Welcome to mdHaus" });
+
+    app.unmount();
+    localStorage.removeItem("open-mdhaus-recent-folders");
+    localStorage.removeItem("open-mdhaus-recent-files");
+    mount();
+    await click(".start button", "Open the example");
+    await vi.waitUntil(() => sent.prepare_example!.length === 2);
+  });
+
+  it("starts as before for someone who has opened a folder", async () => {
+    app.unmount();
+    localStorage.removeItem("open-mdhaus-example-shown");
+    localStorage.setItem("open-mdhaus-recent-folders", JSON.stringify([ROOT]));
+    mount();
+    await vi.waitUntil(() => localStorage.getItem("open-mdhaus-example-shown"));
+    expect(calls).not.toContain("prepare_example");
+    expect(document.body.textContent).toContain("Welcome to mdHaus");
+  });
+
+  it("says why the example could not be opened", async () => {
+    answers.prepare_example = new Error("disk is full");
+    await click(".start button", "Open the example");
+    await vi.waitUntil(() => document.body.textContent!.includes("disk is full"));
+    expect(document.querySelector(".start")).not.toBeNull();
   });
 
   it("asks before it deletes, and names the file of the menu, not the open one", async () => {

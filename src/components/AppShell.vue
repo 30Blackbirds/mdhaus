@@ -24,6 +24,7 @@ import { useWorkspace } from "../composables/useWorkspace";
 import { useI18n } from "../i18n/useI18n";
 import type { LineRange } from "../lib/aiReference";
 import { formatDocumentStats, getDocumentStats } from "../lib/documentStats";
+import { exampleFiles, takeFirstStart } from "../lib/example";
 import type { FileTemplateId } from "../lib/fileTemplates";
 import { findHeadingLineNumber, findHeadingReference } from "../lib/headings";
 import { markdownImageReference, readFileAsBytes, suggestImageDestination } from "../lib/imageDrop";
@@ -79,7 +80,7 @@ import TagsPanel from "./TagsPanel.vue";
 import TopBar from "./TopBar.vue";
 import UnsavedChangesModal from "./UnsavedChangesModal.vue";
 
-const { t, setLocale } = useI18n();
+const { t, locale, setLocale } = useI18n();
 const { setMode } = useTheme();
 const { isDark } = useColorMode();
 const { fontSize, canIncreaseFontSize, canDecreaseFontSize, increaseFontSize, decreaseFontSize } =
@@ -584,6 +585,17 @@ async function repositoryOpened({ folder, isNew }: OpenedRepository) {
   }
 }
 
+async function openExample() {
+  const files = exampleFiles(locale.value, commands, t);
+  try {
+    const folder = await invoke<string>("prepare_example", { name: t("start.title"), files });
+    await openRecentFolder(folder);
+    await openFileFromTree(`${folder}/${files[0]!.path}`);
+  } catch (error) {
+    notify("error", t("start.exampleFailed", { error: String(error) }));
+  }
+}
+
 async function docsRepositoryCreated({ folder, frontPage, pushError }: NewRepository) {
   closeDialog();
   await openRecentFolder(folder);
@@ -731,6 +743,7 @@ const commands = createCommands({
   openFolder,
   closeFolder,
   newDocsRepository: () => openGithubDialog("newDocs"),
+  openExample,
   openFromGithub: () => openGithubDialog("openFromGithub"),
   find: async () => {
     if (visibleLayout.value === "preview") {
@@ -794,6 +807,9 @@ onMounted(async () => {
       }),
     ),
   );
+  if (takeFirstStart()) {
+    await openExample();
+  }
 });
 
 onUnmounted(() => {

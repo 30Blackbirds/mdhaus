@@ -50,6 +50,7 @@ export interface CommandContext {
   openFolder: () => unknown;
   closeFolder: () => unknown;
   newDocsRepository: () => unknown;
+  openExample: () => unknown;
   openFromGithub: () => unknown;
   find: () => unknown;
   setLayout: (layout: PaneLayout) => unknown;
@@ -570,6 +571,13 @@ export function createCommands(ctx: CommandContext): Command[] {
       labelKey: "toolbar.instructions",
       icon: "help-circle",
       run: () => ctx.openDialog("guide"),
+    },
+    {
+      id: "help.example",
+      group: "help",
+      labelKey: "start.example",
+      icon: "book-open",
+      run: ctx.openExample,
     },
     {
       id: "help.shortcuts",

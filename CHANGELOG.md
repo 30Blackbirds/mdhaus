@@ -10,6 +10,8 @@
 - Colors in the preview: a color in inline code, such as `#3b82f6`, gets a swatch in front of it, and `:::colors`
   blocks are shown as palettes and tables. It also works in print and exported HTML. Type `/` in the editor to
   insert them.
+- An example project opens the first time you start mdHaus: six short pages you can change, in all six languages.
+  Find it again on the start page, or as **Open the example** in the command palette.
 - A help page with everything mdHaus can do, in all six languages. Open it from the **Help** menu, the
   question mark at the top, or the command palette.
 - More AIs to send to: Codex, Gemini, Gemini CLI, Kiro, LM Studio, Mistral Vibe, Ollama, opencode, Visual

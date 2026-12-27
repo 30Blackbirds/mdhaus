@@ -64,6 +64,11 @@ description = "Enables the read_docs_config command."
 commands.allow = ["read_docs_config"]
 
 [[permission]]
+identifier = "allow-prepare-example"
+description = "Enables making the example folder in the app's own data."
+commands.allow = ["prepare_example"]
+
+[[permission]]
 identifier = "allow-search-markdown-content"
 description = "Enables the search_markdown_content command."
 commands.allow = ["search_markdown_content"]
