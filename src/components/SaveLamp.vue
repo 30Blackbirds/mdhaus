@@ -29,6 +29,8 @@ const { t } = useI18n();
 
 <style lang="scss">
 .gt-status-lamp.mh-lamp {
+  /* Holds the hidden label. Without it, a long file list makes the whole window scroll. */
+  position: relative;
   flex: none;
   gap: 8px;
   color: inherit;

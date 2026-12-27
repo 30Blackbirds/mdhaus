@@ -30,6 +30,8 @@
     "@grundtone/icons": "^3.12.0",
     "@grundtone/utils": "^3.20.0",
     "@grundtone/vue": "^3.20.0",
+    "@lezer/common": "^1.5.2",
+    "@lezer/javascript": "^1.5.4",
     "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",

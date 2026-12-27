@@ -35,6 +35,7 @@ import {
   ExportHtmlDocumentError,
 } from "../lib/exportHtmlDocument";
 import { PrintDocumentError, printMarkdownDocument } from "../lib/printDocument";
+import type { RenderMarkdownOptions } from "../lib/markdown";
 import { extractHeadings } from "../lib/headings";
 import { findBacklinksForFile, type BacklinkEntry } from "../lib/backlinks";
 import { listWorkspaceTags, type TagEntry } from "../lib/tags";
@@ -959,7 +960,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     }
   }
 
-  async function exportCurrentDocumentToHtml() {
+  async function exportCurrentDocumentToHtml(site: RenderMarkdownOptions["site"] = null) {
     if (!filePath.value || content.value.trim().length === 0) {
       report("info", t("status.exportHtmlEmpty"));
       return;
@@ -987,6 +988,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
         lang: document.documentElement.lang,
         workspaceFiles: workspaceFiles.value,
         currentFilePath: filePath.value,
+        site,
       });
       const saved = await invoke<MarkdownDocument>("write_markdown_file", {
         path: selected,
@@ -1004,7 +1006,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     }
   }
 
-  async function printCurrentDocument() {
+  async function printCurrentDocument(site: RenderMarkdownOptions["site"] = null) {
     if (!filePath.value || content.value.trim().length === 0) {
       report("info", t("status.printEmpty"));
       return;
@@ -1020,6 +1022,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
         lang: document.documentElement.lang,
         workspaceFiles: workspaceFiles.value,
         currentFilePath: filePath.value,
+        site,
       });
       status.value = t("status.printed", { name: docTitle });
     } catch (error) {

@@ -1,19 +1,27 @@
+<script lang="ts">
+/** The pages in the order of the site's sidebar, or the folders on disk. */
+export type FilesView = "site" | "folders";
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { GTIcon } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
-import { buildTreeRows, filterFileTreeByPaths } from "../lib/fileTree";
-import { basename, displayFolder, isInside } from "../lib/paths";
+import { buildTreeRows, filterFileTreeByPaths, foldersAround } from "../lib/fileTree";
+import { basename, displayFolder, relativePath } from "../lib/paths";
 import type { SaveState } from "../lib/saveState";
+import type { DocsSite } from "../lib/vitepress/site";
 import type { FileTreeNode } from "../types/files";
 import type { RecentFileEntry } from "../types/recent";
 import ActionMenu, { type MenuSection } from "./ActionMenu.vue";
 import SaveLamp from "./SaveLamp.vue";
+import SegmentedControl from "./SegmentedControl.vue";
 
 const props = defineProps<{
   workspaceRoot: string;
   fileTree: FileTreeNode[];
+  site: DocsSite | null;
   activePath: string | null;
   loadingPath: string | null;
   saveState: (path: string) => SaveState;
@@ -33,19 +41,29 @@ const emit = defineEmits<{
   "clear-tag": [];
 }>();
 
+/** Null until the user has chosen how to see the files of a VitePress site. */
+const chosenView = defineModel<FilesView | null>("view", { required: true });
+
 const MAX_RECENT = 3;
 
 const { t } = useI18n();
 const commands = useCommands();
 const toggled = ref<Record<string, boolean>>({});
-const menuPath = ref<string | null>(null);
+const menuRow = ref<string | null>(null);
 const list = ref<HTMLElement | null>(null);
 
+const view = computed({
+  get: () => chosenView.value ?? (props.site?.folder === props.workspaceRoot ? "site" : "folders"),
+  set: (value) => (chosenView.value = value),
+});
+const pages = computed(() => (view.value === "site" ? props.site?.pages : null) ?? null);
+const tree = computed(() => pages.value ?? props.fileTree);
 const rows = computed(() =>
   buildTreeRows(
-    props.tagPaths ? filterFileTreeByPaths(props.fileTree, props.tagPaths) : props.fileTree,
+    props.tagPaths ? filterFileTreeByPaths(tree.value, props.tagPaths) : tree.value,
     toggled.value,
-  ),
+    // A sidebar can show the same page twice, so the path alone does not tell the rows apart.
+  ).map((row, index) => ({ ...row, key: `${index}:${row.node.path}` })),
 );
 const legend = computed<SaveState[]>(() =>
   props.hasGit ? ["committed", "uncommitted", "unsaved"] : ["saved", "unsaved"],
@@ -62,22 +80,14 @@ function indent(depth: number, folder: boolean) {
 
 // Open the folders around the active file, so it is always there to see.
 watch(
-  () => props.activePath,
-  async (path) => {
-    if (!path || !isInside(path, props.workspaceRoot)) {
+  [() => props.activePath, () => pages.value !== null],
+  async ([path]) => {
+    if (!path) {
       return;
     }
-    const closed = rows.value.filter(
-      ({ node, expanded }) => node.kind === "dir" && !expanded && isInside(path, node.path),
-    );
-    if (closed.length > 0) {
-      const next = { ...toggled.value };
-      let folder = path.slice(0, path.lastIndexOf("/"));
-      while (isInside(folder, props.workspaceRoot)) {
-        next[folder] = true;
-        folder = folder.slice(0, folder.lastIndexOf("/"));
-      }
-      toggled.value = next;
+    const around = foldersAround(tree.value, path);
+    if (around.length > 0) {
+      toggled.value = { ...toggled.value, ...Object.fromEntries(around.map((folder) => [folder, true])) };
     }
     await nextTick();
     list.value
@@ -109,6 +119,17 @@ watch(
       <GTIcon name="search" size="sm" />{{ t("files.search") }}
     </button>
   </div>
+
+  <SegmentedControl
+    v-if="site?.pages"
+    v-model="view"
+    class="files__view"
+    :label="t('files.view')"
+    :segments="[
+      { value: 'site', label: t('files.viewSite') },
+      { value: 'folders', label: t('files.viewFolders') },
+    ]"
+  />
 
   <div v-if="tag" class="files__filter">
     <GTIcon name="tag" size="sm" />
@@ -149,13 +170,17 @@ watch(
       </template>
     </template>
 
-    <h3 class="mh-section-label">{{ basename(workspaceRoot) }}</h3>
+    <h3 v-if="pages" class="mh-section-label">{{ site?.name }} · VitePress</h3>
+    <h3 v-else class="mh-section-label">{{ basename(workspaceRoot) }}</h3>
+    <p v-if="site?.sidebarUnreadable" class="mh-hint mh-hint--small files__empty">
+      {{ t("files.sidebarUnreadable") }}
+    </p>
     <p v-if="rows.length === 0" class="mh-hint files__empty">
       {{ tag ? t("files.noMatch") : t("files.empty") }}
     </p>
 
     <ul>
-      <li v-for="{ node, depth, expanded, fileCount } in rows" :key="node.path">
+      <li v-for="{ node, depth, expanded, fileCount, key } in rows" :key="key">
         <button
           v-if="node.kind === 'dir'"
           type="button"
@@ -169,11 +194,17 @@ watch(
           <span class="mh-row__detail">{{ fileCount }}</span>
         </button>
 
+        <p v-else-if="node.missing" class="mh-row files__missing" :style="indent(depth, false)" :title="node.path">
+          <GTIcon name="file-text" size="sm" />
+          <span class="mh-row__name">{{ node.name }}</span>
+          <span class="mh-row__detail">{{ t("files.missingPage") }}</span>
+        </p>
+
         <div
           v-else
           class="files__file"
           :data-file-path="node.path"
-          @contextmenu.prevent="menuPath = node.path"
+          @contextmenu.prevent="menuRow = key"
         >
           <button
             type="button"
@@ -185,7 +216,7 @@ watch(
             @click="emit('select', node.path)"
           >
             <GTIcon name="file-text" size="sm" />
-            <span class="mh-row__name" :title="node.name">{{ node.name }}</span>
+            <span class="mh-row__name" :title="relativePath(node.path, workspaceRoot)">{{ node.name }}</span>
             <span v-if="favouritePaths[node.path]" class="files__favourite">{{ t("files.favourite") }}</span>
             <SaveLamp :state="saveState(node.path)" />
           </button>
@@ -193,10 +224,10 @@ watch(
             class="mh-menu--square files__menu"
             align="right"
             :width="230"
-            :open="menuPath === node.path"
-            :sections="menuPath === node.path ? fileActions(node.path) : []"
+            :open="menuRow === key"
+            :sections="menuRow === key ? fileActions(node.path) : []"
             :name="t('files.moreActions', { name: node.name })"
-            @update:open="menuPath = $event ? node.path : null"
+            @update:open="menuRow = $event ? key : null"
           >
             <GTIcon name="more-horizontal" size="sm" :label="t('files.moreActions', { name: node.name })" />
           </ActionMenu>
@@ -239,6 +270,19 @@ watch(
       background: var(--color-background);
       color: var(--color-text-secondary);
     }
+  }
+
+  &__view {
+    padding: 0 10px 8px;
+
+    :deep(.mh-segments__item) {
+      flex: 1;
+    }
+  }
+
+  &__missing {
+    margin: 0;
+    color: var(--color-text-secondary);
   }
 
   &__filter {

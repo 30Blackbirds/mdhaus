@@ -57,6 +57,12 @@ export interface MessageSchema {
     search: string;
     empty: string;
     noMatch: string;
+    view: string;
+    viewSite: string;
+    viewFolders: string;
+    notInSidebar: string;
+    missingPage: string;
+    sidebarUnreadable: string;
     noFolder: string;
     favourite: string;
     favourites: string;
@@ -295,6 +301,7 @@ export interface MessageSchema {
     createFolderFailed: string;
     folderExists: string;
     wikilinkNotFound: string;
+    linkNotFound: string;
     opening: string;
     openedFile: string;
     openFailed: string;

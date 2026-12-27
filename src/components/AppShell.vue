@@ -11,6 +11,7 @@ import { useAiApp } from "../composables/useAiApp";
 import { useColorMode } from "../composables/useColorMode";
 import { provideCommands } from "../composables/useCommands";
 import { useCloseGuard } from "../composables/useCloseGuard";
+import { useDocsSite } from "../composables/useDocsSite";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { useGithub } from "../composables/useGithub";
 import type { NewRepository } from "../composables/useNewDocsRepository";
@@ -27,6 +28,7 @@ import type { FileTemplateId } from "../lib/fileTemplates";
 import { findHeadingLineNumber, findHeadingReference } from "../lib/headings";
 import { markdownImageReference, readFileAsBytes, suggestImageDestination } from "../lib/imageDrop";
 import { basename, relativePath } from "../lib/paths";
+import { isExternalLink, resolveDocumentLink } from "../lib/vitepress/links";
 import { WINDOW } from "../lib/window";
 import { loadPaneLayout, savePaneLayout, type PaneLayout } from "../types/layout";
 import {
@@ -51,7 +53,7 @@ import DiffModal, { type DiffCompareMode } from "./DiffModal.vue";
 import DocumentBar from "./DocumentBar.vue";
 import DocumentPanel from "./DocumentPanel.vue";
 import ExternalChangeModal from "./ExternalChangeModal.vue";
-import FilesPanel from "./FilesPanel.vue";
+import FilesPanel, { type FilesView } from "./FilesPanel.vue";
 import GithubConnectModal from "./GithubConnectModal.vue";
 import NewDocsModal from "./NewDocsModal.vue";
 import OpenFromGithubModal from "./OpenFromGithubModal.vue";
@@ -150,6 +152,7 @@ const {
   workspaceTags,
 } = useWorkspace({ notify });
 
+const { site, openPageSite } = useDocsSite({ fileTree, workspaceFiles, filePath });
 const ai = useAiApp({ preferences, workspaceRoot, notify });
 const github = useGithub({ notify });
 
@@ -164,6 +167,7 @@ const searchRef = ref<InstanceType<typeof SearchPanel> | null>(null);
 
 const layout = ref<PaneLayout>(loadPaneLayout());
 const leftPanel = ref<LeftPanel>("files");
+const filesView = ref<FilesView | null>(null);
 const leftPanelOpen = ref(loadSidebarOpen(FILES_SIDEBAR_OPEN_KEY));
 const documentTab = ref<DocumentTab>("outline");
 const documentPanelOpen = ref(loadSidebarOpen(DOCUMENT_PANEL_OPEN_KEY));
@@ -175,6 +179,7 @@ const paletteOpen = ref(false);
 const selection = ref<LineRange | null>(null);
 
 watch(layout, savePaneLayout);
+watch(workspaceRoot, () => (filesView.value = null));
 watch(leftPanelOpen, (open) => saveSidebarOpen(FILES_SIDEBAR_OPEN_KEY, open));
 watch(documentPanelOpen, (open) => saveSidebarOpen(DOCUMENT_PANEL_OPEN_KEY, open));
 
@@ -450,6 +455,34 @@ async function openWikilink({ path, heading }: { path: string; heading: string |
   }
 }
 
+async function followLink(href: string) {
+  if (isExternalLink(href)) {
+    await openUrl(href).catch(() => linkMissing(href));
+    return;
+  }
+  if (href.startsWith("#")) {
+    const heading = findHeadingReference(content.value, decodeURI(href.slice(1)));
+    if (heading) {
+      goToHeading(heading.id);
+    }
+    return;
+  }
+  const link = resolveDocumentLink(href, {
+    root: openPageSite.value?.root ?? workspaceRoot.value,
+    currentFile: filePath.value,
+    files: workspaceFiles.value,
+  });
+  if (link) {
+    await openWikilink(link);
+  } else {
+    linkMissing(href);
+  }
+}
+
+function linkMissing(link: string) {
+  notify("error", t("status.linkNotFound", { link }));
+}
+
 function wikilinkMissing(name: string) {
   notify("error", t("status.wikilinkNotFound", { name }));
 }
@@ -574,7 +607,7 @@ function confirmDelete() {
 
 function confirmPdf() {
   closeDialog();
-  void printCurrentDocument();
+  void printCurrentDocument(openPageSite.value);
 }
 
 function showDiff() {
@@ -704,8 +737,8 @@ const commands = createCommands({
     return url ? openUrl(url) : undefined;
   },
   publishFolder: () => openGithubDialog("publishFolder"),
-  print: printCurrentDocument,
-  exportHtml: exportCurrentDocumentToHtml,
+  print: () => printCurrentDocument(openPageSite.value),
+  exportHtml: () => exportCurrentDocumentToHtml(openPageSite.value),
   exportToc: exportDocumentToc,
   increaseFontSize,
   decreaseFontSize,
@@ -790,7 +823,9 @@ onUnmounted(() => {
             v-else-if="leftPanel === 'files'"
             :key="workspaceRoot"
             :workspace-root="workspaceRoot"
+            v-model:view="filesView"
             :file-tree="fileTree"
+            :site="site"
             :active-path="filePath"
             :loading-path="loadingPath"
             :save-state="saveStateFor"
@@ -894,10 +929,12 @@ onUnmounted(() => {
                   :source="content"
                   :workspace-files="workspaceFiles"
                   :current-file-path="filePath"
+                  :site="openPageSite"
                   @scroll="onPreviewScroll"
                   @heading-click="goToHeading"
                   @wikilink-click="openWikilink"
                   @wikilink-missing="wikilinkMissing"
+                  @link-click="followLink"
                 />
               </AppWindow>
             </template>

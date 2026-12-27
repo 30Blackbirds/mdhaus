@@ -59,6 +59,11 @@ description = "Enables the list_markdown_tree command."
 commands.allow = ["list_markdown_tree"]
 
 [[permission]]
+identifier = "allow-read-docs-config"
+description = "Enables the read_docs_config command."
+commands.allow = ["read_docs_config"]
+
+[[permission]]
 identifier = "allow-search-markdown-content"
 description = "Enables the search_markdown_content command."
 commands.allow = ["search_markdown_content"]

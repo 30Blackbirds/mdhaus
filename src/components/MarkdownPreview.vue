@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTheme } from "@grundtone/vue";
-import { renderMarkdown } from "../lib/markdown";
+import { renderMarkdown, type RenderMarkdownOptions } from "../lib/markdown";
 import { renderMermaidBlocks } from "../lib/mermaidRender";
 import { getScrollRatio, setScrollRatio } from "../lib/scrollSync";
 import { useI18n } from "../i18n/useI18n";
@@ -10,6 +10,7 @@ const props = defineProps<{
   source: string;
   workspaceFiles: string[];
   currentFilePath: string | null;
+  site: RenderMarkdownOptions["site"];
 }>();
 
 const emit = defineEmits<{
@@ -17,6 +18,7 @@ const emit = defineEmits<{
   "heading-click": [id: string];
   "wikilink-click": [payload: { path: string; heading: string | null }];
   "wikilink-missing": [name: string];
+  "link-click": [href: string];
 }>();
 
 const { t } = useI18n();
@@ -66,6 +68,7 @@ async function refreshPreview() {
     html.value = await renderMarkdown(props.source, {
       workspaceFiles: props.workspaceFiles,
       currentFilePath: props.currentFilePath,
+      site: props.site,
     });
   } finally {
     loading.value = false;
@@ -86,7 +89,7 @@ function onVisualThemeChange() {
 }
 
 watch(
-  () => [props.source, props.workspaceFiles, props.currentFilePath] as const,
+  () => [props.source, props.workspaceFiles, props.currentFilePath, props.site] as const,
   () => {
     void refreshPreview();
   },
@@ -128,6 +131,14 @@ function onArticleClick(event: MouseEvent) {
     return;
   }
 
+  // Followed by the window itself, a link would replace the app and what is not saved.
+  const href = (event.target as HTMLElement).closest("a")?.getAttribute("href");
+  if (href) {
+    event.preventDefault();
+    emit("link-click", href);
+    return;
+  }
+
   const missing = (event.target as HTMLElement).closest(".markdown-wikilink--missing");
   if (missing) {
     emit("wikilink-missing", missing.textContent ?? "");
@@ -162,6 +173,8 @@ function onArticleClick(event: MouseEvent) {
   height: 100%;
   min-height: 0;
   padding: 22px 32px 48px;
+  /* Holds hidden parts of the document, which would otherwise make the whole window scroll. */
+  position: relative;
   overflow: hidden auto;
   overscroll-behavior: contain;
   background: var(--color-background);
@@ -194,6 +207,10 @@ function onArticleClick(event: MouseEvent) {
     margin: 22px 0 8px;
     font-size: 18px;
     line-height: 1.35;
+  }
+
+  :deep(p) {
+    margin: 0 0 12px;
   }
 
   :deep(.mermaid-diagram) {

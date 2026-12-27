@@ -2,6 +2,7 @@ mod ai_apps;
 mod backup;
 mod cloned_repository;
 mod close_guard;
+mod docs_site;
 mod earlier_settings;
 mod git_info;
 mod github;
@@ -408,6 +409,7 @@ pub fn run() {
             create_markdown_folder,
             delete_markdown_path,
             list_markdown_tree,
+            docs_site::read_docs_config,
             search_markdown_content,
             read_workspace_git_info,
             read_workspace_git_changed_paths,

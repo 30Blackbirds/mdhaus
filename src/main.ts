@@ -6,6 +6,7 @@ import App from "./App.vue";
 import "./styles/app.scss";
 import "katex/dist/katex.min.css";
 import "./styles/markdown-content.scss";
+import "./styles/vitepress-content.css";
 import "./styles/print.scss";
 import { installI18n } from "./i18n";
 

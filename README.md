@@ -6,6 +6,8 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 
 - Side-by-side editor and live preview, or one of them alone; drag the divider to resize
 - **Files, search, Git and tags** on the left, one panel at a time
+- **Reads VitePress sites:** pages in the order of the sidebar, boxes, code tabs and links (see
+  [VitePress](#vitepress))
 - **Outline, backlinks, metadata and syntax help** for the open document on the right
 - Command palette (⌘K) that finds every function and file, and shortcuts for the common ones
 - **Copy the path of a file, or send a file or selection to an AI app** such as Claude Desktop,
@@ -142,6 +144,24 @@ GitHub, commits those files and pushes them. From then on the folder has Pull an
 
 Pull and push need Git on your Mac. In repositories made, fetched or published by mdHaus they use its access to GitHub, marked by
 `mdhaus.github` in the Git settings of the repository. In all others Git uses its own sign-in, as before.
+
+## VitePress
+
+Open the folder that holds `.vitepress`, and mdHaus shows the pages in the order of the site's sidebar. Pages
+that are not in the sidebar come last, and a link without a file is marked. Switch to **Folders** to see the
+files as they are on disk; that is also how a site deeper in the open folder starts.
+
+In the preview, in print and in exported HTML, the pages of the site have:
+
+- boxes (`::: tip`, `info`, `warning`, `danger`, `details`) and GitHub alerts (`> [!NOTE]`)
+- code groups as tabs
+- links between pages, with or without `.md`, and headings with their own id (`{#id}`)
+- Vue components as a box with their name, attributes and content; `<script>` and `<style>` are hidden
+
+mdHaus reads `.vitepress/config` as text and never runs it. It understands a sidebar that is written in that
+file, also through constants and functions there. A sidebar that is imported from another file or generated is
+not read, and you see the folders instead. Not supported yet: live components, `{{ }}`, `[[toc]]`, `<<<`
+includes, line highlighting, `locales` and `rewrites`.
 
 ## Backups
 
