@@ -557,9 +557,12 @@ export interface MessageSchema {
     task: string;
     quote: string;
     inlineCode: string;
+    color: string;
     codeBlock: string;
     mermaid: string;
     table: string;
+    colorPalette: string;
+    colorTable: string;
     formula: string;
     divider: string;
     link: string;
