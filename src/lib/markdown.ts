@@ -1,4 +1,5 @@
 import { Marked, Renderer } from "marked";
+import { colorPreviewExtension } from "vitepress-plugin-color-preview/marked";
 import {
   buildDocumentOutline,
   injectSectionAnchors,
@@ -124,9 +125,9 @@ renderer.tablecell = (token) => {
   return `<${tag}${align} class="${cellClass}">${content}</${tag}>`;
 };
 
-const plain = new Marked().setOptions({ gfm: true, breaks: true, renderer });
+const plain = new Marked().setOptions({ gfm: true, breaks: true, renderer }).use(colorPreviewExtension());
 // A website keeps the lines of a paragraph together.
-const site = new Marked().setOptions({ gfm: true, breaks: false, renderer }).use(vitePressSyntax);
+const site = new Marked().setOptions({ gfm: true, breaks: false, renderer }).use(vitePressSyntax, colorPreviewExtension());
 
 export interface RenderMarkdownOptions extends WikilinkRenderContext {
   /** Set for a page of a VitePress site, which is shown as the site shows it. */

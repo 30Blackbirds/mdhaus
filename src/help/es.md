@@ -27,6 +27,7 @@ Escribe en el editor. La vista previa se actualiza mientras escribes, y los dos 
 - **Imágenes:** arrastra una imagen al editor. mdHaus la guarda junto al archivo e inserta el enlace.
 - **Enlaces entre notas:** escribe `[[nombre]]` y haz clic en el enlace de la vista previa para abrir la nota.
 - **Tareas, tablas, fórmulas y diagramas:** la vista previa muestra listas de tareas, tablas, fórmulas con KaTeX y diagramas con Mermaid.
+- **Colores:** un color en código, como `#3b82f6`, lleva una muestra delante, y `:::colors` muestra una paleta completa.
 - {settings.spellcheck}: mira los errores de ortografía en el editor.
 - {view.syntax}: mira lo más importante de markdown junto a tu texto. El enlace de abajo abre la guía completa.
 

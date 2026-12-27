@@ -1,3 +1,5 @@
+import colorPreviewStyles from "vitepress-plugin-color-preview/style.css?raw";
+import colorSwatchStyles from "../styles/color-swatches.css?raw";
 import exportHtmlStyles from "../styles/export-html.css?raw";
 import vitePressStyles from "../styles/vitepress-content.css?raw";
 import { parseFrontMatterDocument } from "./frontMatter";
@@ -48,13 +50,15 @@ export async function buildHtmlDocument(options: {
   const lang = escapeHtml(options.lang ?? "en");
   const escapedTitle = escapeHtml(pageTitle);
 
+  const colorStyles = bodyHtml.includes("--swatch") ? colorPreviewStyles + colorSwatchStyles : "";
+
   return `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapedTitle}</title>
-  <style>${exportHtmlStyles}${options.site ? vitePressStyles : ""}</style>
+  <style>${exportHtmlStyles}${options.site ? vitePressStyles : ""}${colorStyles}</style>
 </head>
 <body>
   <main class="${MARKDOWN_CONTENT_CLASS}" lang="${lang}">

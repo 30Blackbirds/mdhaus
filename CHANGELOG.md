@@ -7,6 +7,8 @@
 - Read a VitePress site in mdHaus. The files are listed in the order of the site's sidebar, boxes such as
   `::: tip` and code tabs look as they do on the site, and Vue components are shown by name. mdHaus reads the
   config but never runs it.
+- Colors in the preview: a color in inline code, such as `#3b82f6`, gets a swatch in front of it, and `:::colors`
+  blocks are shown as palettes and tables. It also works in print and exported HTML.
 - A help page with everything mdHaus can do, in all six languages. Open it from the **Help** menu, the
   question mark at the top, or the command palette.
 - More AIs to send to: Codex, Gemini, Gemini CLI, Kiro, LM Studio, Mistral Vibe, Ollama, opencode, Visual

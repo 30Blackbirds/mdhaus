@@ -27,6 +27,7 @@ Skriv i editorn. Förhandsgranskningen uppdateras medan du skriver, och de två 
 - **Bilder:** dra in en bild i editorn. mdHaus lägger den bredvid filen och infogar länken.
 - **Länkar mellan anteckningar:** skriv `[[namn]]` och klicka på länken i förhandsgranskningen för att öppna anteckningen.
 - **Uppgifter, tabeller, formler och diagram:** förhandsgranskningen visar uppgiftslistor, tabeller, formler med KaTeX och diagram med Mermaid.
+- **Färger:** en färg i kod, till exempel `#3b82f6`, får en färgprick framför, och `:::colors` visar en hel palett.
 - {settings.spellcheck}: se stavfel i editorn.
 - {view.syntax}: se de viktigaste tecknen i markdown bredvid texten. Länken längst ner öppnar hela guiden.
 
