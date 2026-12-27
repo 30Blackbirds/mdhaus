@@ -317,6 +317,7 @@ body,
 
 .gt-modal__dialog--window .gt-modal__title,
 .gt-card--window > .gt-card__titlebar .gt-card__title {
+  max-width: 100%;
   overflow: hidden;
   background: var(--color-surface);
   font-size: 13px;

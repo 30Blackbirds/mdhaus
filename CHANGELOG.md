@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- A long file name no longer runs under the copy button in the title bar of the editor.
+
 ## 0.4.1
 
 ### Changed
