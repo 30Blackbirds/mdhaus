@@ -22,6 +22,7 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
   close without saving, or go back
 - **Optional automatic backup** before each save (see [Backups](#backups))
 - **Multi-language UI** — Danish, Swedish, Norwegian, English, German, Spanish
+- **An example project** that opens the first time, with pages to try things on
 - **Help in the app** with everything mdHaus can do, under **Help** in the menu bar
 - Native macOS menus
 - Rust file I/O and filesystem watching via Tauri
@@ -194,6 +195,13 @@ The help in the app is in `src/help/`, with one markdown file for each language.
 and shortcut of a command, and `{panels.files}` for a text in the app. A new command must be in all six files, or
 the tests fail.
 
+## Example project
+
+The first time mdHaus starts, it opens a folder with six pages to try things on. The text is in `src/example/`, with
+one file for each language, where each `# ` heading starts a page. It uses the same names in braces as the help page.
+The folder is in `~/Library/Application Support/com.30blackbirds.open-mdhaus/examples`. Opening the example again
+adds the pages that are missing and leaves the others alone.
+
 ## Backups
 
 Turn on **Auto-backup before saving** in **Settings** (⌘,). mdHaus then copies a file to
@@ -212,6 +220,7 @@ mdhaus/
 │   ├── commands/        # Command registry: palette, shortcuts, menus
 │   ├── components/      # AppShell, top bar, panels, editor, preview, dialogs
 │   ├── composables/     # Workspace, shortcuts, Tauri integration
+│   ├── example/         # The example project, one file for each language
 │   ├── help/            # The help page, one file for each language
 │   ├── lib/             # Markdown renderer, helpers
 │   └── i18n/            # Locales (da, sv, nb, en, de, es)

@@ -23,6 +23,7 @@
     "allow-write-markdown-file",
     "allow-list-markdown-tree",
     "allow-read-docs-config",
+    "allow-prepare-example",
     "allow-search-markdown-content",
     "allow-workspace-watch",
     "allow-rename-markdown-path",

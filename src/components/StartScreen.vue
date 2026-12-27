@@ -56,6 +56,16 @@ function hideSteps() {
         </div>
 
         <section>
+          <button type="button" class="mh-row start__folder" @click="commands.run('help.example')">
+            <GTIcon name="book-open" size="sm" />
+            <span class="start__choice">
+              <strong>{{ t("start.example") }}</strong>
+              <span class="mh-hint mh-hint--small">{{ t("start.exampleHint") }}</span>
+            </span>
+          </button>
+        </section>
+
+        <section>
           <h2 class="start__label">
             {{ t("github.title") }}<template v-if="githubLogin"> · {{ githubLogin }}</template>
           </h2>

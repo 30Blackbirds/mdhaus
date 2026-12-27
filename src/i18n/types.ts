@@ -399,6 +399,9 @@ export interface MessageSchema {
     title: string;
     heading: string;
     text: string;
+    example: string;
+    exampleHint: string;
+    exampleFailed: string;
     gettingStarted: string;
     hide: string;
     stepFolder: string;

@@ -4,6 +4,7 @@ mod cloned_repository;
 mod close_guard;
 mod docs_site;
 mod earlier_settings;
+mod example_folder;
 mod git_info;
 mod github;
 mod new_repository;
@@ -416,6 +417,7 @@ pub fn run() {
             delete_markdown_path,
             list_markdown_tree,
             docs_site::read_docs_config,
+            example_folder::prepare_example,
             search_markdown_content,
             read_workspace_git_info,
             read_workspace_git_changed_paths,

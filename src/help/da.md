@@ -6,6 +6,7 @@ mdHaus er et program til at skrive og læse markdown. Åbn en mappe på din Mac,
 - {file.open}: åbn en enkelt fil.
 - {folder.newDocs}: opret et repo til dokumentation på GitHub, og begynd at skrive.
 - {folder.openFromGithub}: hent et af dine repos ned på din Mac.
+- {help.example}: kom tilbage til eksemplet fra første start. Dine ændringer er der stadig.
 
 **Venstre side er mappen.** Her finder du {panels.files}, {panels.search}, {panels.git} og {panels.tags}. Klik på et aktivt ikon igen for at skjule panelet.
 
