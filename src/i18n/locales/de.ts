@@ -27,7 +27,7 @@ const de: MessageSchema = {
     print: "Drucken",
     exportHtml: "HTML exportieren",
     layout: "Layout",
-    instructions: "Anleitung",
+    instructions: "mdHaus-Hilfe",
     shortcuts: "Tastenkürzel",
     language: "Sprache",
     theme: "Design",
@@ -209,8 +209,6 @@ const de: MessageSchema = {
   modals: {
     close: "Schließen",
     shortcutsTitle: "Tastenkürzel",
-    instructionsTitle: "Anleitung",
-    showShortcuts: "Tastenkürzel anzeigen",
     cancel: "Abbrechen",
   },
   unsavedChanges: {
@@ -265,16 +263,6 @@ const de: MessageSchema = {
     showOutline: "Inhalt anzeigen",
     showBacklinks: "Rückverweise anzeigen",
     showMetadata: "Metadaten anzeigen",
-  },
-  instructions: {
-    paletteTitle: "Alles finden mit {keys}",
-    paletteText: "Die Befehlspalette kennt jede Funktion und jede Datei. Tippe ein paar Buchstaben von dem, was du suchst.",
-    leftTitle: "Links ist der Ordner",
-    leftText: "Dateien, Suche, Git und Tags. Klicke erneut auf ein aktives Symbol, um die Leiste auszublenden.",
-    rightTitle: "Rechts ist das Dokument",
-    rightText: "Inhalt, Rückverweise, Metadaten und Syntaxhilfe für die geöffnete Datei.",
-    diskTitle: "Live-Aktualisierung von der Festplatte",
-    diskText: "mdHaus beobachtet die Dateien im Ordner. Ändert ein anderes Programm eine Datei mit ungespeicherten Änderungen, fragt die App, was du behalten willst.",
   },
   stats: {
     wordsZero: "0 Wörter",

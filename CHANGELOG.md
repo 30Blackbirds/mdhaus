@@ -7,6 +7,8 @@
 - Read a VitePress site in mdHaus. The files are listed in the order of the site's sidebar, boxes such as
   `::: tip` and code tabs look as they do on the site, and Vue components are shown by name. mdHaus reads the
   config but never runs it.
+- A help page with everything mdHaus can do, in all six languages. Open it from the **Help** menu, the
+  question mark at the top, or the command palette.
 
 ### Fixed
 

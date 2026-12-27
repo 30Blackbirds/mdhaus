@@ -161,6 +161,16 @@ describe("AppShell", () => {
     expect(Object.keys(disk)).toEqual([`${ROOT}/${FIRST}`]);
   });
 
+  it("opens the help from the native menu, and shows the topic that is chosen", async () => {
+    await emit("menu-instructions");
+    await vi.waitUntil(() => document.querySelector(".help__page .markdown-content li"));
+    document.querySelectorAll<HTMLElement>(".help__topics button")[2]!.click();
+    await vi.waitUntil(() => document.querySelector(".help__page")!.textContent!.includes(".gitignore"));
+    expect(document.querySelector(".help__topics [aria-current]")!.textContent).toContain(
+      document.querySelector(".help__page h3")!.textContent,
+    );
+  });
+
   it("does not run shortcuts behind a dialog", async () => {
     await openFirstFile();
     press(",", { metaKey: true });

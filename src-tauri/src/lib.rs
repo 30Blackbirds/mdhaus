@@ -296,7 +296,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         Some("CmdOrCtrl+\\"),
     )?;
     let instructions_item =
-        MenuItem::with_id(app, "instructions", "Instructions…", true, None::<&str>)?;
+        MenuItem::with_id(app, "instructions", "mdHaus Help", true, None::<&str>)?;
 
     let file_menu = Submenu::with_items(
         app,

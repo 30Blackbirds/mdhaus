@@ -5,14 +5,12 @@ import en from "./locales/en";
 import es from "./locales/es";
 import nb from "./locales/nb";
 import sv from "./locales/sv";
-import { shortcutText } from "../lib/shortcutText";
 import {
   DEFAULT_LOCALE,
   LOCALE_STORAGE_KEY,
   SUPPORTED_LOCALES,
   type Locale,
   type MessageSchema,
-  type InstructionSection,
 } from "./types";
 
 export const messages: Record<Locale, MessageSchema> = { da, sv, nb, en, de, es };
@@ -61,7 +59,6 @@ export interface I18nContext {
   setLocale: (next: Locale) => void;
   /** Spoken names of the arrow keys, for GTKbd. */
   keyNames: () => Record<string, string>;
-  instructionSections: () => InstructionSection[];
 }
 
 export const I18N_KEY: InjectionKey<I18nContext> = Symbol("open-mdhaus-i18n");
@@ -97,20 +94,12 @@ function keyNames(): Record<string, string> {
   };
 }
 
-function instructionSections(): InstructionSection[] {
-  return (["palette", "left", "right", "disk"] as const).map((section) => ({
-    title: translate(`instructions.${section}Title`, { keys: shortcutText("mod+k") }),
-    text: translate(`instructions.${section}Text`),
-  }));
-}
-
 export function createI18n(): I18nContext {
   return {
     locale,
     t: translate,
     setLocale,
     keyNames,
-    instructionSections,
   };
 }
 

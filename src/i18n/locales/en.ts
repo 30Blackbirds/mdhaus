@@ -27,7 +27,7 @@ const en: MessageSchema = {
     print: "Print",
     exportHtml: "Export HTML",
     layout: "Layout",
-    instructions: "Guide",
+    instructions: "mdHaus help",
     shortcuts: "Keyboard shortcuts",
     language: "Language",
     theme: "Theme",
@@ -209,8 +209,6 @@ const en: MessageSchema = {
   modals: {
     close: "Close",
     shortcutsTitle: "Keyboard shortcuts",
-    instructionsTitle: "Guide",
-    showShortcuts: "Show keyboard shortcuts",
     cancel: "Cancel",
   },
   unsavedChanges: {
@@ -265,16 +263,6 @@ const en: MessageSchema = {
     showOutline: "Show outline",
     showBacklinks: "Show backlinks",
     showMetadata: "Show metadata",
-  },
-  instructions: {
-    paletteTitle: "Find everything with {keys}",
-    paletteText: "The command palette knows every function and every file. Type a few letters of what you are looking for.",
-    leftTitle: "The left side is the folder",
-    leftText: "Files, Search, Git and Tags. Click an active icon again to hide the panel.",
-    rightTitle: "The right side is the document",
-    rightText: "Outline, backlinks, metadata and syntax help for the open file.",
-    diskTitle: "Live updates from disk",
-    diskText: "mdHaus follows the files in the folder. If another program changes a file you have unsaved changes in, the app asks what to keep.",
   },
   stats: {
     wordsZero: "0 words",

@@ -6,11 +6,6 @@ export const DEFAULT_LOCALE: Locale = "en";
 
 export const LOCALE_STORAGE_KEY = "open-mdhaus-locale";
 
-export interface InstructionSection {
-  title: string;
-  text: string;
-}
-
 export interface MessageSchema {
   languages: Record<Locale, string>;
   themes: {
@@ -213,8 +208,6 @@ export interface MessageSchema {
   modals: {
     close: string;
     shortcutsTitle: string;
-    instructionsTitle: string;
-    showShortcuts: string;
     cancel: string;
   };
   unsavedChanges: {
@@ -269,16 +262,6 @@ export interface MessageSchema {
     showOutline: string;
     showBacklinks: string;
     showMetadata: string;
-  };
-  instructions: {
-    paletteTitle: string;
-    paletteText: string;
-    leftTitle: string;
-    leftText: string;
-    rightTitle: string;
-    rightText: string;
-    diskTitle: string;
-    diskText: string;
   };
   stats: {
     wordsZero: string;
