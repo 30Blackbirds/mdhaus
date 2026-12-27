@@ -147,6 +147,12 @@ pub fn start_workspace_watch(
                         continue;
                     }
 
+                    // The order of the pages may be new.
+                    if crate::docs_site::is_docs_config(path) {
+                        tree_changed = true;
+                        continue;
+                    }
+
                     if !is_markdown_file(path) {
                         continue;
                     }

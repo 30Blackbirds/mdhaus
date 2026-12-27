@@ -2,8 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- Read a VitePress site in mdHaus. The files are listed in the order of the site's sidebar, boxes such as
+  `::: tip` and code tabs look as they do on the site, and Vue components are shown by name. mdHaus reads the
+  config but never runs it.
+
 ### Fixed
 
+- A link in the preview opens the file it points to, or your browser. Before, it could replace the whole app
+  window.
+- Paragraphs in the preview have space between them.
+- Comments in code blocks no longer show up as headings in the outline.
 - A long file name no longer runs under the copy button in the title bar of the editor.
 
 ## 0.4.1

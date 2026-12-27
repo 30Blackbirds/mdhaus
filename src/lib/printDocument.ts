@@ -1,4 +1,4 @@
-import { renderMarkdown } from "./markdown";
+import { renderMarkdown, type RenderMarkdownOptions } from "./markdown";
 import { escapeHtml } from "./sanitizeHtml";
 
 export const PRINT_ROOT_ID = "mdhaus-print-root";
@@ -30,6 +30,7 @@ export async function printMarkdownDocument(options: {
   lang?: string;
   workspaceFiles?: string[];
   currentFilePath?: string | null;
+  site?: RenderMarkdownOptions["site"];
 }): Promise<void> {
   if (options.markdown.trim().length === 0) {
     throw new PrintDocumentError("empty");
@@ -38,6 +39,7 @@ export async function printMarkdownDocument(options: {
   const bodyHtml = await renderMarkdown(options.markdown, {
     workspaceFiles: options.workspaceFiles ?? [],
     currentFilePath: options.currentFilePath ?? null,
+    site: options.site,
   });
   const lang = escapeHtml(options.lang ?? "en");
   const root = getPrintRoot();

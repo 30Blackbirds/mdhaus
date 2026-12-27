@@ -1,6 +1,7 @@
 import exportHtmlStyles from "../styles/export-html.css?raw";
+import vitePressStyles from "../styles/vitepress-content.css?raw";
 import { parseFrontMatterDocument } from "./frontMatter";
-import { renderMarkdown } from "./markdown";
+import { renderMarkdown, type RenderMarkdownOptions } from "./markdown";
 import { MARKDOWN_CONTENT_CLASS } from "./printDocument";
 import { escapeHtml } from "./sanitizeHtml";
 
@@ -31,6 +32,7 @@ export async function buildHtmlDocument(options: {
   lang?: string;
   workspaceFiles?: string[];
   currentFilePath?: string | null;
+  site?: RenderMarkdownOptions["site"];
 }): Promise<string> {
   if (options.markdown.trim().length === 0) {
     throw new ExportHtmlDocumentError("empty");
@@ -39,6 +41,7 @@ export async function buildHtmlDocument(options: {
   const bodyHtml = await renderMarkdown(options.markdown, {
     workspaceFiles: options.workspaceFiles ?? [],
     currentFilePath: options.currentFilePath ?? null,
+    site: options.site,
   });
   const parsed = parseFrontMatterDocument(options.markdown);
   const pageTitle = parsed.fields.title.trim() || options.title;
@@ -51,7 +54,7 @@ export async function buildHtmlDocument(options: {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapedTitle}</title>
-  <style>${exportHtmlStyles}</style>
+  <style>${exportHtmlStyles}${options.site ? vitePressStyles : ""}</style>
 </head>
 <body>
   <main class="${MARKDOWN_CONTENT_CLASS}" lang="${lang}">

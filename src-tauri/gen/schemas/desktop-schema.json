@@ -423,6 +423,12 @@
           "markdownDescription": "Enables the open_in_app command."
         },
         {
+          "description": "Enables the read_docs_config command.",
+          "type": "string",
+          "const": "allow-read-docs-config",
+          "markdownDescription": "Enables the read_docs_config command."
+        },
+        {
           "description": "Enables the read_file_git_head_content command.",
           "type": "string",
           "const": "allow-read-file-git-head-content",

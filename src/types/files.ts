@@ -3,6 +3,10 @@ export interface FileTreeNode {
   path: string;
   kind: "dir" | "file";
   children: FileTreeNode[];
+  /** A folder that starts closed. */
+  closed?: boolean;
+  /** A page in a sidebar without a file. */
+  missing?: boolean;
 }
 
 export interface MarkdownDocument {

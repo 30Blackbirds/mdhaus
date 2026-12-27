@@ -598,4 +598,61 @@ describe("AppShell", () => {
       expect(document.querySelector(".status-bar")!.textContent).not.toContain("Only on your Mac");
     });
   });
+
+  describe("a VitePress site", () => {
+    const file = (path: string) => ({ name: path.split("/").pop()!, path, kind: "file", children: [] });
+    const config = `export default defineConfig({ themeConfig: { sidebar: [
+      { text: 'Second song', link: '/${SECOND.replace(".md", "")}' },
+      { text: 'First song', link: '/${FIRST.replace(".md", "")}' },
+      { text: 'Lost tape', link: '/lost-tape' },
+    ] } })`;
+    const rows = () => all(".files__list li").map((row) => row.querySelector(".mh-row__name")!.textContent);
+
+    beforeEach(async () => {
+      disk[`${ROOT}/${FIRST}`] =
+        `# One\n\n::: tip\nTune\n:::\n\n[next](/${SECOND.replace(".md", "")}) [gone](/gone) [web](https://example.com/)\n`;
+      disk[`${ROOT}/extra.md`] = "# Extra";
+      answers.list_markdown_tree = [
+        { name: ".vitepress", path: `${ROOT}/.vitepress`, kind: "dir", children: [] },
+        ...Object.keys(disk).map(file),
+      ];
+      answers.read_docs_config = config;
+      await click("main button, .shell button", "Open folder");
+      await vi.waitUntil(() => rows()[0] === "Second song");
+    });
+
+    it("lists the pages as the sidebar does, and the folders on request", async () => {
+      expect(rows()).toEqual(["Second song", "First song", "Lost tape", "Not in the sidebar"]);
+      expect(byText(".files__missing", "Lost tape")!.textContent).toContain("Not found");
+      await click(".mh-segments__item", "Folders");
+      await vi.waitUntil(() => rows().includes(FIRST));
+      expect(rows()).not.toContain("Second song");
+    });
+
+    it("shows a page as the site does, and follows its links", async () => {
+      await click(".files__file .mh-row", "First song");
+      await vi.waitUntil(() => document.querySelector(".docs-box--tip"));
+      await click(".markdown-preview a", "web");
+      await vi.waitUntil(() => opened.length > 0);
+      expect(opened).toEqual(["https://example.com/"]);
+      await click(".markdown-preview a", "gone");
+      await vi.waitUntil(() => document.body.textContent!.includes("Could not open the link: /gone"));
+      await click(".markdown-preview a", "next");
+      await vi.waitUntil(() => documentBar()!.textContent!.includes(SECOND));
+    });
+
+    it("opens the group around the open file", async () => {
+      await click(".files__folder", "Not in the sidebar");
+      await click(".files__file .mh-row", "extra.md");
+      await vi.waitUntil(() => document.querySelector(".mh-row--active .mh-row__name")?.textContent === "extra.md");
+    });
+
+    it("says why it shows the folders when the sidebar is made by code", async () => {
+      answers.read_docs_config = "export default { themeConfig: { sidebar: makeSidebar() } }";
+      answers.list_markdown_tree = [...(answers.list_markdown_tree as object[])];
+      await emit("workspace-tree-changed", { root: ROOT });
+      await vi.waitUntil(() => document.body.textContent!.includes("cannot read the sidebar"));
+      expect(rows()).toContain(FIRST);
+    });
+  });
 });

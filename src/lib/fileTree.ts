@@ -159,6 +159,23 @@ export function nextAvailablePath(root: string, existingPaths: string[], fileNam
   }
 }
 
+/** The folders to open to see a file, outermost first; empty when the file is not in the tree. */
+export function foldersAround(nodes: readonly FileTreeNode[], filePath: string): string[] {
+  for (const node of nodes) {
+    if (node.kind === "file") {
+      continue;
+    }
+    if (node.children.some((child) => child.kind === "file" && child.path === filePath)) {
+      return [node.path];
+    }
+    const inner = foldersAround(node.children, filePath);
+    if (inner.length > 0) {
+      return [node.path, ...inner];
+    }
+  }
+  return [];
+}
+
 export interface TreeRow {
   node: FileTreeNode;
   depth: number;
@@ -179,7 +196,7 @@ export function buildTreeRows(
     if (node.kind === "file") {
       return [{ node, depth, expanded: false, fileCount: 0 }];
     }
-    const expanded = toggled[node.path] ?? depth < DEFAULT_OPEN_DEPTH;
+    const expanded = toggled[node.path] ?? (!node.closed && depth < DEFAULT_OPEN_DEPTH);
     const row = { node, depth, expanded, fileCount: flattenMarkdownFiles(node.children).length };
     return expanded ? [row, ...buildTreeRows(node.children, toggled, depth + 1)] : [row];
   });
