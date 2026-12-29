@@ -1,5 +1,8 @@
+import { applyThemeTokens } from "@grundtone/vue";
 import { renderMarkdown, type RenderMarkdownOptions } from "./markdown";
+import { drawDiagramsForPaper } from "./mermaidRender";
 import { escapeHtml } from "./sanitizeHtml";
+import { APP_THEME } from "./theme";
 
 export const PRINT_ROOT_ID = "mdhaus-print-root";
 export const PRINT_BODY_CLASS = "mdhaus-printing";
@@ -11,6 +14,8 @@ function getPrintRoot(): HTMLDivElement {
     root = document.createElement("div");
     root.id = PRINT_ROOT_ID;
     root.setAttribute("aria-hidden", "true");
+    // Paper is white, so the text is dark on it, also when the app is not.
+    applyThemeTokens({ mode: "light", ...APP_THEME.light }, root);
     document.body.appendChild(root);
   }
 
@@ -36,11 +41,12 @@ export async function printMarkdownDocument(options: {
     throw new PrintDocumentError("empty");
   }
 
-  const bodyHtml = await renderMarkdown(options.markdown, {
+  const rendered = await renderMarkdown(options.markdown, {
     workspaceFiles: options.workspaceFiles ?? [],
     currentFilePath: options.currentFilePath ?? null,
     site: options.site,
   });
+  const bodyHtml = await drawDiagramsForPaper(rendered);
   const lang = escapeHtml(options.lang ?? "en");
   const root = getPrintRoot();
 

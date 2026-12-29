@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+
+- Diagrams are drawn in print, PDF and exported HTML. Before, they were shown as code.
+- Print has dark text on white paper, also when mdHaus is dark. Before, the text was pale and hard to read.
+
 ## 0.5.0
 
 ### Added
