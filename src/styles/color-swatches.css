@@ -30,3 +30,9 @@
 .markdown-content [data-copy]:hover {
   background: none;
 }
+
+/* White text that needs its background on paper too. */
+.markdown-content .cpt-wcag {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
