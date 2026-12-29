@@ -1,4 +1,4 @@
-/* Fits the style sheet of vitepress-plugin-color-preview to the preview, print and exported HTML.
+/* Fits the style sheet of markdown-swatches to the preview, print and exported HTML.
    The fallback colours are for exported HTML, which has no theme. */
 .markdown-content {
   --vp-c-text-1: var(--color-text, #111118);
@@ -29,9 +29,4 @@
 
 .markdown-content [data-copy]:hover {
   background: none;
-}
-
-/* The plugin works out the ratios with a script, which the preview does not run. */
-.markdown-content .color-contrast-table :is(th:nth-child(2), .color-contrast-cell) {
-  display: none;
 }

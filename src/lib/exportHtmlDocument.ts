@@ -1,4 +1,4 @@
-import colorPreviewStyles from "vitepress-plugin-color-preview/style.css?raw";
+import colorPreviewStyles from "markdown-swatches/style.css?raw";
 import colorSwatchStyles from "../styles/color-swatches.css?raw";
 import exportHtmlStyles from "../styles/export-html.css?raw";
 import vitePressStyles from "../styles/vitepress-content.css?raw";

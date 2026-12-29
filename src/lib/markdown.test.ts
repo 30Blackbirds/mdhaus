@@ -135,6 +135,14 @@ describe.each([
     }
   });
 
+  it("are shown in pairs with their contrast", async () => {
+    const root = await render(
+      ":::colors-contrast\n| Foreground | Background | Usage |\n|---|---|---|\n| #ffffff | #2563eb | Title |\n| #999999 | #ffffff | Hint |\n:::",
+    );
+    const ratios = [...root.querySelectorAll(".color-contrast-cell")].map((cell) => cell.textContent);
+    expect(ratios).toEqual(["5.17:1 AA", "2.85:1 Fail"]);
+  });
+
   it("are left as text in a code block", async () => {
     expect(colors(await render("```css\ncolor: #3b82f6;\n```"))).toEqual([]);
   });

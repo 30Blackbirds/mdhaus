@@ -167,9 +167,11 @@ Tailwind classes such as `bg-blue-500`. Blocks with `:::colors`, `:::colors-stri
 `:::colors-contrast` are shown as palettes and tables, in the preview, in print and in exported HTML. Type `/` or `:::` in the editor to
 insert a color, a palette or a table.
 
-This comes from [vitepress-plugin-color-preview](https://github.com/30Blackbirds/vitepress-plugin-color-preview), so
-a VitePress site with that plugin looks the same in mdHaus. Not shown yet: contrast ratios, tooltips, and swatches in
-fenced code blocks.
+`:::colors-contrast` shows how well two colors can be read together: the ratio, and whether it meets WCAG AA or AAA.
+
+This comes from [markdown-swatches](https://github.com/30Blackbirds/markdown-swatches), so a site with that plugin
+looks the same in mdHaus. Not shown yet: tooltips, swatches in fenced code blocks, and the ratio of colors written as
+`var(--name)`.
 
 ## VitePress
 
