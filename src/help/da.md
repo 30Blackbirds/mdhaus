@@ -28,7 +28,7 @@ Skriv i editoren. Preview opdateres, mens du skriver, og de to sider ruller samm
 - **Billeder:** træk et billede ind i editoren. mdHaus lægger det ved siden af filen og indsætter linket.
 - **Links mellem noter:** skriv `[[navn]]`, og klik på linket i preview for at åbne noten.
 - **Opgaver, tabeller, formler og diagrammer:** preview viser opgavelister, tabeller, formler med KaTeX og diagrammer med Mermaid.
-- **Farver:** en farve i kode, f.eks. `#3b82f6`, får en farveprik foran, og `:::colors` viser en hel palet.
+- **Farver:** en farve i kode, f.eks. `#3b82f6`, får en farveprik foran, og `:::colors` viser en hel palet. `:::colors-contrast` viser, om to farver kan læses sammen.
 - {settings.spellcheck}: få stavefejl vist i editoren.
 - {view.syntax}: se de vigtigste tegn i markdown ved siden af teksten. Linket nederst åbner hele vejledningen.
 

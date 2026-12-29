@@ -28,7 +28,7 @@ Schreibe im Editor. Die Vorschau folgt beim Schreiben, und beide Seiten scrollen
 - **Bilder:** Ziehe ein Bild in den Editor. mdHaus legt es neben die Datei und fügt den Link ein.
 - **Links zwischen Notizen:** Tippe `[[name]]` und klicke in der Vorschau auf den Link, um die Notiz zu öffnen.
 - **Aufgaben, Tabellen, Formeln und Diagramme:** Die Vorschau zeigt Aufgabenlisten, Tabellen, Formeln mit KaTeX und Diagramme mit Mermaid.
-- **Farben:** Eine Farbe im Code, z. B. `#3b82f6`, bekommt ein Farbfeld davor, und `:::colors` zeigt eine ganze Palette.
+- **Farben:** Eine Farbe im Code, z. B. `#3b82f6`, bekommt ein Farbfeld davor, und `:::colors` zeigt eine ganze Palette. `:::colors-contrast` zeigt, ob zwei Farben zusammen lesbar sind.
 - {settings.spellcheck}: Sieh Rechtschreibfehler im Editor.
 - {view.syntax}: Sieh die wichtigsten Markdown-Zeichen neben deinem Text. Der Link ganz unten öffnet die vollständige Anleitung.
 

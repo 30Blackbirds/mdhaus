@@ -1,5 +1,5 @@
 import { Marked, Renderer } from "marked";
-import { colorPreviewExtension } from "vitepress-plugin-color-preview/marked";
+import { colorPreviewExtension } from "markdown-swatches/marked";
 import {
   buildDocumentOutline,
   injectSectionAnchors,
