@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0
+
 ### Added
 
 - Read a VitePress site in mdHaus. The files are listed in the order of the site's sidebar, boxes such as
