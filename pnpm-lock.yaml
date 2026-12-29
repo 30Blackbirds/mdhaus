@@ -37,20 +37,20 @@ importers:
         specifier: ^6.44.5
         version: 6.44.5
       '@grundtone/core':
-        specifier: ^3.18.2
-        version: 3.18.2(vue@3.5.48(typescript@6.0.3))
+        specifier: ^3.26.0
+        version: 3.26.0(vue@3.5.48(typescript@6.0.3))
       '@grundtone/design-system':
-        specifier: ^3.20.0
-        version: 3.20.0(vue@3.5.48(typescript@6.0.3))
+        specifier: ^3.30.0
+        version: 3.30.0(vue@3.5.48(typescript@6.0.3))
       '@grundtone/icons':
         specifier: ^3.12.0
         version: 3.12.0
       '@grundtone/utils':
-        specifier: ^3.20.0
-        version: 3.20.0
+        specifier: ^3.23.0
+        version: 3.23.0
       '@grundtone/vue':
-        specifier: ^3.20.0
-        version: 3.20.0(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))(happy-dom@21.0.4)(vue@3.5.48(typescript@6.0.3))
+        specifier: ^3.31.0
+        version: 3.31.0(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))(happy-dom@21.0.4)(vue@3.5.48(typescript@6.0.3))
       '@lezer/common':
         specifier: ^1.5.2
         version: 1.5.2
@@ -396,22 +396,22 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@grundtone/core@3.18.2':
-    resolution: {integrity: sha512-d+fxFvzJc3LFYyPQzRNnTg21SVFICGuBOg1hvnKX6GImmDx8JCvyq+0ormzs3dodhJbPNmDnnREPM19gUJjklw==}
+  '@grundtone/core@3.26.0':
+    resolution: {integrity: sha512-lQP9iMAnNj+E91d1xmrUW8pwU/c43HNMxPSJdEU3KlQoZd0CfVzuB+OE73BJSSmjdPvqyz0HmUX9YrezkXb02g==}
     peerDependencies:
       vue: ^3.5.13
 
-  '@grundtone/design-system@3.20.0':
-    resolution: {integrity: sha512-tBQ0QcPQ4r+XLCqu9uudK8vy2p/xyjfsKlo8Kl8vjwPG+iKVZppndT0MKBIEIlEKb0Q5N7pWZnW6SxusVx9eAQ==}
+  '@grundtone/design-system@3.30.0':
+    resolution: {integrity: sha512-DzPhhZLAyI6PQqvR11TNyJq1OT9qL4YKXrJQV2LH7OhMYaUGHTYDHaEewJLyy4+7BWxBWUmlh6M632G3xRG3Rg==}
 
   '@grundtone/icons@3.12.0':
     resolution: {integrity: sha512-pt+UDFP+D3l3FzQkO5K69qlq6ugkuXD/RQzW3+mxSnClvYBgSNThdtRGBDpD6morulKPUIlynDJHCOSzzwUslQ==}
 
-  '@grundtone/utils@3.20.0':
-    resolution: {integrity: sha512-wByEiXRl3b5cjJioTIgj+Kq4yQAIq8nE+cNfubqBS8urBm2TMhto1+loMMIdaRbt7bQY87L74+8BYfDN8+/0TA==}
+  '@grundtone/utils@3.23.0':
+    resolution: {integrity: sha512-vu7D56RctBsiOCnWd4qYkZ2coKr0zs+0dFKMWpM8HalRFg+eKdcgdYATsKQdq22l7mYGc/3eMZaQUt0UBYHPvA==}
 
-  '@grundtone/vue@3.20.0':
-    resolution: {integrity: sha512-Ct3Wl95mFGVAOJRgTUnLZWJtgHvMPai6FvG4dw8ZH3vfEjB5EwjbGOoVmPrRC8+3WlxbHA8fHK889te0jdl9dQ==}
+  '@grundtone/vue@3.31.0':
+    resolution: {integrity: sha512-oq7m2gaFn67ZKwaxKqG5a5IX4d8zIZiPNC/+WhXLBV+K5Gr7xLtW962RLCb0zhtVcnCSXX6SexVS5WtKFZEoEg==}
     peerDependencies:
       vue: ^3.5.13
 
@@ -1479,8 +1479,8 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
-  prosemirror-changeset@2.5.0:
-    resolution: {integrity: sha512-CdYVroZq6MKkq7levKkGFIfOkU8ZnpOXyX1oUjkTJhbmWM11ikkhFqdKlwZ1rJa8e3FSTHrP9wFUGLTeCdjMew==}
+  prosemirror-changeset@2.5.1:
+    resolution: {integrity: sha512-QsFXLikkQypTLW06j62tH8Yzukw7CbSZJ17CnEuz/9zMDFlCB/riQcXXBHqS6P/ApQ9n91kNcbqd0zjAQFHEkg==}
 
   prosemirror-commands@1.7.3:
     resolution: {integrity: sha512-0qasJJL5b8qa12ofih8FNsEHHGND83CxKHTYqnkyBB0jZXyeoZCnknJW/TjSs9Tv3l5aHWTnCaPeYI8BdpCIJQ==}
@@ -1512,11 +1512,11 @@ packages:
   prosemirror-tables@1.8.5:
     resolution: {integrity: sha512-V/0cDCsHKHe/tfWkeCmthNUcEp1IVO3p6vwN8XtwE9PZQLAZJigbw3QoraAdfJPir4NKJtNvOB8oYGKRl+t0Dw==}
 
-  prosemirror-transform@1.13.1:
-    resolution: {integrity: sha512-51Zo6e7ZdZw6VQh1TS3HMHgEbUWmEDm8bXsytl8ZEIGy2yffhHHd6ztB6RP43KXMC+jWCXuZFqOJurty2A8eFw==}
+  prosemirror-transform@1.14.0:
+    resolution: {integrity: sha512-jlK8a3GCPkk7KsFPR6I5FhSXL7PuwcIskvXXEFYf6GirCaXh7DIfkEO+fVgHSBRLVIIjuEOP7aZjeu/REJNYOA==}
 
-  prosemirror-view@1.45.0:
-    resolution: {integrity: sha512-QjM9xIIls7k/76hKTsXowdUw+YiJLWhSkcjrDIJw6EQre/8zpF1Ni3iRBRqP56nI0QemZNlAECucdqtmeglQ1A==}
+  prosemirror-view@1.46.0:
+    resolution: {integrity: sha512-roml193dTwXi1JHxLjCWSxqrA1WEquhCE3czpXbOYwDOl0GKFXRBOZUq88tB/FxaVodDPukMF5BV62yjjnVisA==}
 
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
@@ -2121,26 +2121,26 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@grundtone/core@3.18.2(vue@3.5.48(typescript@6.0.3))':
+  '@grundtone/core@3.26.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       vue: 3.5.48(typescript@6.0.3)
 
-  '@grundtone/design-system@3.20.0(vue@3.5.48(typescript@6.0.3))':
+  '@grundtone/design-system@3.30.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      '@grundtone/core': 3.18.2(vue@3.5.48(typescript@6.0.3))
+      '@grundtone/core': 3.26.0(vue@3.5.48(typescript@6.0.3))
     transitivePeerDependencies:
       - vue
 
   '@grundtone/icons@3.12.0': {}
 
-  '@grundtone/utils@3.20.0': {}
+  '@grundtone/utils@3.23.0': {}
 
-  '@grundtone/vue@3.20.0(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))(happy-dom@21.0.4)(vue@3.5.48(typescript@6.0.3))':
+  '@grundtone/vue@3.31.0(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))(happy-dom@21.0.4)(vue@3.5.48(typescript@6.0.3))':
     dependencies:
-      '@grundtone/core': 3.18.2(vue@3.5.48(typescript@6.0.3))
-      '@grundtone/design-system': 3.20.0(vue@3.5.48(typescript@6.0.3))
+      '@grundtone/core': 3.26.0(vue@3.5.48(typescript@6.0.3))
+      '@grundtone/design-system': 3.30.0(vue@3.5.48(typescript@6.0.3))
       '@grundtone/icons': 3.12.0
-      '@grundtone/utils': 3.20.0
+      '@grundtone/utils': 3.23.0
       '@tiptap/extension-link': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/extension-placeholder': 3.35.3(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
       '@tiptap/html': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(happy-dom@21.0.4)
@@ -2760,7 +2760,7 @@ snapshots:
 
   '@tiptap/pm@3.35.3':
     dependencies:
-      prosemirror-changeset: 2.5.0
+      prosemirror-changeset: 2.5.1
       prosemirror-commands: 1.7.3
       prosemirror-dropcursor: 1.8.4
       prosemirror-gapcursor: 1.4.1
@@ -2771,8 +2771,8 @@ snapshots:
       prosemirror-schema-list: 1.6.1
       prosemirror-state: 1.4.4
       prosemirror-tables: 1.8.5
-      prosemirror-transform: 1.13.1
-      prosemirror-view: 1.45.0
+      prosemirror-transform: 1.14.0
+      prosemirror-view: 1.46.0
 
   '@tiptap/starter-kit@3.35.3':
     dependencies:
@@ -3190,40 +3190,40 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  prosemirror-changeset@2.5.0:
+  prosemirror-changeset@2.5.1:
     dependencies:
-      prosemirror-transform: 1.13.1
+      prosemirror-transform: 1.14.0
 
   prosemirror-commands@1.7.3:
     dependencies:
       prosemirror-model: 1.26.0
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
+      prosemirror-transform: 1.14.0
 
   prosemirror-dropcursor@1.8.4:
     dependencies:
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
-      prosemirror-view: 1.45.0
+      prosemirror-transform: 1.14.0
+      prosemirror-view: 1.46.0
 
   prosemirror-gapcursor@1.4.1:
     dependencies:
       prosemirror-keymap: 1.2.3
       prosemirror-model: 1.26.0
       prosemirror-state: 1.4.4
-      prosemirror-view: 1.45.0
+      prosemirror-view: 1.46.0
 
   prosemirror-history@1.5.3:
     dependencies:
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
-      prosemirror-view: 1.45.0
+      prosemirror-transform: 1.14.0
+      prosemirror-view: 1.46.0
       rope-sequence: 1.3.4
 
   prosemirror-inputrules@1.7.0:
     dependencies:
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
+      prosemirror-transform: 1.14.0
 
   prosemirror-keymap@1.2.3:
     dependencies:
@@ -3238,31 +3238,31 @@ snapshots:
     dependencies:
       prosemirror-model: 1.26.0
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
+      prosemirror-transform: 1.14.0
 
   prosemirror-state@1.4.4:
     dependencies:
       prosemirror-model: 1.26.0
-      prosemirror-transform: 1.13.1
-      prosemirror-view: 1.45.0
+      prosemirror-transform: 1.14.0
+      prosemirror-view: 1.46.0
 
   prosemirror-tables@1.8.5:
     dependencies:
       prosemirror-keymap: 1.2.3
       prosemirror-model: 1.26.0
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
-      prosemirror-view: 1.45.0
+      prosemirror-transform: 1.14.0
+      prosemirror-view: 1.46.0
 
-  prosemirror-transform@1.13.1:
+  prosemirror-transform@1.14.0:
     dependencies:
       prosemirror-model: 1.26.0
 
-  prosemirror-view@1.45.0:
+  prosemirror-view@1.46.0:
     dependencies:
       prosemirror-model: 1.26.0
       prosemirror-state: 1.4.4
-      prosemirror-transform: 1.13.1
+      prosemirror-transform: 1.14.0
 
   punycode@2.3.1: {}
 
