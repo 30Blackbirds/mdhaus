@@ -28,6 +28,8 @@
 - A link in the preview opens the file it points to, or your browser. Before, it could replace the whole app
   window.
 - Paragraphs in the preview have space between them.
+- The menu of a file near the bottom of the list opens upwards, so all of it can be seen.
+- A double-click on a button that closes a dialog no longer clicks what is under it.
 - A click in the outline no longer pushes the top of the window out of view when the file list is long.
 - Comments in code blocks no longer show up as headings in the outline.
 - A long file name no longer runs under the copy button in the title bar of the editor.
