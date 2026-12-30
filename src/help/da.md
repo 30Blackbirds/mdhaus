@@ -135,8 +135,8 @@ Er mappen et Git-repo, kan du gemme udgaver af filerne og dele dem.
 ## Visning og indstillinger
 
 - {view.layout.split}, {view.layout.editor} og {view.layout.preview}: vælg, hvad du vil se.
-- {view.readOnly}: lås dokumentet, så du ikke ændrer det ved et uheld.
-- {view.focus}: vis kun teksten.
+- {view.readOnly}: vis kun teksten, stor og rolig, uden paneler og knapper. Dokumentet er låst imens. Tryk Esc, når du er færdig.
+- {view.focus}: skriv uden paneler og knapper omkring teksten.
 - {view.leftPanel}: vis eller skjul panelet til venstre.
 - {settings.fontSize.increase} og {settings.fontSize.decrease}: gør teksten i editoren større eller mindre.
 - {settings.open}: vælg tema, sprog, AI-app, stavekontrol og backup.

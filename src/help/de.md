@@ -135,8 +135,8 @@ Ist der Ordner ein Git-Repository, kannst du Versionen der Dateien aufbewahren u
 ## Ansicht und Einstellungen
 
 - {view.layout.split}, {view.layout.editor} und {view.layout.preview}: Wähle, was du sehen willst.
-- {view.readOnly}: Sperre das Dokument, damit du es nicht aus Versehen änderst.
-- {view.focus}: Zeige nur den Text.
+- {view.readOnly}: Zeige nur den Text, groß und ruhig, ohne Bereiche und Schaltflächen. Das Dokument ist solange gesperrt. Drücke Esc, wenn du fertig bist.
+- {view.focus}: Schreibe ohne Bereiche und Schaltflächen um den Text.
 - {view.leftPanel}: Zeige oder verberge die Leiste links.
 - {settings.fontSize.increase} und {settings.fontSize.decrease}: Mache den Text im Editor größer oder kleiner.
 - {settings.open}: Wähle Thema, Sprache, KI-App, Rechtschreibprüfung und Backup.

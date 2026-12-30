@@ -135,8 +135,8 @@ Open a folder with a VitePress site, and read it as documentation instead of loo
 ## View and settings
 
 - {view.layout.split}, {view.layout.editor} and {view.layout.preview}: choose what you want to see.
-- {view.readOnly}: lock the document, so you do not change it by accident.
-- {view.focus}: show only the text.
+- {view.readOnly}: show only the text, large and calm, without panels and buttons. The document is locked meanwhile. Press Esc when you are done.
+- {view.focus}: write without panels and buttons around the text.
 - {view.leftPanel}: show or hide the panel on the left.
 - {settings.fontSize.increase} and {settings.fontSize.decrease}: make the text in the editor larger or smaller.
 - {settings.open}: choose theme, language, AI app, spell check and backup.

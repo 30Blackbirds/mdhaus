@@ -13,6 +13,8 @@
 
 ### Changed
 
+- Reading mode shows nothing but the text, larger and with more air, so there is nothing to distract you. Choose
+  **Read** above the document, and press Esc when you are done.
 - The changes of a file are shown in the window instead of in a dialog. Choose one file after another in the Git
   panel, and press Esc to get back to the document.
 - A deleted file goes to the Trash, so you can bring it back in Finder. Before, it was gone at once.

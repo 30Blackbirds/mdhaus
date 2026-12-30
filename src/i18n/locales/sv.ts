@@ -352,6 +352,7 @@ const sv: MessageSchema = {
     exportMenu: "Skriv ut och exportera",
     search: "Sök eller kör kommando",
     view: "Vy",
+    read: "Läs",
     split: "Delad",
     editor: "Editor",
     preview: "Visning",
@@ -392,9 +393,7 @@ const sv: MessageSchema = {
     lines: "Rad {from}–{to}",
   },
   readMode: {
-    title: "Läsläge.",
-    text: "Dokumentet är låst så att du inte ändrar det av misstag.",
-    edit: "Redigera (Esc)",
+    exit: "Sluta läsa (Esc)",
   },
   focusMode: {
     exit: "Avsluta fokus (Esc)",

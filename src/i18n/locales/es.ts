@@ -352,6 +352,7 @@ const es: MessageSchema = {
     exportMenu: "Imprimir y exportar",
     search: "Buscar o ejecutar comando",
     view: "Vista",
+    read: "Leer",
     split: "Dividida",
     editor: "Editor",
     preview: "Vista previa",
@@ -392,9 +393,7 @@ const es: MessageSchema = {
     lines: "Líneas {from}–{to}",
   },
   readMode: {
-    title: "Modo lectura.",
-    text: "El documento está bloqueado para que no lo cambies sin querer.",
-    edit: "Editar (Esc)",
+    exit: "Terminar de leer (Esc)",
   },
   focusMode: {
     exit: "Salir del enfoque (Esc)",

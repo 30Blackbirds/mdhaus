@@ -135,8 +135,8 @@ mdHaus skickar inte själv din text någonstans. Det gör du när du klistrar in
 ## Visning och inställningar
 
 - {view.layout.split}, {view.layout.editor} och {view.layout.preview}: välj vad du vill se.
-- {view.readOnly}: lås dokumentet så att du inte ändrar det av misstag.
-- {view.focus}: visa bara texten.
+- {view.readOnly}: visa bara texten, stor och lugn, utan paneler och knappar. Dokumentet är låst under tiden. Tryck på Esc när du är klar.
+- {view.focus}: skriv utan paneler och knappar runt texten.
 - {view.leftPanel}: visa eller dölj panelen till vänster.
 - {settings.fontSize.increase} och {settings.fontSize.decrease}: gör texten i editorn större eller mindre.
 - {settings.open}: välj tema, språk, AI-app, stavningskontroll och säkerhetskopiering.

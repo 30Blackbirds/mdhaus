@@ -106,6 +106,14 @@ watch(
 
     <template v-if="activePath">
       <SegmentedControl v-model="layout" :label="t('topBar.view')" :segments="segments" />
+      <button
+        type="button"
+        class="mh-button document-bar__read"
+        :title="commands.hint('view.readOnly')"
+        @click="commands.run('view.readOnly')"
+      >
+        <GTIcon name="book-open" size="sm" />{{ t("topBar.read") }}
+      </button>
       <span class="mh-divider" />
       <GTButton
         size="sm"

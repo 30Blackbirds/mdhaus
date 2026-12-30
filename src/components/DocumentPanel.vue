@@ -13,7 +13,6 @@ const props = defineProps<{
   filePath: string;
   workspaceRoot: string | null;
   source: string;
-  readonly: boolean;
   backlinks: BacklinkEntry[];
   backlinksLoading: boolean;
 }>();
@@ -106,7 +105,6 @@ function title(name: DocumentTab): string {
         v-else-if="tab === 'metadata'"
         :key="filePath"
         :source="source"
-        :readonly="readonly"
         @apply="emit('apply-source', $event)"
       />
 

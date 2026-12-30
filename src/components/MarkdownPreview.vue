@@ -53,6 +53,7 @@ function onPreviewScroll() {
 defineExpose({
   setScrollRatio: applyScrollRatio,
   scrollToHeading,
+  focus: () => previewRef.value?.focus({ preventScroll: true }),
 });
 
 onBeforeUnmount(() => {
@@ -155,7 +156,7 @@ function onArticleClick(event: MouseEvent) {
 </script>
 
 <template>
-  <section ref="previewRef" class="markdown-preview">
+  <section ref="previewRef" class="markdown-preview" tabindex="-1">
     <p v-if="isEmpty" class="placeholder text-secondary">{{ t("preview.empty") }}</p>
     <p v-else-if="loading" class="placeholder text-secondary">{{ t("preview.rendering") }}</p>
     <article
@@ -171,6 +172,7 @@ function onArticleClick(event: MouseEvent) {
 <style scoped lang="scss">
 .markdown-preview {
   height: 100%;
+  outline: none;
   min-height: 0;
   padding: 22px 32px 48px;
   /* Holds hidden parts of the document, which would otherwise make the whole window scroll. */

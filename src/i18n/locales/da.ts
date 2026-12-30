@@ -352,6 +352,7 @@ const da: MessageSchema = {
     exportMenu: "Udskriv og eksporter",
     search: "Søg eller kør kommando",
     view: "Visning",
+    read: "Læs",
     split: "Delt",
     editor: "Editor",
     preview: "Preview",
@@ -392,9 +393,7 @@ const da: MessageSchema = {
     lines: "Linje {from}–{to}",
   },
   readMode: {
-    title: "Læsetilstand.",
-    text: "Dokumentet er låst, så du ikke ændrer det ved et uheld.",
-    edit: "Rediger (Esc)",
+    exit: "Afslut læsning (Esc)",
   },
   focusMode: {
     exit: "Afslut fokus (Esc)",

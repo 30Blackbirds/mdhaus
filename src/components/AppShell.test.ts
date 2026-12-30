@@ -282,6 +282,20 @@ describe("AppShell", () => {
     expect(pressedView()).toBe("Split");
   });
 
+  it("shows nothing but the text while reading, and goes back to where it was", async () => {
+    await openFirstFile();
+    byText(".document-bar button", "Read")!.click();
+    await vi.waitUntil(() => topBar() === null);
+    for (const part of [".document-bar", ".mh-rail", ".shell__left", ".document-panel", ".status-bar"]) {
+      expect(document.querySelector(part), part).toBeNull();
+    }
+    await vi.waitUntil(() => document.activeElement?.classList.contains("markdown-preview"));
+    press("Escape");
+    await vi.waitUntil(() => topBar() !== null);
+    expect(pressedView()).toBe("Split");
+    expect(document.querySelector(".shell__left")).not.toBeNull();
+  });
+
   it("hides a window with its close box, and closes the file with the last one", async () => {
     await openFirstFile();
     const closeBox = (label: string) => document.querySelector<HTMLElement>(`.mh-window [aria-label="${label}"]`);

@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { GTButton, GTConfirmDialog, GTIcon, useTheme } from "@grundtone/vue";
+import { GTButton, GTConfirmDialog, useTheme } from "@grundtone/vue";
 import { createCommands, NATIVE_MENU_COMMANDS } from "../commands/registry";
 import { runCommand } from "../commands/types";
 import { useAiApp } from "../composables/useAiApp";
@@ -215,6 +215,8 @@ const suggestions = computed(() =>
 );
 const hasWorkspace = computed(() => workspaceRoot.value !== null);
 const isEmpty = computed(() => !hasFile.value && !hasWorkspace.value);
+/** Reading and focus mode: the text is all there is on the screen. */
+const textOnly = computed(() => readOnly.value || focusMode.value);
 const visibleLayout = computed<PaneLayout>(() => {
   if (focusMode.value) {
     return "editor";
@@ -226,7 +228,7 @@ const diffPath = ref<string | null>(null);
 const diffMode = ref<DiffCompareMode>("disk");
 const showingDiff = computed(() => diffPath.value !== null && diffPath.value === filePath.value);
 const showDocumentPanel = computed(
-  () => hasFile.value && documentPanelOpen.value && !focusMode.value,
+  () => hasFile.value && documentPanelOpen.value && !textOnly.value,
 );
 const showSelectionToolbar = computed(
   () =>
@@ -307,13 +309,17 @@ function closePane(pane: "editor" | "preview") {
 
 function toggleReadOnly() {
   closeDiff();
-  if (readOnly.value) {
-    // Back to a view with the editor: "edit" must not lead to preview only.
-    setLayout(layout.value === "preview" ? "split" : layout.value);
-    return;
-  }
   focusMode.value = false;
-  readOnly.value = true;
+  readOnly.value = !readOnly.value;
+  if (readOnly.value) {
+    // The arrow keys and the space bar scroll at once.
+    void nextTick(() => previewRef.value?.focus());
+  }
+}
+
+function leaveTextOnly() {
+  readOnly.value = false;
+  focusMode.value = false;
 }
 
 function toggleFocusMode() {
@@ -323,7 +329,7 @@ function toggleFocusMode() {
 }
 
 function showLeftPanel(panel: LeftPanel) {
-  focusMode.value = false;
+  leaveTextOnly();
   leftPanel.value = panel;
   leftPanelOpen.value = true;
   if (panel === "search") {
@@ -332,7 +338,7 @@ function showLeftPanel(panel: LeftPanel) {
 }
 
 function toggleLeftPanel(panel: LeftPanel = leftPanel.value) {
-  if (leftPanelOpen.value && leftPanel.value === panel) {
+  if (leftPanelOpen.value && leftPanel.value === panel && !textOnly.value) {
     leftPanelOpen.value = false;
   } else {
     showLeftPanel(panel);
@@ -340,6 +346,7 @@ function toggleLeftPanel(panel: LeftPanel = leftPanel.value) {
 }
 
 function showDocumentTab(tab: DocumentTab) {
+  leaveTextOnly();
   documentTab.value = tab;
   documentPanelOpen.value = true;
 }
@@ -882,9 +889,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell" :class="{ 'shell--focus': focusMode }">
+  <div class="shell" :class="{ 'shell--focus': focusMode, 'shell--reading': readOnly }">
     <TopBar
-      v-if="!focusMode"
+      v-if="!textOnly"
       :dark="isDark"
       :empty="isEmpty"
       :workspace-root="workspaceRoot"
@@ -895,7 +902,7 @@ onUnmounted(() => {
     />
 
     <DocumentBar
-      v-if="!isEmpty && !focusMode"
+      v-if="!isEmpty && !textOnly"
       :tabs="openTabs"
       :active-path="filePath"
       :save-state="saveStateFor"
@@ -908,7 +915,7 @@ onUnmounted(() => {
     />
 
     <div class="shell__body">
-      <template v-if="!focusMode">
+      <template v-if="!textOnly">
         <ActivityRail
           :active="leftPanelOpen ? leftPanel : null"
           :counts="{ files: unread.size, git: changedFiles.length }"
@@ -985,14 +992,6 @@ onUnmounted(() => {
         />
       </main>
       <main v-else class="shell__main desk">
-        <div v-if="readOnly" class="shell__read-mode">
-          <GTIcon name="eye" size="sm" />
-          <span>
-            <strong>{{ t("readMode.title") }}</strong> {{ t("readMode.text") }}
-          </span>
-          <GTButton size="sm" variant="outlined" @click="toggleReadOnly">{{ t("readMode.edit") }}</GTButton>
-        </div>
-
         <div v-if="!hasFile" class="shell__no-file">
           <h2>{{ t("noDocument.title") }}</h2>
           <p class="mh-hint">{{ t("noDocument.text") }}</p>
@@ -1077,17 +1076,19 @@ onUnmounted(() => {
             {{ t("focusMode.exit") }}
           </GTButton>
         </template>
+        <button v-if="readOnly" type="button" class="mh-button shell__reading-exit" @click="toggleReadOnly">
+          {{ t("readMode.exit") }}
+        </button>
       </main>
 
       <DocumentPanel
-        v-if="filePath && !focusMode"
+        v-if="filePath && !textOnly"
         v-model:tab="documentTab"
         v-model:open="documentPanelOpen"
         class="shell__document-panel"
         :file-path="filePath"
         :workspace-root="workspaceRoot"
         :source="content"
-        :readonly="readOnly"
         :backlinks="backlinks"
         :backlinks-loading="backlinksLoading"
         @go-to-heading="goToHeading"
@@ -1098,7 +1099,7 @@ onUnmounted(() => {
     </div>
 
     <StatusBar
-      v-if="!focusMode"
+      v-if="!textOnly"
       :branch="workspaceGitInfo?.branch ?? null"
       :local-only="canPublishWorkspace"
       :changed-count="changedFiles.length"
@@ -1310,21 +1311,6 @@ onUnmounted(() => {
     margin: 0 auto;
   }
 
-  &__read-mode {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 12px 6px 16px;
-    border-bottom: 1px solid var(--color-border-strong);
-    background: var(--active);
-    font-size: 13px;
-
-    span {
-      flex: 1;
-    }
-  }
-
   &__no-file {
     display: flex;
     flex: 1;
@@ -1345,6 +1331,58 @@ onUnmounted(() => {
     position: absolute;
     right: 18px;
     bottom: 18px;
+  }
+
+  // Nothing but the text: no window around it, and no pattern beside it.
+  &--reading {
+    .desk {
+      background: var(--color-background);
+    }
+
+    .shell__document {
+      padding: 0;
+    }
+
+    .mh-window {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+
+      :deep(> .gt-card__titlebar) {
+        display: none;
+      }
+    }
+
+    :deep(.markdown-preview) {
+      padding: 56px 32px 96px;
+    }
+
+    :deep(.markdown-preview__article) {
+      max-width: 680px;
+
+      // Set on the text itself, as each of these has its own size in the preview.
+      :is(p, li, blockquote, dd) {
+        font-size: 18px;
+        line-height: 1.75;
+      }
+
+      p {
+        margin-bottom: 18px;
+      }
+
+      li > input[type="checkbox"],
+      li > label > input[type="checkbox"] {
+        translate: 0 3px;
+      }
+    }
+  }
+
+  &__reading-exit {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    background: var(--color-background);
+    color: var(--color-text-secondary);
   }
 
   &__focus-stats {

@@ -11,7 +11,6 @@ import {
 
 const props = defineProps<{
   source: string;
-  readonly: boolean;
 }>();
 
 const emit = defineEmits<{ apply: [source: string] }>();
@@ -71,7 +70,6 @@ onUnmounted(() => clearTimeout(timer));
         :type="type"
         class="gt-input gt-input--sm"
         autocomplete="off"
-        :readonly="readonly"
         @input="applySoon"
       />
       <span v-if="field === 'tags'" class="mh-hint mh-hint--small">{{ t("frontMatter.tagsHint") }}</span>
@@ -80,7 +78,7 @@ onUnmounted(() => clearTimeout(timer));
   </form>
   <template v-else>
     <p class="mh-hint metadata__empty">{{ t("frontMatter.emptyHint") }}</p>
-    <GTButton size="sm" variant="outlined" :disabled="readonly" @click="insert">
+    <GTButton size="sm" variant="outlined" @click="insert">
       {{ t("frontMatter.insert") }}
     </GTButton>
   </template>

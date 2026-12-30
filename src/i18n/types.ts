@@ -351,6 +351,7 @@ export interface MessageSchema {
     exportMenu: string;
     search: string;
     view: string;
+    read: string;
     split: string;
     editor: string;
     preview: string;
@@ -391,9 +392,7 @@ export interface MessageSchema {
     lines: string;
   };
   readMode: {
-    title: string;
-    text: string;
-    edit: string;
+    exit: string;
   };
   focusMode: {
     exit: string;

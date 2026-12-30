@@ -135,8 +135,8 @@ Abre una carpeta con un sitio de VitePress y léelo como documentación en vez d
 ## Vista y ajustes
 
 - {view.layout.split}, {view.layout.editor} y {view.layout.preview}: elige qué quieres ver.
-- {view.readOnly}: bloquea el documento para no cambiarlo sin querer.
-- {view.focus}: muestra solo el texto.
+- {view.readOnly}: muestra solo el texto, grande y tranquilo, sin paneles ni botones. Mientras tanto, el documento está bloqueado. Pulsa Esc cuando termines.
+- {view.focus}: escribe sin paneles ni botones alrededor del texto.
 - {view.leftPanel}: muestra u oculta el panel de la izquierda.
 - {settings.fontSize.increase} y {settings.fontSize.decrease}: haz el texto del editor más grande o más pequeño.
 - {settings.open}: elige el tema, el idioma, la app de IA, el corrector y la copia de seguridad.
