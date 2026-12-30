@@ -47,6 +47,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "fileAssociations": [
+      {
+        "ext": ["md", "markdown", "mdx"],
+        "name": "Markdown",
+        "role": "Editor",
+        "rank": "Default"
+      }
+    ],
     "macOS": {
       "signingIdentity": "-"
     },

@@ -114,7 +114,7 @@ function mount() {
   app.mount("#app");
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear();
   closed = false;
   opened = [];
@@ -135,6 +135,8 @@ beforeEach(() => {
     removeEventListener: () => undefined,
   }));
   mount();
+  // The start is over, so a test that starts again is not disturbed by it.
+  await vi.waitUntil(() => calls.includes("take_opened_files"));
 });
 
 afterEach(() => {
@@ -168,6 +170,28 @@ describe("AppShell", () => {
     mount();
     await click(".start button", "Open the example");
     await vi.waitUntil(() => sent.prepare_example!.length === 2);
+  });
+
+  it("opens the files that are chosen in Finder, also when they start mdHaus", async () => {
+    app.unmount();
+    localStorage.removeItem("open-mdhaus-example-shown");
+    const [first, second] = Object.keys(disk) as [string, string];
+    answers.take_opened_files = [first];
+    calls = [];
+    mount();
+    await vi.waitUntil(() => document.querySelector(".cm-content")?.textContent?.includes("Verse"));
+    expect(documentBar()!.textContent).toContain(NAMES[0]);
+    expect(calls).not.toContain("prepare_example");
+
+    answers.take_opened_files = [];
+    press(",", { metaKey: true });
+    await vi.waitUntil(() => dialog());
+    answers.take_opened_files = [second];
+    await emit("files-opened");
+    expect(all(".document-bar__tab")).toHaveLength(1);
+    press("Escape");
+    await vi.waitUntil(() => all(".document-bar__tab").length === 2);
+    expect(document.querySelector(".document-bar [aria-current]")!.textContent).toContain(NAMES[1]);
   });
 
   it("starts as before for someone who has opened a folder", async () => {

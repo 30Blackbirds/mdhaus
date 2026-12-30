@@ -8,6 +8,7 @@ mod example_folder;
 mod git_info;
 mod github;
 mod new_repository;
+mod opened_files;
 mod published_folder;
 mod save;
 mod temp_folder;
@@ -419,6 +420,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(WatcherState::new()))
         .manage(github::GitHub::new())
+        .manage(opened_files::OpenedFiles::default())
         .invoke_handler(tauri::generate_handler![
             read_markdown_file,
             write_binary_file,
@@ -459,6 +461,7 @@ pub fn run() {
             github::github_clone_repository,
             close_guard::set_unsaved_changes,
             close_guard::close_window,
+            opened_files::take_opened_files,
         ])
         .on_window_event(close_guard::on_window_event)
         .setup(|app| {
@@ -498,6 +501,7 @@ pub fn run() {
 
             Ok(())
         })
-        .run(context)
-        .expect("error while running tauri application");
+        .build(context)
+        .expect("error while running tauri application")
+        .run(opened_files::on_run_event);
 }

@@ -3,7 +3,7 @@
 mdHaus es un programa para escribir y leer markdown. Abre una carpeta de tu Mac, escribe en el editor y mira el resultado al lado.
 
 - {folder.open}: elige una carpeta con archivos markdown. Los archivos aparecen a la izquierda.
-- {file.open}: abre un solo archivo.
+- {file.open}: abre un solo archivo. También puedes hacer doble clic en un archivo markdown en el Finder o arrastrarlo a mdHaus en el Dock. Si se abre en otra app, elige **Obtener información** en el Finder y luego mdHaus en **Abrir con**.
 - {folder.newDocs}: crea un repositorio de documentación en GitHub y empieza a escribir.
 - {folder.openFromGithub}: trae uno de tus repositorios a tu Mac.
 - {help.example}: vuelve al ejemplo del primer inicio. Tus cambios se conservan.

@@ -119,6 +119,7 @@ const {
   keepExternalChanges,
   loadingPath,
   openFile,
+  openFileAt,
   openFileFromTree,
   openFolder,
   openNextFile,
@@ -837,11 +838,31 @@ useKeyboardShortcuts(commands, (command) => {
   return blocked || runCommand(command);
 });
 
+/** Opens what was chosen in Finder. Behind a dialog it waits, as the dialog is about the open file. */
+async function openFromFinder(): Promise<boolean> {
+  if (modalOpen.value) {
+    return false;
+  }
+  const paths = await invoke<string[] | null>("take_opened_files").catch(() => null);
+  for (const path of paths ?? []) {
+    closeDiff();
+    await openFileAt(path);
+  }
+  return Boolean(paths?.length);
+}
+
+watch(modalOpen, (open) => {
+  if (!open) {
+    void openFromFinder();
+  }
+});
+
 let menuUnlisteners: UnlistenFn[] = [];
 
 onMounted(async () => {
-  menuUnlisteners = await Promise.all(
-    Object.entries(NATIVE_MENU_COMMANDS).map(([event, id]) =>
+  menuUnlisteners = await Promise.all([
+    listen("files-opened", openFromFinder),
+    ...Object.entries(NATIVE_MENU_COMMANDS).map(([event, id]) =>
       listen(event, () => {
         const command = commands.find((candidate) => candidate.id === id);
         if (command && !modalOpen.value) {
@@ -849,8 +870,8 @@ onMounted(async () => {
         }
       }),
     ),
-  );
-  if (takeFirstStart()) {
+  ]);
+  if (!(await openFromFinder()) && takeFirstStart()) {
     await openExample();
   }
 });

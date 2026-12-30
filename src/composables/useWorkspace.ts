@@ -569,15 +569,20 @@ export function useWorkspace({ notify }: { notify: Notify }) {
       return;
     }
 
+    await openFileAt(selected);
+  }
+
+  /** Opens a file from anywhere on the Mac, as it is on disk now. Unsaved text is kept. */
+  async function openFileAt(path: string) {
     rememberCurrentFile();
-    if (isDirtyPath(selected)) {
-      await openFileFromTree(selected);
+    if (isDirtyPath(path)) {
+      await openFileFromTree(path);
       return;
     }
     status.value = t("status.opening");
 
     try {
-      const doc = await invoke<MarkdownDocument>("read_markdown_file", { path: selected });
+      const doc = await invoke<MarkdownDocument>("read_markdown_file", { path });
       contentCache.set(doc.path, doc.content);
       diskContentByPath.value = { ...diskContentByPath.value, [doc.path]: doc.content };
       bumpCacheRevision();
@@ -1272,6 +1277,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     suggestNewFolderName,
     deleteFile,
     openFile,
+    openFileAt,
     openFileFromTree,
     openFolder,
     openRecentFolder,
