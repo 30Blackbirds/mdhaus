@@ -198,6 +198,7 @@ const nb: MessageSchema = {
     loadingHead: "Henter Git-versjon…",
     noHeadVersion: "Ingen committed versjon funnet for denne filen.",
     title: "Diff: {name}",
+    close: "Tilbake til dokumentet",
   },
   frontMatter: {
     titleLabel: "Tittel",
@@ -351,6 +352,7 @@ const nb: MessageSchema = {
     exportMenu: "Skriv ut og eksporter",
     search: "Søk eller kjør kommando",
     view: "Visning",
+    read: "Les",
     split: "Delt",
     editor: "Editor",
     preview: "Visning",
@@ -391,9 +393,7 @@ const nb: MessageSchema = {
     lines: "Linje {from}–{to}",
   },
   readMode: {
-    title: "Lesemodus.",
-    text: "Dokumentet er låst, så du ikke endrer det ved et uhell.",
-    edit: "Rediger (Esc)",
+    exit: "Avslutt lesing (Esc)",
   },
   focusMode: {
     exit: "Avslutt fokus (Esc)",

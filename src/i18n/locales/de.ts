@@ -198,6 +198,7 @@ const de: MessageSchema = {
     loadingHead: "Git-Version wird geladen…",
     noHeadVersion: "Keine Commit-Version für diese Datei gefunden.",
     title: "Diff: {name}",
+    close: "Zurück zum Dokument",
   },
   frontMatter: {
     titleLabel: "Titel",
@@ -351,6 +352,7 @@ const de: MessageSchema = {
     exportMenu: "Drucken und exportieren",
     search: "Suchen oder Befehl ausführen",
     view: "Ansicht",
+    read: "Lesen",
     split: "Geteilt",
     editor: "Editor",
     preview: "Vorschau",
@@ -391,9 +393,7 @@ const de: MessageSchema = {
     lines: "Zeilen {from}–{to}",
   },
   readMode: {
-    title: "Lesemodus.",
-    text: "Das Dokument ist gesperrt, damit du es nicht versehentlich änderst.",
-    edit: "Bearbeiten (Esc)",
+    exit: "Lesen beenden (Esc)",
   },
   focusMode: {
     exit: "Fokus beenden (Esc)",

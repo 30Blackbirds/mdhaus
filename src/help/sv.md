@@ -3,7 +3,7 @@
 mdHaus är ett program för att skriva och läsa markdown. Öppna en mapp på din Mac, skriv i editorn och se resultatet bredvid.
 
 - {folder.open}: välj en mapp med markdown-filer. Filerna visas till vänster.
-- {file.open}: öppna en enskild fil.
+- {file.open}: öppna en enskild fil. Du kan också dubbelklicka på en markdown-fil i Finder eller dra den till mdHaus i Dock. Om den öppnas i en annan app väljer du **Visa info** i Finder och sedan mdHaus under **Öppna med**.
 - {folder.newDocs}: skapa ett repo för dokumentation på GitHub och börja skriva.
 - {folder.openFromGithub}: hämta ett av dina repon till din Mac.
 - {help.example}: gå tillbaka till exemplet från första starten. Dina ändringar finns kvar.
@@ -70,7 +70,7 @@ mdHaus sparar när du ber om det, och inte av sig självt.
 
 - {file.save}: spara den öppna filen.
 - {file.saveAs}: spara under ett annat namn.
-- {document.diff}: se vad du har ändrat sedan du sparade eller committade.
+- {document.diff}: se vad du har ändrat sedan du sparade eller committade. Ändringarna visas i fönstret; stäng dem för att komma tillbaka till dokumentet.
 - {settings.autoBackup}: få en kopia i `.open-mdhaus-backup/` varje gång en fil skrivs över.
 
 **Lamporna** visar om en fil är osparad, sparad eller committad. Förklaringen står under fillistan.
@@ -135,8 +135,8 @@ mdHaus skickar inte själv din text någonstans. Det gör du när du klistrar in
 ## Visning och inställningar
 
 - {view.layout.split}, {view.layout.editor} och {view.layout.preview}: välj vad du vill se.
-- {view.readOnly}: lås dokumentet så att du inte ändrar det av misstag.
-- {view.focus}: visa bara texten.
+- {view.readOnly}: visa bara texten, stor och lugn, utan paneler och knappar. Dokumentet är låst under tiden. Tryck på Esc när du är klar.
+- {view.focus}: skriv utan paneler och knappar runt texten.
 - {view.leftPanel}: visa eller dölj panelen till vänster.
 - {settings.fontSize.increase} och {settings.fontSize.decrease}: gör texten i editorn större eller mindre.
 - {settings.open}: välj tema, språk, AI-app, stavningskontroll och säkerhetskopiering.

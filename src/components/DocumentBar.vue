@@ -16,7 +16,8 @@ const props = defineProps<{
   activePath: string | null;
   saveState: (path: string) => SaveState;
   dirty: boolean;
-  layout: PaneLayout;
+  /** Null while something else than the document is shown, so that each view can be chosen. */
+  layout: PaneLayout | null;
   hasGit: boolean;
   changedCount: number;
 }>();
@@ -105,6 +106,14 @@ watch(
 
     <template v-if="activePath">
       <SegmentedControl v-model="layout" :label="t('topBar.view')" :segments="segments" />
+      <button
+        type="button"
+        class="mh-button document-bar__read"
+        :title="commands.hint('view.readOnly')"
+        @click="commands.run('view.readOnly')"
+      >
+        <GTIcon name="book-open" size="sm" />{{ t("topBar.read") }}
+      </button>
       <span class="mh-divider" />
       <GTButton
         size="sm"

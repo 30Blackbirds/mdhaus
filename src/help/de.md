@@ -3,7 +3,7 @@
 mdHaus ist ein Programm zum Schreiben und Lesen von Markdown. Öffne einen Ordner auf deinem Mac, schreibe im Editor und sieh das Ergebnis daneben.
 
 - {folder.open}: Wähle einen Ordner mit Markdown-Dateien. Die Dateien stehen links.
-- {file.open}: Öffne eine einzelne Datei.
+- {file.open}: Öffne eine einzelne Datei. Du kannst eine Markdown-Datei auch im Finder doppelklicken oder auf mdHaus im Dock ziehen. Öffnet sie sich in einer anderen App, wähle im Finder **Informationen** und dann mdHaus unter **Öffnen mit**.
 - {folder.newDocs}: Erstelle ein Repository für Dokumentation auf GitHub und fang an zu schreiben.
 - {folder.openFromGithub}: Hole eines deiner Repositorys auf deinen Mac.
 - {help.example}: Geh zurück zum Beispiel vom ersten Start. Deine Änderungen bleiben erhalten.
@@ -70,7 +70,7 @@ mdHaus speichert, wenn du es sagst, und nicht von selbst.
 
 - {file.save}: Speichere die geöffnete Datei.
 - {file.saveAs}: Speichere unter einem anderen Namen.
-- {document.diff}: Sieh, was du seit dem letzten Speichern oder Commit geändert hast.
+- {document.diff}: Sieh, was du seit dem letzten Speichern oder Commit geändert hast. Die Änderungen erscheinen im Fenster; schließe sie, um zum Dokument zurückzukehren.
 - {settings.autoBackup}: Lege jedes Mal eine Kopie in `.open-mdhaus-backup/` ab, wenn eine Datei überschrieben wird.
 
 **Die Lampen** zeigen, ob eine Datei ungespeichert, gespeichert oder committet ist. Die Erklärung steht unter der Dateiliste.
@@ -135,8 +135,8 @@ Ist der Ordner ein Git-Repository, kannst du Versionen der Dateien aufbewahren u
 ## Ansicht und Einstellungen
 
 - {view.layout.split}, {view.layout.editor} und {view.layout.preview}: Wähle, was du sehen willst.
-- {view.readOnly}: Sperre das Dokument, damit du es nicht aus Versehen änderst.
-- {view.focus}: Zeige nur den Text.
+- {view.readOnly}: Zeige nur den Text, groß und ruhig, ohne Bereiche und Schaltflächen. Das Dokument ist solange gesperrt. Drücke Esc, wenn du fertig bist.
+- {view.focus}: Schreibe ohne Bereiche und Schaltflächen um den Text.
 - {view.leftPanel}: Zeige oder verberge die Leiste links.
 - {settings.fontSize.increase} und {settings.fontSize.decrease}: Mache den Text im Editor größer oder kleiner.
 - {settings.open}: Wähle Thema, Sprache, KI-App, Rechtschreibprüfung und Backup.

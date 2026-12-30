@@ -3,7 +3,7 @@
 mdHaus er et program for å skrive og lese markdown. Åpne en mappe på Mac-en din, skriv i editoren, og se resultatet ved siden av.
 
 - {folder.open}: velg en mappe med markdown-filer. Filene vises til venstre.
-- {file.open}: åpne en enkelt fil.
+- {file.open}: åpne en enkelt fil. Du kan også dobbeltklikke på en markdown-fil i Finder eller dra den til mdHaus i Dock. Hvis den åpnes i en annen app, velger du **Vis info** i Finder og deretter mdHaus under **Åpne med**.
 - {folder.newDocs}: opprett et repo for dokumentasjon på GitHub, og begynn å skrive.
 - {folder.openFromGithub}: hent et av repoene dine ned på Mac-en.
 - {help.example}: gå tilbake til eksempelet fra første start. Endringene dine er der fortsatt.
@@ -70,7 +70,7 @@ mdHaus lagrer når du ber om det, og ikke av seg selv.
 
 - {file.save}: lagre den åpne filen.
 - {file.saveAs}: lagre under et annet navn.
-- {document.diff}: se hva du har endret siden du lagret eller committet.
+- {document.diff}: se hva du har endret siden du lagret eller committet. Endringene vises i vinduet; lukk dem for å komme tilbake til dokumentet.
 - {settings.autoBackup}: få en kopi i `.open-mdhaus-backup/` hver gang en fil blir overskrevet.
 
 **Lampene** viser om en fil er ulagret, lagret eller committet. Forklaringen står under fillisten.
@@ -135,8 +135,8 @@ Er mappen et Git-repo, kan du ta vare på versjoner av filene og dele dem.
 ## Visning og innstillinger
 
 - {view.layout.split}, {view.layout.editor} og {view.layout.preview}: velg hva du vil se.
-- {view.readOnly}: lås dokumentet, så du ikke endrer det ved et uhell.
-- {view.focus}: vis bare teksten.
+- {view.readOnly}: vis bare teksten, stor og rolig, uten paneler og knapper. Dokumentet er låst imens. Trykk Esc når du er ferdig.
+- {view.focus}: skriv uten paneler og knapper rundt teksten.
 - {view.leftPanel}: vis eller skjul panelet til venstre.
 - {settings.fontSize.increase} og {settings.fontSize.decrease}: gjør teksten i editoren større eller mindre.
 - {settings.open}: velg tema, språk, AI-app, stavekontroll og sikkerhetskopi.

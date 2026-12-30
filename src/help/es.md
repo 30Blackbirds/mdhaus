@@ -3,7 +3,7 @@
 mdHaus es un programa para escribir y leer markdown. Abre una carpeta de tu Mac, escribe en el editor y mira el resultado al lado.
 
 - {folder.open}: elige una carpeta con archivos markdown. Los archivos aparecen a la izquierda.
-- {file.open}: abre un solo archivo.
+- {file.open}: abre un solo archivo. También puedes hacer doble clic en un archivo markdown en el Finder o arrastrarlo a mdHaus en el Dock. Si se abre en otra app, elige **Obtener información** en el Finder y luego mdHaus en **Abrir con**.
 - {folder.newDocs}: crea un repositorio de documentación en GitHub y empieza a escribir.
 - {folder.openFromGithub}: trae uno de tus repositorios a tu Mac.
 - {help.example}: vuelve al ejemplo del primer inicio. Tus cambios se conservan.
@@ -70,7 +70,7 @@ mdHaus guarda cuando se lo pides, no por su cuenta.
 
 - {file.save}: guarda el archivo abierto.
 - {file.saveAs}: guarda con otro nombre.
-- {document.diff}: mira lo que has cambiado desde que guardaste o hiciste un commit.
+- {document.diff}: mira lo que has cambiado desde que guardaste o hiciste un commit. Los cambios se muestran en la ventana; ciérralos para volver al documento.
 - {settings.autoBackup}: guarda una copia en `.open-mdhaus-backup/` cada vez que se sobrescribe un archivo.
 
 **Las luces** muestran si un archivo está sin guardar, guardado o con commit. La explicación está debajo de la lista de archivos.
@@ -135,8 +135,8 @@ Abre una carpeta con un sitio de VitePress y léelo como documentación en vez d
 ## Vista y ajustes
 
 - {view.layout.split}, {view.layout.editor} y {view.layout.preview}: elige qué quieres ver.
-- {view.readOnly}: bloquea el documento para no cambiarlo sin querer.
-- {view.focus}: muestra solo el texto.
+- {view.readOnly}: muestra solo el texto, grande y tranquilo, sin paneles ni botones. Mientras tanto, el documento está bloqueado. Pulsa Esc cuando termines.
+- {view.focus}: escribe sin paneles ni botones alrededor del texto.
 - {view.leftPanel}: muestra u oculta el panel de la izquierda.
 - {settings.fontSize.increase} y {settings.fontSize.decrease}: haz el texto del editor más grande o más pequeño.
 - {settings.open}: elige el tema, el idioma, la app de IA, el corrector y la copia de seguridad.

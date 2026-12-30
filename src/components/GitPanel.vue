@@ -13,6 +13,8 @@ const props = defineProps<{
   workspaceRoot: string;
   /** Changed since the last commit, or edited but not saved yet. */
   changedFiles: string[];
+  /** The file whose changes are shown. */
+  active: string | null;
   saveState: (path: string) => SaveState;
   contributors: GitContributor[];
   syncing: "push" | "pull" | null;
@@ -59,6 +61,8 @@ function initials(name: string): string {
         :key="path"
         type="button"
         class="mh-row"
+        :class="{ 'mh-row--active': path === active }"
+        :aria-current="path === active || undefined"
         :title="t('toolbar.showDiff')"
         @click="emit('open-diff', path)"
       >

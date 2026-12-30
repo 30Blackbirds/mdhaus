@@ -3,7 +3,7 @@
 mdHaus is an app for writing and reading markdown. Open a folder on your Mac, write in the editor, and see the result next to it.
 
 - {folder.open}: choose a folder with markdown files. The files are shown on the left.
-- {file.open}: open a single file.
+- {file.open}: open a single file. You can also double-click a markdown file in Finder, or drag it to mdHaus in the Dock. If it opens in another app, choose **Get Info** in Finder and then mdHaus under **Open with**.
 - {folder.newDocs}: create a repository for documentation on GitHub, and start writing.
 - {folder.openFromGithub}: get one of your repositories onto your Mac.
 - {help.example}: come back to the example from the first start. Your changes to it are kept.
@@ -70,7 +70,7 @@ mdHaus saves when you ask it to, and not by itself.
 
 - {file.save}: save the open file.
 - {file.saveAs}: save under another name.
-- {document.diff}: see what you have changed since you saved or committed.
+- {document.diff}: see what you have changed since you saved or committed. The changes are shown in the window; close them to get back to the document.
 - {settings.autoBackup}: get a copy in `.open-mdhaus-backup/` every time a file is overwritten.
 
 **The lamps** show if a file is unsaved, saved or committed. They are explained below the file list.
@@ -135,8 +135,8 @@ Open a folder with a VitePress site, and read it as documentation instead of loo
 ## View and settings
 
 - {view.layout.split}, {view.layout.editor} and {view.layout.preview}: choose what you want to see.
-- {view.readOnly}: lock the document, so you do not change it by accident.
-- {view.focus}: show only the text.
+- {view.readOnly}: show only the text, large and calm, without panels and buttons. The document is locked meanwhile. Press Esc when you are done.
+- {view.focus}: write without panels and buttons around the text.
 - {view.leftPanel}: show or hide the panel on the left.
 - {settings.fontSize.increase} and {settings.fontSize.decrease}: make the text in the editor larger or smaller.
 - {settings.open}: choose theme, language, AI app, spell check and backup.

@@ -3,7 +3,7 @@
 mdHaus er et program til at skrive og læse markdown. Åbn en mappe på din Mac, skriv i editoren, og se resultatet ved siden af.
 
 - {folder.open}: vælg en mappe med markdown-filer. Filerne vises til venstre.
-- {file.open}: åbn en enkelt fil.
+- {file.open}: åbn en enkelt fil. Du kan også dobbeltklikke på en markdown-fil i Finder eller trække den til mdHaus i Dock. Åbner den i en anden app, så vælg **Vis info** i Finder og derefter mdHaus under **Åbn med**.
 - {folder.newDocs}: opret et repo til dokumentation på GitHub, og begynd at skrive.
 - {folder.openFromGithub}: hent et af dine repos ned på din Mac.
 - {help.example}: kom tilbage til eksemplet fra første start. Dine ændringer er der stadig.
@@ -70,7 +70,7 @@ mdHaus gemmer, når du beder om det, og ikke af sig selv.
 
 - {file.save}: gem den åbne fil.
 - {file.saveAs}: gem under et andet navn.
-- {document.diff}: se, hvad du har ændret, siden du gemte eller committede.
+- {document.diff}: se, hvad du har ændret, siden du gemte eller committede. Ændringerne vises i vinduet; luk dem for at komme tilbage til dokumentet.
 - {settings.autoBackup}: få en kopi i `.open-mdhaus-backup/`, hver gang en fil bliver overskrevet.
 
 **Lamperne** viser, om en fil er ugemt, gemt eller committet. Forklaringen står under fillisten.
@@ -135,8 +135,8 @@ Er mappen et Git-repo, kan du gemme udgaver af filerne og dele dem.
 ## Visning og indstillinger
 
 - {view.layout.split}, {view.layout.editor} og {view.layout.preview}: vælg, hvad du vil se.
-- {view.readOnly}: lås dokumentet, så du ikke ændrer det ved et uheld.
-- {view.focus}: vis kun teksten.
+- {view.readOnly}: vis kun teksten, stor og rolig, uden paneler og knapper. Dokumentet er låst imens. Tryk Esc, når du er færdig.
+- {view.focus}: skriv uden paneler og knapper omkring teksten.
 - {view.leftPanel}: vis eller skjul panelet til venstre.
 - {settings.fontSize.increase} og {settings.fontSize.decrease}: gør teksten i editoren større eller mindre.
 - {settings.open}: vælg tema, sprog, AI-app, stavekontrol og backup.

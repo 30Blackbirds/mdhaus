@@ -114,7 +114,7 @@ function mount() {
   app.mount("#app");
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear();
   closed = false;
   opened = [];
@@ -135,6 +135,8 @@ beforeEach(() => {
     removeEventListener: () => undefined,
   }));
   mount();
+  // The start is over, so a test that starts again is not disturbed by it.
+  await vi.waitUntil(() => calls.includes("take_opened_files"));
 });
 
 afterEach(() => {
@@ -168,6 +170,28 @@ describe("AppShell", () => {
     mount();
     await click(".start button", "Open the example");
     await vi.waitUntil(() => sent.prepare_example!.length === 2);
+  });
+
+  it("opens the files that are chosen in Finder, also when they start mdHaus", async () => {
+    app.unmount();
+    localStorage.removeItem("open-mdhaus-example-shown");
+    const [first, second] = Object.keys(disk) as [string, string];
+    answers.take_opened_files = [first];
+    calls = [];
+    mount();
+    await vi.waitUntil(() => document.querySelector(".cm-content")?.textContent?.includes("Verse"));
+    expect(documentBar()!.textContent).toContain(NAMES[0]);
+    expect(calls).not.toContain("prepare_example");
+
+    answers.take_opened_files = [];
+    press(",", { metaKey: true });
+    await vi.waitUntil(() => dialog());
+    answers.take_opened_files = [second];
+    await emit("files-opened");
+    expect(all(".document-bar__tab")).toHaveLength(1);
+    press("Escape");
+    await vi.waitUntil(() => all(".document-bar__tab").length === 2);
+    expect(document.querySelector(".document-bar [aria-current]")!.textContent).toContain(NAMES[1]);
   });
 
   it("starts as before for someone who has opened a folder", async () => {
@@ -258,6 +282,20 @@ describe("AppShell", () => {
     expect(pressedView()).toBe("Split");
   });
 
+  it("shows nothing but the text while reading, and goes back to where it was", async () => {
+    await openFirstFile();
+    byText(".document-bar button", "Read")!.click();
+    await vi.waitUntil(() => topBar() === null);
+    for (const part of [".document-bar", ".mh-rail", ".shell__left", ".document-panel", ".status-bar"]) {
+      expect(document.querySelector(part), part).toBeNull();
+    }
+    await vi.waitUntil(() => document.activeElement?.classList.contains("markdown-preview"));
+    press("Escape");
+    await vi.waitUntil(() => topBar() !== null);
+    expect(pressedView()).toBe("Split");
+    expect(document.querySelector(".shell__left")).not.toBeNull();
+  });
+
   it("hides a window with its close box, and closes the file with the last one", async () => {
     await openFirstFile();
     const closeBox = (label: string) => document.querySelector<HTMLElement>(`.mh-window [aria-label="${label}"]`);
@@ -282,6 +320,34 @@ describe("AppShell", () => {
     const editor = EditorView.findFromDOM(document.querySelector<HTMLElement>(".cm-editor")!)!;
     editor.dispatch({ changes: { from: 0, insert: "New " }, userEvent: "input.type" });
     await vi.waitUntil(() => lamps().every((lamp) => lamp === "Unsaved"));
+  });
+
+  it("shows the changes of a file from Git in the window, and goes back to the document", async () => {
+    answers.read_workspace_git_info = { repositoryRoot: ROOT, workspacePath: ROOT, branch: "main", remoteName: "origin" };
+    answers.read_workspace_git_changed_paths = Object.keys(disk);
+    answers.read_file_git_head_content = "# Before\n\nVerse\n";
+    await openFirstFile();
+    const windows = () => all(".mh-window").filter((element) => !element.closest("[style*='display: none']"));
+    const added = () => document.querySelector(".diff__line--add")?.textContent;
+
+    await click('.mh-rail__button[title="Git"]', "");
+    await click(".git__body .mh-row", NAMES[1]!);
+    await vi.waitUntil(() => added()?.includes(NAMES[1]!));
+    expect(dialog()).toBeNull();
+    expect(windows()).toHaveLength(1);
+    expect(document.querySelector(".git__body [aria-current]")!.textContent).toContain(NAMES[1]);
+
+    await click(".git__body .mh-row", NAMES[0]!);
+    await vi.waitUntil(() => added()?.includes(NAMES[0]!));
+    press("Escape");
+    await vi.waitUntil(() => windows().length === 2);
+    expect(added()).toBeUndefined();
+    expect(documentBar()!.textContent).toContain(NAMES[0]);
+
+    await click(".git__body .mh-row", NAMES[0]!);
+    await vi.waitUntil(() => windows().length === 1);
+    byText(".document-bar button", "Split")!.click();
+    await vi.waitUntil(() => windows().length === 2);
   });
 
   it("opens and closes the document panel from its icons", async () => {

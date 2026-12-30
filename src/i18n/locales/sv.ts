@@ -198,6 +198,7 @@ const sv: MessageSchema = {
     loadingHead: "Hämtar Git-version…",
     noHeadVersion: "Ingen committad version hittades för den här filen.",
     title: "Diff: {name}",
+    close: "Tillbaka till dokumentet",
   },
   frontMatter: {
     titleLabel: "Titel",
@@ -351,6 +352,7 @@ const sv: MessageSchema = {
     exportMenu: "Skriv ut och exportera",
     search: "Sök eller kör kommando",
     view: "Vy",
+    read: "Läs",
     split: "Delad",
     editor: "Editor",
     preview: "Visning",
@@ -391,9 +393,7 @@ const sv: MessageSchema = {
     lines: "Rad {from}–{to}",
   },
   readMode: {
-    title: "Läsläge.",
-    text: "Dokumentet är låst så att du inte ändrar det av misstag.",
-    edit: "Redigera (Esc)",
+    exit: "Sluta läsa (Esc)",
   },
   focusMode: {
     exit: "Avsluta fokus (Esc)",
