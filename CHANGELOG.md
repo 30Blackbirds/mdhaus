@@ -7,6 +7,7 @@
 - Diagrams are drawn in print, PDF and exported HTML. Before, they were shown as code.
 - Print has dark text on white paper, also when mdHaus is dark. Before, the text was pale and hard to read.
 - The date field in the metadata panel has the same height as the other fields.
+- A placeholder such as `<song_name>` is shown in the preview. Before, it disappeared.
 
 ## 0.5.0
 

@@ -74,10 +74,10 @@ importers:
         version: 0.19.2
       markdown-swatches:
         specifier: ^0.8.1
-        version: 0.8.1(marked@15.0.12)
+        version: 0.8.1(marked@18.4.4)
       marked:
-        specifier: ^15.0.12
-        version: 15.0.12
+        specifier: ^18.4.4
+        version: 18.4.4
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -1438,9 +1438,9 @@ packages:
       marked:
         optional: true
 
-  marked@15.0.12:
-    resolution: {integrity: sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==}
-    engines: {node: '>= 18'}
+  marked@18.4.4:
+    resolution: {integrity: sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==}
+    engines: {node: '>= 20'}
     hasBin: true
 
   mermaid@13.0.0:
@@ -3119,11 +3119,11 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  markdown-swatches@0.8.1(marked@15.0.12):
+  markdown-swatches@0.8.1(marked@18.4.4):
     optionalDependencies:
-      marked: 15.0.12
+      marked: 18.4.4
 
-  marked@15.0.12: {}
+  marked@18.4.4: {}
 
   mermaid@13.0.0:
     dependencies:
