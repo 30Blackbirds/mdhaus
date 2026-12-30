@@ -194,6 +194,7 @@ const en: MessageSchema = {
     loadingHead: "Loading Git version…",
     noHeadVersion: "No committed version found for this file.",
     title: "Diff: {name}",
+    close: "Back to the document",
   },
   frontMatter: {
     titleLabel: "Title",

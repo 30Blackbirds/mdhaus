@@ -69,7 +69,7 @@ mdHaus sparar när du ber om det, och inte av sig självt.
 
 - {file.save}: spara den öppna filen.
 - {file.saveAs}: spara under ett annat namn.
-- {document.diff}: se vad du har ändrat sedan du sparade eller committade.
+- {document.diff}: se vad du har ändrat sedan du sparade eller committade. Ändringarna visas i fönstret; stäng dem för att komma tillbaka till dokumentet.
 - {settings.autoBackup}: få en kopia i `.open-mdhaus-backup/` varje gång en fil skrivs över.
 
 **Lamporna** visar om en fil är osparad, sparad eller committad. Förklaringen står under fillistan.

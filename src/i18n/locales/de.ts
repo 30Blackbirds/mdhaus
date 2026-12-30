@@ -194,6 +194,7 @@ const de: MessageSchema = {
     loadingHead: "Git-Version wird geladen…",
     noHeadVersion: "Keine Commit-Version für diese Datei gefunden.",
     title: "Diff: {name}",
+    close: "Zurück zum Dokument",
   },
   frontMatter: {
     titleLabel: "Titel",

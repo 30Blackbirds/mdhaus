@@ -69,7 +69,7 @@ mdHaus speichert, wenn du es sagst, und nicht von selbst.
 
 - {file.save}: Speichere die geöffnete Datei.
 - {file.saveAs}: Speichere unter einem anderen Namen.
-- {document.diff}: Sieh, was du seit dem letzten Speichern oder Commit geändert hast.
+- {document.diff}: Sieh, was du seit dem letzten Speichern oder Commit geändert hast. Die Änderungen erscheinen im Fenster; schließe sie, um zum Dokument zurückzukehren.
 - {settings.autoBackup}: Lege jedes Mal eine Kopie in `.open-mdhaus-backup/` ab, wenn eine Datei überschrieben wird.
 
 **Die Lampen** zeigen, ob eine Datei ungespeichert, gespeichert oder committet ist. Die Erklärung steht unter der Dateiliste.

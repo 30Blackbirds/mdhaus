@@ -69,7 +69,7 @@ mdHaus gemmer, når du beder om det, og ikke af sig selv.
 
 - {file.save}: gem den åbne fil.
 - {file.saveAs}: gem under et andet navn.
-- {document.diff}: se, hvad du har ændret, siden du gemte eller committede.
+- {document.diff}: se, hvad du har ændret, siden du gemte eller committede. Ændringerne vises i vinduet; luk dem for at komme tilbage til dokumentet.
 - {settings.autoBackup}: få en kopi i `.open-mdhaus-backup/`, hver gang en fil bliver overskrevet.
 
 **Lamperne** viser, om en fil er ugemt, gemt eller committet. Forklaringen står under fillisten.

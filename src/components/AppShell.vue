@@ -51,7 +51,8 @@ import ChooseAiModal from "./ChooseAiModal.vue";
 import CommandPalette from "./CommandPalette.vue";
 import CommitModal, { type CommitConfirmPayload } from "./CommitModal.vue";
 import CopyPathButton from "./CopyPathButton.vue";
-import DiffModal, { type DiffCompareMode } from "./DiffModal.vue";
+import DiffModal from "./DiffModal.vue";
+import DiffView, { type DiffCompareMode } from "./DiffView.vue";
 import DocumentBar from "./DocumentBar.vue";
 import DocumentPanel from "./DocumentPanel.vue";
 import ExternalChangeModal from "./ExternalChangeModal.vue";
@@ -217,11 +218,19 @@ const visibleLayout = computed<PaneLayout>(() => {
   }
   return readOnly.value ? "preview" : layout.value;
 });
+/** The file whose changes are shown in place of its editor and preview. */
+const diffPath = ref<string | null>(null);
+const diffMode = ref<DiffCompareMode>("disk");
+const showingDiff = computed(() => diffPath.value !== null && diffPath.value === filePath.value);
 const showDocumentPanel = computed(
   () => hasFile.value && documentPanelOpen.value && !focusMode.value,
 );
 const showSelectionToolbar = computed(
-  () => selection.value !== null && visibleLayout.value !== "preview" && !focusMode.value,
+  () =>
+    selection.value !== null &&
+    visibleLayout.value !== "preview" &&
+    !focusMode.value &&
+    !showingDiff.value,
 );
 const stats = computed(() => formatDocumentStats(getDocumentStats(content.value), t));
 
@@ -240,6 +249,12 @@ watch(hasFile, (open) => {
   }
 });
 
+watch(filePath, (path) => {
+  if (diffPath.value !== path) {
+    closeDiff();
+  }
+});
+
 watch(workspaceRoot, () => {
   activeTag.value = null;
   searchQuery.value = "";
@@ -255,6 +270,7 @@ watch(
 );
 
 function setLayout(next: PaneLayout) {
+  closeDiff();
   layout.value = next;
   readOnly.value = false;
   focusMode.value = false;
@@ -287,6 +303,7 @@ function closePane(pane: "editor" | "preview") {
 }
 
 function toggleReadOnly() {
+  closeDiff();
   if (readOnly.value) {
     // Back to a view with the editor: "edit" must not lead to preview only.
     setLayout(layout.value === "preview" ? "split" : layout.value);
@@ -297,6 +314,7 @@ function toggleReadOnly() {
 }
 
 function toggleFocusMode() {
+  closeDiff();
   readOnly.value = false;
   focusMode.value = !focusMode.value;
 }
@@ -384,14 +402,21 @@ function fileActions(path: string): MenuSection[] {
   ];
 }
 
+/** Opens a file to read or edit it, also when its changes are on screen. */
+function openDocument(path: string): Promise<boolean> {
+  closeDiff();
+  return openFileFromTree(path);
+}
+
 async function openSearchResult(path: string, line: number | null) {
-  if ((await openFileFromTree(path)) && line !== null) {
+  if ((await openDocument(path)) && line !== null) {
     await goToLine(line);
   }
 }
 
 /** Shows a line in the editor, which has to be on screen first. */
 async function goToLine(line: number) {
+  closeDiff();
   if (visibleLayout.value === "preview") {
     if (readOnly.value) {
       return;
@@ -447,7 +472,11 @@ function onPreviewScroll(ratio: number) {
   }
 }
 
-function goToHeading(id: string) {
+async function goToHeading(id: string) {
+  if (showingDiff.value) {
+    closeDiff();
+    await nextTick();
+  }
   previewRef.value?.scrollToHeading(id);
   const line = findHeadingLineNumber(content.value, id);
   if (line !== null && visibleLayout.value !== "preview") {
@@ -456,7 +485,7 @@ function goToHeading(id: string) {
 }
 
 async function openWikilink({ path, heading }: { path: string; heading: string | null }) {
-  if (!(await openFileFromTree(path))) {
+  if (!(await openDocument(path))) {
     wikilinkMissing(basename(path));
     return;
   }
@@ -477,7 +506,7 @@ async function followLink(href: string) {
   if (href.startsWith("#")) {
     const heading = findHeadingReference(content.value, decodeURI(href.slice(1)));
     if (heading) {
-      goToHeading(heading.id);
+      void goToHeading(heading.id);
     }
     return;
   }
@@ -506,7 +535,6 @@ function wikilinkMissing(name: string) {
 const dialog = ref<DialogId | null>(null);
 /** The file a rename or delete dialog is about; it need not be the open one. */
 const dialogPath = ref("");
-const diffMode = ref<DiffCompareMode>("disk");
 /** The external change dialog steps aside while its difference is shown. */
 const comparingExternalChange = ref(false);
 const committing = ref(false);
@@ -646,7 +674,13 @@ function confirmPdf() {
 function showDiff() {
   // A saved file has no difference to the disk, so the last commit is what to compare with.
   diffMode.value = !dirty.value && workspaceGitInfo.value ? "head" : "disk";
-  openDialog("diff");
+  readOnly.value = false;
+  focusMode.value = false;
+  diffPath.value = filePath.value;
+}
+
+function closeDiff() {
+  diffPath.value = null;
 }
 
 async function openFileDiff(path: string) {
@@ -689,10 +723,12 @@ async function confirmCommit({ message, files }: CommitConfirmPayload) {
 
 // --- Commands
 
-/** Esc: dialogs and menus close themselves, then focus mode ends, then reading mode. */
+/** Esc: dialogs and menus close themselves, then the changes, then focus mode and reading mode. */
 function closeOverlay(): boolean {
   if (paletteOpen.value) {
     paletteOpen.value = false;
+  } else if (showingDiff.value) {
+    closeDiff();
   } else if (focusMode.value) {
     focusMode.value = false;
   } else if (readOnly.value) {
@@ -747,6 +783,10 @@ const commands = createCommands({
   openExample,
   openFromGithub: () => openGithubDialog("openFromGithub"),
   find: async () => {
+    if (showingDiff.value) {
+      closeDiff();
+      await nextTick();
+    }
     if (visibleLayout.value === "preview") {
       setLayout("split");
       await nextTick();
@@ -764,7 +804,7 @@ const commands = createCommands({
   showDocumentTab,
   toggleSyntax,
   openDialog: (id) => openDialog(id),
-  showDiff,
+  showDiff: () => (showingDiff.value ? closeDiff() : showDiff()),
   commit: openCommit,
   push: pushWorkspace,
   pull: pullWorkspace,
@@ -837,10 +877,10 @@ onUnmounted(() => {
       :active-path="filePath"
       :save-state="saveStateFor"
       :dirty="dirty"
-      :layout="visibleLayout"
+      :layout="showingDiff ? null : visibleLayout"
       :has-git="workspaceGitInfo !== null"
       :changed-count="commitFiles.length"
-      @select="openFileFromTree"
+      @select="openDocument"
       @close="closeTab"
     />
 
@@ -875,7 +915,7 @@ onUnmounted(() => {
             :tag="activeTag"
             :tag-paths="tagPaths"
             :file-actions="fileActions"
-            @select="openFileFromTree"
+            @select="openDocument"
             @open-recent="openRecentFile"
             @clear-tag="activeTag = null"
           />
@@ -895,6 +935,7 @@ onUnmounted(() => {
             :info="workspaceGitInfo"
             :workspace-root="workspaceRoot"
             :changed-files="changedFiles"
+            :active="showingDiff ? filePath : null"
             :save-state="saveStateFor"
             :contributors="gitContributors"
             :syncing="gitSyncing"
@@ -935,8 +976,26 @@ onUnmounted(() => {
           </GTButton>
         </div>
 
+        <div v-if="showingDiff && filePath" class="shell__document">
+          <AppWindow
+            :title="t('diff.title', { name: editorTitle })"
+            :close-label="t('diff.close')"
+            @close="closeDiff"
+          >
+            <DiffView
+              :key="filePath"
+              class="shell__diff"
+              :file-path="filePath"
+              :editor-content="content"
+              :disk-content="diskContentByPath[filePath] ?? ''"
+              :git="workspaceGitInfo"
+              :initial-mode="diffMode"
+            />
+          </AppWindow>
+        </div>
+
         <!-- Kept while no file is open, so the editor is not built again for every first file. -->
-        <div v-show="hasFile" class="shell__document">
+        <div v-show="hasFile && !showingDiff" class="shell__document">
           <SplitPane :layout="visibleLayout">
             <template #left>
               <AppWindow :title="editorTitle" :close-label="closeLabels.editor" @close="closePane('editor')">
@@ -1007,7 +1066,7 @@ onUnmounted(() => {
         :backlinks="backlinks"
         :backlinks-loading="backlinksLoading"
         @go-to-heading="goToHeading"
-        @open-file="openFileFromTree"
+        @open-file="openDocument"
         @apply-source="setContent"
         @open-syntax-guide="openDialog('syntaxGuide')"
       />
@@ -1033,7 +1092,7 @@ onUnmounted(() => {
       :commands="commands"
       :files="paletteFiles"
       @run="runCommand"
-      @open-file="openFileFromTree"
+      @open-file="openDocument"
     />
 
     <ExternalChangeModal
@@ -1048,8 +1107,6 @@ onUnmounted(() => {
       :file-path="externalChange.path"
       :editor-content="content"
       :disk-content="externalChange.content"
-      :has-git="false"
-      initial-mode="disk"
       @close="comparingExternalChange = false"
     />
     <CommitModal
@@ -1059,15 +1116,6 @@ onUnmounted(() => {
       :committing="committing"
       @close="closeDialog"
       @confirm="confirmCommit"
-    />
-    <DiffModal
-      v-else-if="dialog === 'diff' && filePath"
-      :file-path="filePath"
-      :editor-content="content"
-      :disk-content="diskContentByPath[filePath] ?? ''"
-      :has-git="workspaceGitInfo !== null"
-      :initial-mode="diffMode"
-      @close="closeDialog"
     />
     <NewFileModal v-else-if="dialog === 'newFile'" @close="closeDialog" @confirm="confirmNewFile" />
     <NameDialog
@@ -1223,6 +1271,11 @@ onUnmounted(() => {
     flex: 1;
     min-height: 0;
     padding: 16px;
+  }
+
+  &__diff {
+    height: 100%;
+    padding: 14px 16px 16px;
   }
 
   // The width that is easy to read, with the desk on both sides.

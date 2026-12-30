@@ -69,7 +69,7 @@ mdHaus lagrer når du ber om det, og ikke av seg selv.
 
 - {file.save}: lagre den åpne filen.
 - {file.saveAs}: lagre under et annet navn.
-- {document.diff}: se hva du har endret siden du lagret eller committet.
+- {document.diff}: se hva du har endret siden du lagret eller committet. Endringene vises i vinduet; lukk dem for å komme tilbake til dokumentet.
 - {settings.autoBackup}: få en kopi i `.open-mdhaus-backup/` hver gang en fil blir overskrevet.
 
 **Lampene** viser om en fil er ulagret, lagret eller committet. Forklaringen står under fillisten.

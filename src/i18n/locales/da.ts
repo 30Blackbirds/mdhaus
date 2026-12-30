@@ -194,6 +194,7 @@ const da: MessageSchema = {
     loadingHead: "Henter Git-version…",
     noHeadVersion: "Ingen committed version fundet for denne fil.",
     title: "Diff: {name}",
+    close: "Tilbage til dokumentet",
   },
   frontMatter: {
     titleLabel: "Titel",

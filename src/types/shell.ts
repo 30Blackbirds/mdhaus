@@ -8,7 +8,6 @@ export type DialogId =
   | "chooseAi"
   | "commit"
   | "delete"
-  | "diff"
   | "githubConnect"
   | "guide"
   | "news"

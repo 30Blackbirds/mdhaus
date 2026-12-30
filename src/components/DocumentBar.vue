@@ -16,7 +16,8 @@ const props = defineProps<{
   activePath: string | null;
   saveState: (path: string) => SaveState;
   dirty: boolean;
-  layout: PaneLayout;
+  /** Null while something else than the document is shown, so that each view can be chosen. */
+  layout: PaneLayout | null;
   hasGit: boolean;
   changedCount: number;
 }>();

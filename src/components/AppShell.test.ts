@@ -284,6 +284,34 @@ describe("AppShell", () => {
     await vi.waitUntil(() => lamps().every((lamp) => lamp === "Unsaved"));
   });
 
+  it("shows the changes of a file from Git in the window, and goes back to the document", async () => {
+    answers.read_workspace_git_info = { repositoryRoot: ROOT, workspacePath: ROOT, branch: "main", remoteName: "origin" };
+    answers.read_workspace_git_changed_paths = Object.keys(disk);
+    answers.read_file_git_head_content = "# Before\n\nVerse\n";
+    await openFirstFile();
+    const windows = () => all(".mh-window").filter((element) => !element.closest("[style*='display: none']"));
+    const added = () => document.querySelector(".diff__line--add")?.textContent;
+
+    await click('.mh-rail__button[title="Git"]', "");
+    await click(".git__body .mh-row", NAMES[1]!);
+    await vi.waitUntil(() => added()?.includes(NAMES[1]!));
+    expect(dialog()).toBeNull();
+    expect(windows()).toHaveLength(1);
+    expect(document.querySelector(".git__body [aria-current]")!.textContent).toContain(NAMES[1]);
+
+    await click(".git__body .mh-row", NAMES[0]!);
+    await vi.waitUntil(() => added()?.includes(NAMES[0]!));
+    press("Escape");
+    await vi.waitUntil(() => windows().length === 2);
+    expect(added()).toBeUndefined();
+    expect(documentBar()!.textContent).toContain(NAMES[0]);
+
+    await click(".git__body .mh-row", NAMES[0]!);
+    await vi.waitUntil(() => windows().length === 1);
+    byText(".document-bar button", "Split")!.click();
+    await vi.waitUntil(() => windows().length === 2);
+  });
+
   it("opens and closes the document panel from its icons", async () => {
     await openFirstFile();
     const icon = (name: string) => document.querySelector<HTMLElement>(`.document-panel nav [aria-label="${name}"]`)!;

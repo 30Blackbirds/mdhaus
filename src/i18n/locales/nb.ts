@@ -194,6 +194,7 @@ const nb: MessageSchema = {
     loadingHead: "Henter Git-versjon…",
     noHeadVersion: "Ingen committed versjon funnet for denne filen.",
     title: "Diff: {name}",
+    close: "Tilbake til dokumentet",
   },
   frontMatter: {
     titleLabel: "Tittel",

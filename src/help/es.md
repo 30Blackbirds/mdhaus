@@ -69,7 +69,7 @@ mdHaus guarda cuando se lo pides, no por su cuenta.
 
 - {file.save}: guarda el archivo abierto.
 - {file.saveAs}: guarda con otro nombre.
-- {document.diff}: mira lo que has cambiado desde que guardaste o hiciste un commit.
+- {document.diff}: mira lo que has cambiado desde que guardaste o hiciste un commit. Los cambios se muestran en la ventana; ciérralos para volver al documento.
 - {settings.autoBackup}: guarda una copia en `.open-mdhaus-backup/` cada vez que se sobrescribe un archivo.
 
 **Las luces** muestran si un archivo está sin guardar, guardado o con commit. La explicación está debajo de la lista de archivos.

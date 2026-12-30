@@ -6,6 +6,11 @@
 
 - What's new in each version, in the app. Open it from the **Help** menu or the command palette.
 
+### Changed
+
+- The changes of a file are shown in the window instead of in a dialog. Choose one file after another in the Git
+  panel, and press Esc to get back to the document.
+
 ### Fixed
 
 - Diagrams are drawn in print, PDF and exported HTML. Before, they were shown as code.

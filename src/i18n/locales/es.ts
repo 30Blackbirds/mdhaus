@@ -194,6 +194,7 @@ const es: MessageSchema = {
     loadingHead: "Cargando versión de Git…",
     noHeadVersion: "No se encontró versión confirmada para este archivo.",
     title: "Diff: {name}",
+    close: "Volver al documento",
   },
   frontMatter: {
     titleLabel: "Título",

@@ -193,6 +193,7 @@ export interface MessageSchema {
     loadingHead: string;
     noHeadVersion: string;
     title: string;
+    close: string;
   };
   frontMatter: {
     titleLabel: string;

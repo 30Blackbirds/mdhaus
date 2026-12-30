@@ -194,6 +194,7 @@ const sv: MessageSchema = {
     loadingHead: "Hämtar Git-version…",
     noHeadVersion: "Ingen committad version hittades för den här filen.",
     title: "Diff: {name}",
+    close: "Tillbaka till dokumentet",
   },
   frontMatter: {
     titleLabel: "Titel",

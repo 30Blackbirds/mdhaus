@@ -69,7 +69,7 @@ mdHaus saves when you ask it to, and not by itself.
 
 - {file.save}: save the open file.
 - {file.saveAs}: save under another name.
-- {document.diff}: see what you have changed since you saved or committed.
+- {document.diff}: see what you have changed since you saved or committed. The changes are shown in the window; close them to get back to the document.
 - {settings.autoBackup}: get a copy in `.open-mdhaus-backup/` every time a file is overwritten.
 
 **The lamps** show if a file is unsaved, saved or committed. They are explained below the file list.
