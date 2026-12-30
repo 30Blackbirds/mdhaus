@@ -8,6 +8,10 @@
   opened it, also while mdHaus was closed. The number of them is on the Files icon.
 - What's new in each version, in the app. Open it from the **Help** menu or the command palette.
 
+### Changed
+
+- A deleted file goes to the Trash, so you can bring it back in Finder. Before, it was gone at once.
+
 ### Fixed
 
 - Diagrams are drawn in print, PDF and exported HTML. Before, they were shown as code.

@@ -38,7 +38,7 @@ Escribe en el editor. La vista previa se actualiza mientras escribes, y los dos 
 - {file.new}: elige entre un archivo en blanco, una nota, notas de reunión y una entrada de blog.
 - {folder.new}: crea una carpeta dentro de la carpeta abierta.
 - {file.rename}: escribe otra carpeta delante del nombre para mover el archivo.
-- {file.delete}: mdHaus pregunta antes. Un archivo eliminado no se puede recuperar en mdHaus.
+- {file.delete}: mdHaus pregunta antes y mueve el archivo a la papelera. Puedes recuperarlo en el Finder.
 - {file.favourite}: los favoritos están al principio de la lista de archivos.
 - {file.next} y {file.previous}: recorre los archivos de la carpeta.
 - {file.copyPath} y {file.copyFullPath}: copia la ruta del archivo para pegarla en otro sitio.

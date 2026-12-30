@@ -38,7 +38,7 @@ Write in the editor. The preview follows while you write, and the two sides scro
 - {file.new}: choose between a blank file, a note, meeting notes and a blog post.
 - {folder.new}: create a folder in the open folder.
 - {file.rename}: type a new folder in front of the name to move the file.
-- {file.delete}: mdHaus asks first. A deleted file cannot be brought back in mdHaus.
+- {file.delete}: mdHaus asks first, and moves the file to the Trash. You can bring it back in Finder.
 - {file.favourite}: favourites are at the top of the file list.
 - {file.next} and {file.previous}: go through the files in the folder.
 - {file.copyPath} and {file.copyFullPath}: get the path of the file, ready to paste somewhere else.

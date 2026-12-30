@@ -38,7 +38,7 @@ Skriv i editorn. Förhandsgranskningen uppdateras medan du skriver, och de två 
 - {file.new}: välj mellan en tom fil, en anteckning, mötesanteckningar och ett blogginlägg.
 - {folder.new}: skapa en mapp i den öppna mappen.
 - {file.rename}: skriv en ny mapp framför namnet för att flytta filen.
-- {file.delete}: mdHaus frågar först. En raderad fil kan inte hämtas tillbaka i mdHaus.
+- {file.delete}: mdHaus frågar först och flyttar filen till papperskorgen. Du kan hämta tillbaka den i Finder.
 - {file.favourite}: favoriter ligger överst i fillistan.
 - {file.next} och {file.previous}: gå igenom filerna i mappen.
 - {file.copyPath} och {file.copyFullPath}: få sökvägen till filen, så att du kan klistra in den någon annanstans.

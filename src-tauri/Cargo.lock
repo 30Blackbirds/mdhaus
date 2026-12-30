@@ -2030,6 +2030,7 @@ dependencies = [
  "notify-debouncer-full",
  "objc2",
  "objc2-app-kit",
+ "objc2-foundation",
  "security-framework",
  "serde",
  "serde_json",
