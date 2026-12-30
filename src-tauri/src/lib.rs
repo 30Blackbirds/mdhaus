@@ -49,6 +49,9 @@ struct FileTreeNode {
     path: String,
     kind: String,
     children: Vec<FileTreeNode>,
+    /// When a file was changed, in milliseconds since 1970.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    modified: Option<u64>,
 }
 
 /// Read a markdown file from disk and return its path and UTF-8 contents.

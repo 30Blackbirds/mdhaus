@@ -43,6 +43,7 @@ import { APP_NAME } from "../lib/brand";
 import { basename, dirname, isInside } from "../lib/paths";
 import { saveStateOf, type SaveState } from "../lib/saveState";
 import type { NoticeAction, NoticeKind, Notify } from "./useNotice";
+import { useUnreadFiles } from "./useUnreadFiles";
 
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
 
@@ -103,6 +104,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   /** Changes when another document is opened, but not when the open one is saved or renamed. */
   const documentId = ref(0);
   const status = ref("");
+  const { unread, markRead, markAllRead, changedOnDisk, moveRead } = useUnreadFiles(workspaceRoot, fileTree, filePath);
   const loadingPath = ref<string | null>(null);
   const externalChange = ref<ExternalChange | null>(null);
 
@@ -263,6 +265,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   /** Counts as not committed until Git has been asked again. */
   function markSaved(path: string) {
     clearDirty(path);
+    markRead(path);
     if (workspaceGitChangesKnown.value) {
       workspaceGitChangedPaths.value = { ...workspaceGitChangedPaths.value, [path]: true };
     }
@@ -821,6 +824,10 @@ export function useWorkspace({ notify }: { notify: Notify }) {
 
   function handleWorkspaceFileChanged(payload: WorkspaceFileChanged) {
     const { path, content: diskContent } = payload;
+    // The same text again is our own save, or an app that only touched the file.
+    if (diskContent !== diskContentByPath.value[path]) {
+      changedOnDisk(path);
+    }
     if (path in diskContentByPath.value) {
       diskContentByPath.value = { ...diskContentByPath.value, [path]: diskContent };
     }
@@ -863,6 +870,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
   }
 
   function migrateFilePath(from: string, to: string) {
+    moveRead(from, to);
     if (contentCache.has(from)) {
       contentCache.set(to, contentCache.get(from) ?? "");
       contentCache.delete(from);
@@ -1257,6 +1265,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     getCachedContents,
     isDirtyPath,
     keepExternalChanges,
+    markAllRead,
     loadingPath,
     createNewFile,
     createNewFolder,
@@ -1275,6 +1284,7 @@ export function useWorkspace({ notify }: { notify: Notify }) {
     recentFiles,
     recentFolders,
     reloadExternalChanges,
+    unread,
     commitWorkspace,
     closeFolder,
     readSources,

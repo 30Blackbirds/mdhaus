@@ -43,6 +43,7 @@ Skriv i editoren. Preview opdateres, mens du skriver, og de to sider ruller samm
 - {file.next} og {file.previous}: gå gennem filerne i mappen.
 - {file.copyPath} og {file.copyFullPath}: få stien til filen, så du kan sætte den ind et andet sted.
 - {folder.files}: vis fillisten.
+- **Ulæst:** filen er ny eller ændret af en anden app, en AI eller {git.pull}, siden du sidst åbnede den. Mærket forsvinder, når du åbner filen.
 - {folder.close}: luk mappen. Filerne bliver på din Mac.
 
 Åbne filer ligger som faner over teksten. Filer, som `.gitignore` udelader, vises ikke.

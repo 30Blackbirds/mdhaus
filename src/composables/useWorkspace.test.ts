@@ -17,6 +17,8 @@ const [first, second, third] = fixture.map((path) => `${ROOT}/${path.replace(/\/
 
 let app: App;
 let disk: Record<string, string>;
+/** When a file was changed. The others are old. */
+let modified: Record<string, number>;
 let picked: string;
 let changedInGit: string[];
 let gitInfo: { branch: string } | null;
@@ -26,7 +28,7 @@ const notify = vi.fn();
 function tree(root: string): FileTreeNode[] {
   return Object.keys(disk)
     .filter((path) => path.startsWith(`${root}/`))
-    .map((path) => ({ name: path.split("/").pop()!, path, kind: "file", children: [] }));
+    .map((path) => ({ name: path.split("/").pop()!, path, kind: "file", children: [], modified: modified[path] ?? 0 }));
 }
 
 function handle(command: string, args: Record<string, string>): unknown {
@@ -84,6 +86,7 @@ beforeEach(() => {
   picked = ROOT;
   gitInfo = { branch: "main" };
   changedInGit = [first];
+  modified = {};
   disk = { [first]: "first", [second]: "second", [third]: "third", "/other/a.md": "other" };
   mockIPC((command, args) => handle(command, args as Record<string, string>), {
     shouldMockEvents: true,
@@ -154,6 +157,74 @@ describe("useWorkspace", () => {
     expect(workspace.openTabs.value).toEqual([`${ROOT}/moved.md`]);
     expect(workspace.filePath.value).toBe(`${ROOT}/moved.md`);
     expect(workspace.diskContentByPath.value[`${ROOT}/moved.md`]).toBe("first");
+  });
+
+  describe("unread files", () => {
+    const minute = 60_000;
+    const unread = (workspace: ReturnType<typeof useWorkspace>) => [...workspace.unread.value].sort();
+    const changeOnDisk = (path: string, content: string) => {
+      disk[path] = content;
+      return emit("workspace-file-changed", { path, content });
+    };
+
+    it("counts everything as read the first time a folder is opened", async () => {
+      modified = { [first]: Date.now() - 1 };
+      const workspace = setup();
+      await workspace.openFolder();
+      expect(unread(workspace)).toEqual([]);
+    });
+
+    it("marks what changed while mdHaus was closed, until the file is opened", async () => {
+      await setup().openFolder();
+      app.unmount();
+      modified = { [first]: Date.now() + minute, [second]: Date.now() + minute };
+
+      let workspace = setup();
+      await workspace.openFolder();
+      expect(unread(workspace)).toEqual([first, second].sort());
+      await workspace.openFileFromTree(first);
+      expect(unread(workspace)).toEqual([second]);
+
+      app.unmount();
+      workspace = setup();
+      await workspace.openFolder();
+      expect(unread(workspace)).toEqual([second]);
+      workspace.markAllRead();
+      expect(unread(workspace)).toEqual([]);
+    });
+
+    it("marks a file that another app changes, but not the open one or one saved here", async () => {
+      const workspace = setup();
+      await workspace.openFolder();
+      await workspace.openFileFromTree(first);
+      vi.useFakeTimers({ now: Date.now() + minute, toFake: ["Date"] });
+      try {
+        await changeOnDisk(first, "changed while open");
+        await changeOnDisk(third, "changed by another app");
+        expect(unread(workspace)).toEqual([third]);
+
+        workspace.setContent("mine");
+        await workspace.saveFile();
+        await workspace.openFileFromTree(second);
+        await changeOnDisk(first, "mine");
+        expect(unread(workspace)).toEqual([third]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps a moved file as read", async () => {
+      await setup().openFolder();
+      app.unmount();
+      const time = Date.now() + minute;
+      modified = { [first]: time, [`${ROOT}/moved.md`]: time };
+      const workspace = setup();
+      await workspace.openFolder();
+      await workspace.openFileFromTree(first);
+      await workspace.openFileFromTree(second);
+      await workspace.renameFile(first, "moved.md");
+      expect(unread(workspace)).toEqual([]);
+    });
   });
 
   it("reports a rejected name so the dialog can stay open", async () => {
