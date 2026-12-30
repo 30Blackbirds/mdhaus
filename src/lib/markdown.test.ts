@@ -110,6 +110,10 @@ describe("renderMarkdown keeps preview features", () => {
     const root = parse(await renderMarkdown("[site](https://example.com/page)"));
     expect(root.querySelector("a")?.getAttribute("href")).toBe("https://example.com/page");
   });
+
+  it("shows a placeholder that is not HTML", async () => {
+    expect(await renderMarkdown("Play <song_name> first")).toContain("Play &lt;song_name&gt; first");
+  });
 });
 
 describe.each([

@@ -47,41 +47,14 @@ renderer.list = ({ items, ordered, start }) => {
   return `<${tag}${startAttr} class="font-base text-base leading-relaxed pl-6 mb-3${taskClass}">${body}</${tag}>`;
 };
 
+// marked puts the checkbox of a task into the tokens of the item.
 renderer.listitem = (item) => {
-  let itemBody = "";
-
-  if (item.task) {
-    const checkbox = renderer.checkbox({ checked: !!item.checked });
-
-    if (item.loose) {
-      const firstToken = item.tokens[0];
-      if (firstToken?.type === "paragraph") {
-        firstToken.text = `${checkbox} ${firstToken.text}`;
-        const nestedText = firstToken.tokens?.[0];
-        if (nestedText?.type === "text") {
-          nestedText.text = `${checkbox} ${nestedText.text}`;
-          nestedText.escaped = true;
-        }
-      } else {
-        item.tokens.unshift({
-          type: "text",
-          raw: `${checkbox} `,
-          text: `${checkbox} `,
-          escaped: true,
-        });
-      }
-    } else {
-      itemBody += `${checkbox} `;
-    }
-  }
-
-  itemBody += renderer.parser.parse(item.tokens, !!item.loose);
   const taskClass = item.task ? " task-list-item" : "";
-  return `<li class="mb-1${taskClass}">${itemBody}</li>`;
+  return `<li class="mb-1${taskClass}">${renderer.parser.parse(item.tokens)}</li>`;
 };
 
 renderer.checkbox = ({ checked }) =>
-  `<input type="checkbox" class="task-list-checkbox" disabled${checked ? " checked" : ""} />`;
+  `<input type="checkbox" class="task-list-checkbox" disabled${checked ? " checked" : ""} /> `;
 
 renderer.codespan = ({ text }) =>
   `<code class="font-mono text-sm bg-surface rounded-sm px-1">${escapeHtml(text)}</code>`;
