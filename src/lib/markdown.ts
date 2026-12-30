@@ -1,12 +1,15 @@
-import { Renderer, marked } from "marked";
+import { Marked, Renderer } from "marked";
+import { colorPreviewExtension } from "markdown-swatches/marked";
 import {
   buildDocumentOutline,
   injectSectionAnchors,
   slugifyHeading,
+  splitHeadingId,
   stripYamlFrontMatter,
 } from "./headings";
 import { renderMathInMarkdown } from "./katexMath";
 import { escapeHtml, sanitizeHtml } from "./sanitizeHtml";
+import { vitePressSyntax } from "./vitepress/syntax";
 import { replaceWikilinks, type WikilinkRenderContext } from "./wikilinks";
 
 const HEADING_SIZES = ["", "3xl", "2xl", "xl", "lg", "base", "sm"];
@@ -24,7 +27,7 @@ let atxOutlineIndex = 0;
 let atxOutlineIds: string[] = [];
 
 renderer.heading = ({ tokens, depth }) => {
-  const text = renderer.parser.parseInline(tokens);
+  const { text } = splitHeadingId(renderer.parser.parseInline(tokens));
   const plain = text.replace(/<[^>]+>/g, "");
   const id = atxOutlineIds[atxOutlineIndex] ?? nextHeadingId(plain);
   atxOutlineIndex += 1;
@@ -44,41 +47,14 @@ renderer.list = ({ items, ordered, start }) => {
   return `<${tag}${startAttr} class="font-base text-base leading-relaxed pl-6 mb-3${taskClass}">${body}</${tag}>`;
 };
 
+// marked puts the checkbox of a task into the tokens of the item.
 renderer.listitem = (item) => {
-  let itemBody = "";
-
-  if (item.task) {
-    const checkbox = renderer.checkbox({ checked: !!item.checked });
-
-    if (item.loose) {
-      const firstToken = item.tokens[0];
-      if (firstToken?.type === "paragraph") {
-        firstToken.text = `${checkbox} ${firstToken.text}`;
-        const nestedText = firstToken.tokens?.[0];
-        if (nestedText?.type === "text") {
-          nestedText.text = `${checkbox} ${nestedText.text}`;
-          nestedText.escaped = true;
-        }
-      } else {
-        item.tokens.unshift({
-          type: "text",
-          raw: `${checkbox} `,
-          text: `${checkbox} `,
-          escaped: true,
-        });
-      }
-    } else {
-      itemBody += `${checkbox} `;
-    }
-  }
-
-  itemBody += renderer.parser.parse(item.tokens, !!item.loose);
   const taskClass = item.task ? " task-list-item" : "";
-  return `<li class="mb-1${taskClass}">${itemBody}</li>`;
+  return `<li class="mb-1${taskClass}">${renderer.parser.parse(item.tokens)}</li>`;
 };
 
 renderer.checkbox = ({ checked }) =>
-  `<input type="checkbox" class="task-list-checkbox" disabled${checked ? " checked" : ""} />`;
+  `<input type="checkbox" class="task-list-checkbox" disabled${checked ? " checked" : ""} /> `;
 
 renderer.codespan = ({ text }) =>
   `<code class="font-mono text-sm bg-surface rounded-sm px-1">${escapeHtml(text)}</code>`;
@@ -122,9 +98,14 @@ renderer.tablecell = (token) => {
   return `<${tag}${align} class="${cellClass}">${content}</${tag}>`;
 };
 
-marked.setOptions({ gfm: true, breaks: true, renderer });
+const plain = new Marked().setOptions({ gfm: true, breaks: true, renderer }).use(colorPreviewExtension());
+// A website keeps the lines of a paragraph together.
+const site = new Marked().setOptions({ gfm: true, breaks: false, renderer }).use(vitePressSyntax, colorPreviewExtension());
 
-export interface RenderMarkdownOptions extends WikilinkRenderContext {}
+export interface RenderMarkdownOptions extends WikilinkRenderContext {
+  /** Set for a page of a VitePress site, which is shown as the site shows it. */
+  site?: { math: boolean } | null;
+}
 
 export async function renderMarkdown(
   markdown: string,
@@ -134,8 +115,12 @@ export async function renderMarkdown(
   const yamlTitle = outline.find((entry) => entry.kind === "yaml-title");
   const { body } = stripYamlFrontMatter(markdown);
   let preparedBody = injectSectionAnchors(body, outline);
-  preparedBody = replaceWikilinks(preparedBody, options);
-  preparedBody = renderMathInMarkdown(preparedBody);
+  if (!options.site) {
+    preparedBody = replaceWikilinks(preparedBody, options);
+  }
+  if (!options.site || options.site.math) {
+    preparedBody = renderMathInMarkdown(preparedBody);
+  }
 
   if (yamlTitle) {
     preparedBody = `<div id="${yamlTitle.id}" class="markdown-section-anchor"></div>\n\n${preparedBody}`;
@@ -145,5 +130,5 @@ export async function renderMarkdown(
   atxOutlineIds = outline.filter((entry) => entry.kind === "atx").map((entry) => entry.id);
   atxOutlineIndex = 0;
 
-  return sanitizeHtml(await marked.parse(preparedBody));
+  return sanitizeHtml(await (options.site ? site : plain).parse(preparedBody));
 }

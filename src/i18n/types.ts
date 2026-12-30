@@ -6,21 +6,6 @@ export const DEFAULT_LOCALE: Locale = "en";
 
 export const LOCALE_STORAGE_KEY = "open-mdhaus-locale";
 
-export interface InstructionSection {
-  title: string;
-  items: string[];
-}
-
-export interface ShortcutItem {
-  keys: string;
-  label: string;
-}
-
-export interface ShortcutGroup {
-  title: string;
-  items: ShortcutItem[];
-}
-
 export interface MessageSchema {
   languages: Record<Locale, string>;
   themes: {
@@ -40,18 +25,11 @@ export interface MessageSchema {
     saveAs: string;
     print: string;
     exportHtml: string;
-    syntax: string;
-    syntaxHide: string;
     layout: string;
     instructions: string;
     shortcuts: string;
-    unsaved: string;
-    untitled: string;
     language: string;
     theme: string;
-    metadata: string;
-    metadataHide: string;
-    fontSize: string;
     increaseFontSize: string;
     decreaseFontSize: string;
     exportPdf: string;
@@ -63,23 +41,24 @@ export interface MessageSchema {
     showDiff: string;
     spellcheck: string;
     spellcheckOff: string;
+    suggestSyntax: string;
+    suggestSyntaxOff: string;
     autoBackup: string;
     autoBackupOff: string;
+    closeFolder: string;
   };
   files: {
-    title: string;
-    new: string;
     newFolder: string;
-    folder: string;
     search: string;
-    searching: string;
     empty: string;
     noMatch: string;
+    view: string;
+    viewSite: string;
+    viewFolders: string;
+    notInSidebar: string;
+    missingPage: string;
+    sidebarUnreadable: string;
     noFolder: string;
-    unsaved: string;
-    untitledShort: string;
-    collapseSidebar: string;
-    expandSidebar: string;
     favourite: string;
     favourites: string;
     rename: string;
@@ -92,7 +71,6 @@ export interface MessageSchema {
     createFolderConfirm: string;
     deleteConfirmTitle: string;
     deleteConfirmBody: string;
-    deleteDirtyTitle: string;
     deleteDirtyBody: string;
     recentFolders: string;
     recentFiles: string;
@@ -102,23 +80,39 @@ export interface MessageSchema {
     newFileHint: string;
     newFileConfirm: string;
     templates: {
-      blank: { label: string; description: string };
-      note: { label: string; description: string };
-      meeting: { label: string; description: string };
-      blog: { label: string; description: string };
+      blank: {
+        label: string;
+        description: string;
+      };
+      note: {
+        label: string;
+        description: string;
+      };
+      meeting: {
+        label: string;
+        description: string;
+      };
+      blog: {
+        label: string;
+        description: string;
+      };
     };
+    addFavourite: string;
+    removeFavourite: string;
+    copyRelativePath: string;
+    copyFullPath: string;
+    copyPathOf: string;
+    copyPathHint: string;
+    filteredBy: string;
+    clearFilter: string;
+    moreActions: string;
+    renameHint: string;
+    deleteKeep: string;
+    deleteConfirm: string;
   };
   git: {
-    statusLabel: string;
-    branch: string;
-    remote: string;
     openOnGitHub: string;
-    showDetails: string;
-    detailsTitle: string;
     lastAuthor: string;
-    lastAuthorTitle: string;
-    lastAuthorDetail: string;
-    lastAuthorUnknown: string;
     contributorsTitle: string;
     contributorsEmpty: string;
     commits: string;
@@ -146,40 +140,49 @@ export interface MessageSchema {
     pulled: string;
     pullFailed: string;
     syncNoRepo: string;
+    changesTitle: string;
+    showChanges: string;
+    changedCount: string;
+    allCommitted: string;
+    noRepo: string;
+    commitCount: string;
+    commitConfirmOne: string;
+    openGitHubShort: string;
   };
   tags: {
-    label: string;
     show: string;
-    hide: string;
     loading: string;
     empty: string;
-    clearFilter: string;
+    title: string;
+    hint: string;
   };
   preview: {
     empty: string;
     rendering: string;
-    tocTitle: string;
-    collapseToc: string;
-    expandToc: string;
   };
   syntax: {
-    label: string;
     title: string;
     intro: string;
     toggleShow: string;
     toggleHide: string;
-    close: string;
+    headingExample: string;
+    headingNote: string;
+    emphasisExample: string;
+    taskExample: string;
+    taskNote: string;
+    wikilinkExample: string;
+    wikilinkNote: string;
+    mermaidNote: string;
+    mathNote: string;
+    frontMatterNote: string;
+    fullGuide: string;
   };
   backlinks: {
-    label: string;
-    show: string;
-    hide: string;
     loading: string;
     empty: string;
+    title: string;
   };
   diff: {
-    titleDisk: string;
-    titleHead: string;
     compareMode: string;
     compareDisk: string;
     compareHead: string;
@@ -187,13 +190,9 @@ export interface MessageSchema {
     noChangesHead: string;
     loadingHead: string;
     noHeadVersion: string;
+    title: string;
   };
   frontMatter: {
-    label: string;
-    title: string;
-    toggleShow: string;
-    toggleHide: string;
-    close: string;
     titleLabel: string;
     dateLabel: string;
     authorLabel: string;
@@ -201,6 +200,7 @@ export interface MessageSchema {
     tagsHint: string;
     emptyHint: string;
     insert: string;
+    note: string;
   };
   splitPane: {
     resize: string;
@@ -208,47 +208,60 @@ export interface MessageSchema {
   modals: {
     close: string;
     shortcutsTitle: string;
-    instructionsTitle: string;
-    instructionsIntro: string;
-    showShortcuts: string;
+    cancel: string;
+  };
+  unsavedChanges: {
+    title: string;
+    body: string;
+    save: string;
+    discard: string;
+    cancel: string;
   };
   externalChange: {
     title: string;
     body: string;
-    hint: string;
     keep: string;
     reload: string;
-    keepAria: string;
+    showDiff: string;
   };
-  shortcuts: {
-    files: string;
-    view: string;
-    openFile: string;
-    openFolder: string;
-    save: string;
-    saveAs: string;
-    print: string;
+  commands: {
+    groups: {
+      file: string;
+      ai: string;
+      view: string;
+      document: string;
+      folder: string;
+      git: string;
+      export: string;
+      settings: string;
+      help: string;
+      goToFile: string;
+    };
+    palette: {
+      title: string;
+      inputLabel: string;
+      placeholder: string;
+      empty: string;
+      moveHint: string;
+      selectHint: string;
+      closeHint: string;
+    };
+    keyNames: {
+      up: string;
+      down: string;
+    };
     nextFile: string;
-    prevFile: string;
-    toggleSyntax: string;
-    toggleFocus: string;
+    previousFile: string;
     find: string;
-    showShortcuts: string;
     closePanel: string;
-  };
-  instructions: {
-    gettingStarted: string;
-    quickTools: string;
-    liveSync: string;
-    navigation: string;
-    gettingStartedItems: string[];
-    quickToolsItems: string[];
-    liveSyncItems: string[];
-    navigationItems: string[];
-  };
-  welcome: {
-    title: string;
-    body: string;
+    showLeftPanel: string;
+    hideLeftPanel: string;
+    showDocumentPanel: string;
+    hideDocumentPanel: string;
+    showFiles: string;
+    showOutline: string;
+    showBacklinks: string;
+    showMetadata: string;
   };
   stats: {
     wordsZero: string;
@@ -271,12 +284,14 @@ export interface MessageSchema {
     createFolderFailed: string;
     folderExists: string;
     wikilinkNotFound: string;
+    linkNotFound: string;
     opening: string;
     openedFile: string;
     openFailed: string;
     saving: string;
     savedFile: string;
     saveFailed: string;
+    backupFailed: string;
     printing: string;
     printEmpty: string;
     printed: string;
@@ -296,11 +311,282 @@ export interface MessageSchema {
     fileExists: string;
     insertedImage: string;
     imageDropFailed: string;
-    exportPdfHint: string;
     exportTocEmpty: string;
     exportedToc: string;
     exportTocFailed: string;
+    unsavedStayOpen: string;
+    autoBackupOn: string;
+  };
+  panels: {
+    left: string;
+    files: string;
+    search: string;
+    git: string;
+    tags: string;
+    document: string;
+    outline: string;
+    links: string;
+    metadata: string;
+    syntax: string;
+    noFolderTitle: string;
+    noFolderText: string;
+  };
+  saveState: {
+    legend: string;
+    unsaved: string;
+    saved: string;
+    uncommitted: string;
+    committed: string;
+  };
+  topBar: {
+    folderMenu: string;
+    documentMenu: string;
+    exportMenu: string;
+    search: string;
+    view: string;
+    split: string;
+    editor: string;
+    preview: string;
+    hideEditor: string;
+    hidePreview: string;
+    export: string;
+  };
+  search: {
+    title: string;
+    label: string;
+    tooShort: string;
+    searching: string;
+    none: string;
+    oneFile: string;
+    files: string;
+  };
+  outline: {
+    empty: string;
+  };
+  ai: {
+    send: string;
+    copyReference: string;
+    copyReferenceHint: string;
+    copyText: string;
+    none: string;
+    browser: string;
+    browserChat: string;
+    chooseTitle: string;
+    chooseHint: string;
+    placeholder: string;
+    onThisMac: string;
+    others: string;
+    use: string;
+    open: string;
+    choose: string;
+    selection: string;
+    line: string;
+    lines: string;
+  };
+  readMode: {
+    title: string;
+    text: string;
+    edit: string;
+  };
+  focusMode: {
+    exit: string;
+  };
+  noDocument: {
+    title: string;
+    text: string;
+  };
+  start: {
+    title: string;
+    heading: string;
+    text: string;
+    example: string;
+    exampleHint: string;
+    exampleFailed: string;
+    gettingStarted: string;
+    hide: string;
+    stepFolder: string;
+    stepWrite: string;
+    stepPalette: string;
+  };
+  settings: {
+    title: string;
+    open: string;
+    appearance: string;
+    fontSize: string;
+    smaller: string;
+    larger: string;
+    languageLabel: string;
+    aiTitle: string;
+    aiNew: string;
+    aiSendTo: string;
+    aiOther: string;
+    aiOtherHint: string;
+    aiChooseApp: string;
+    aiOnSend: string;
+    aiCopyOnly: string;
+    aiOpenApp: string;
+    aiTextNote: string;
+    aiExample: string;
+    aiExampleNote: string;
+    writing: string;
+    spellcheck: string;
+    suggestSyntax: string;
+    autoBackup: string;
+    autoBackupHint: string;
+  };
+  github: {
+    title: string;
+    connect: string;
+    connectHint: string;
+    connectTitle: string;
+    loadingCode: string;
+    codeLead: string;
+    codeSpoken: string;
+    waitingLead: string;
+    waiting: string;
+    rightsTitle: string;
+    rightFiles: string;
+    rightCreate: string;
+    rightSettings: string;
+    keychain: string;
+    copyAndOpen: string;
+    openAgain: string;
+    newCode: string;
+    expiredTitle: string;
+    expiredText: string;
+    deniedTitle: string;
+    deniedText: string;
+    failedTitle: string;
+    connected: string;
+    connectedAs: string;
+    disconnect: string;
+    disconnectHint: string;
+    disconnectFailed: string;
+    accessLoading: string;
+    accessNone: string;
+    accessOne: string;
+    accessMany: string;
+    accessGone: string;
+    refreshFailed: string;
+    chooseRepositories: string;
+    private: string;
+    public: string;
+    savedIn: string;
+    chooseFolder: string;
+    new: {
+      title: string;
+      open: string;
+      openHint: string;
+      owner: string;
+      ownerYou: string;
+      name: string;
+      nameMissing: string;
+      nameTaken: string;
+      visibility: string;
+      privateHint: string;
+      publicHint: string;
+      startWith: string;
+      files: string;
+      folderTaken: string;
+      organizationHint: string;
+      accessTitle: string;
+      accessText: string;
+      giveAccess: string;
+      create: string;
+      failed: string;
+      commitMessage: string;
+      created: string;
+      createdNotSent: string;
+      steps: {
+        creating: string;
+        filling: string;
+        sending: string;
+      };
+      templates: {
+        simple: { label: string; description: string; };
+        full: { label: string; description: string; };
+        empty: { label: string; description: string; };
+      };
+    };
+    open: {
+      title: string;
+      open: string;
+      openHint: string;
+      find: string;
+      repositories: string;
+      changed: string;
+      onThisMac: string;
+      notFound: string;
+      missingHint: string;
+      clone: string;
+      openFolder: string;
+      cloning: string;
+      failed: string;
+      folderTaken: string;
+      cloned: string;
+    };
+    publish: {
+      title: string;
+      open: string;
+      localTitle: string;
+      localText: string;
+      localOnly: string;
+      publish: string;
+      reading: string;
+      noFiles: string;
+      oneFile: string;
+      files: string;
+      more: string;
+      history: string;
+      publicTitle: string;
+      publicText: string;
+      tooLarge: string;
+      committing: string;
+      published: string;
+    };
+  };
+  suggestions: {
+    syntax: string;
+    notes: string;
+    languages: string;
+    tags: string;
+    noLanguage: string;
+    help: string;
+    heading1: string;
+    heading2: string;
+    heading3: string;
+    bulletList: string;
+    numberedList: string;
+    task: string;
+    quote: string;
+    inlineCode: string;
+    color: string;
+    codeBlock: string;
+    mermaid: string;
+    table: string;
+    colorPalette: string;
+    colorTable: string;
+    formula: string;
+    divider: string;
+    link: string;
+    bold: string;
+  };
+  pdf: {
+    title: string;
+    body: string;
+    open: string;
+  };
+  notices: {
+    close: string;
+    retry: string;
+    pushNow: string;
+    copied: string;
+    copiedReference: string;
+    copiedText: string;
+    openedChat: string;
+    copyFailed: string;
+    openedInApp: string;
+    openedTerminal: string;
+    openAppFailed: string;
   };
 }
-
-export type Messages = MessageSchema;

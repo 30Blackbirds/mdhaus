@@ -3,6 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { PaneLayout } from "../types/layout";
 import { useI18n } from "../i18n/useI18n";
 
+/** The gap between the windows, which is also what is dragged. */
+const DIVIDER_WIDTH = 16;
+
 const { t } = useI18n();
 
 const props = withDefaults(
@@ -49,7 +52,7 @@ function onPointerMove(event: PointerEvent) {
   }
 
   const rect = container.value.getBoundingClientRect();
-  const next = (event.clientX - rect.left) / rect.width;
+  const next = (event.clientX - rect.left - DIVIDER_WIDTH / 2) / rect.width;
   const minRatio = props.minPane / rect.width;
   const maxRatio = 1 - minRatio;
   ratio.value = Math.min(maxRatio, Math.max(minRatio, next));
@@ -73,36 +76,35 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="container"
-    class="split-pane"
+    class="mh-split"
     :class="{
-      'split-pane--dragging': dragging,
-      [`split-pane--${layout}`]: true,
+      'mh-split--dragging': dragging,
+      [`mh-split--${layout}`]: true,
     }"
   >
-    <div v-show="showEditor" class="split-pane__left" :style="editorStyle">
+    <div v-show="showEditor" class="mh-split__left" :style="editorStyle">
       <slot name="left" />
     </div>
     <div
       v-if="showDivider"
-      class="split-pane__divider"
+      class="mh-split__divider"
       role="separator"
       aria-orientation="vertical"
       :aria-label="t('splitPane.resize')"
       @pointerdown="onPointerDown"
     />
-    <div v-show="showPreview" class="split-pane__right" :class="{ 'split-pane__right--solo': layout !== 'split' }">
+    <div v-show="showPreview" class="mh-split__right" :class="{ 'mh-split__right--solo': layout !== 'split' }">
       <slot name="right" />
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.split-pane {
+.mh-split {
   display: flex;
   height: 100%;
   width: 100%;
   min-height: 0;
-  overflow: hidden;
 
   &--dragging {
     cursor: col-resize;
@@ -110,41 +112,44 @@ onBeforeUnmount(() => {
   }
 }
 
-.split-pane__left {
+.mh-split__left {
   flex-shrink: 0;
   min-width: 200px;
   min-height: 0;
   height: 100%;
-  overflow: hidden;
 }
 
-.split-pane--editor .split-pane__left {
+.mh-split--editor .mh-split__left {
   min-width: 0;
   flex: 1 1 100%;
 }
 
-.split-pane__divider {
-  width: 5px;
+.mh-split__divider {
+  position: relative;
+  width: 16px;
   flex-shrink: 0;
   cursor: col-resize;
-  background: var(--color-border-medium, #d0d0dc);
-  transition: background 120ms ease;
 
-  &:hover,
-  .split-pane--dragging & {
-    background: var(--color-primary, #6c5ce7);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 7px;
+  }
+
+  &:hover::before,
+  .mh-split--dragging &::before {
+    background: var(--color-border-strong);
   }
 }
 
-.split-pane__right {
+.mh-split__right {
   flex: 1;
   min-width: 200px;
   min-height: 0;
   height: 100%;
-  overflow: hidden;
 }
 
-.split-pane__right--solo {
+.mh-split__right--solo {
   min-width: 0;
   flex: 1 1 100%;
   width: 100%;

@@ -2,211 +2,160 @@
 import { computed, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { GTButton } from "@grundtone/vue";
-import { diffLines } from "../lib/lineDiff";
+import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
+import { diffHunks } from "../lib/lineDiff";
+import { basename } from "../lib/paths";
+import AppDialog from "./AppDialog.vue";
+import SegmentedControl from "./SegmentedControl.vue";
 
 export type DiffCompareMode = "disk" | "head";
 
 const props = defineProps<{
-  open: boolean;
-  filePath: string | null;
-  fileName: string;
+  filePath: string;
   editorContent: string;
   diskContent: string;
+  initialMode: DiffCompareMode;
+  /** Whether the folder is in a git repository, so there is a HEAD to compare with. */
+  hasGit: boolean;
 }>();
 
-const emit = defineEmits<{
-  close: [];
-}>();
+const emit = defineEmits<{ close: [] }>();
 
 const { t } = useI18n();
+const commands = useCommands();
 
-const compareMode = ref<DiffCompareMode>("disk");
+const mode = ref<DiffCompareMode>(props.initialMode);
 const headContent = ref<string | null>(null);
 const headLoading = ref(false);
 
+const modes = computed(() => [
+  { value: "disk" as const, label: t("diff.compareDisk") },
+  ...(props.hasGit ? [{ value: "head" as const, label: t("diff.compareHead") }] : []),
+]);
+
 watch(
-  () => [props.open, props.filePath, compareMode.value] as const,
-  async ([open, filePath, mode]) => {
-    if (!open || mode !== "head" || !filePath) {
-      headContent.value = null;
+  [() => props.filePath, mode],
+  async ([filePath, compareWith]) => {
+    if (compareWith !== "head") {
       return;
     }
-
     headLoading.value = true;
-    try {
-      headContent.value = await invoke<string | null>("read_file_git_head_content", {
-        filePath,
-      });
-    } catch {
-      headContent.value = null;
-    } finally {
-      headLoading.value = false;
-    }
+    headContent.value = await invoke<string | null>("read_file_git_head_content", { filePath }).catch(
+      () => null,
+    );
+    headLoading.value = false;
   },
   { immediate: true },
 );
 
-watch(
-  () => props.open,
-  (open) => {
-    if (!open) {
-      compareMode.value = "disk";
-    }
-  },
+const reference = computed(() => (mode.value === "head" ? headContent.value : props.diskContent));
+const hunks = computed(() =>
+  reference.value === null ? [] : diffHunks(reference.value, props.editorContent),
 );
-
-const referenceContent = computed(() => {
-  if (compareMode.value === "head") {
-    return headContent.value ?? "";
+const message = computed(() => {
+  if (mode.value === "head" && headLoading.value) {
+    return t("diff.loadingHead");
   }
-
-  return props.diskContent;
+  if (reference.value === null) {
+    return t("diff.noHeadVersion");
+  }
+  if (hunks.value.length === 0) {
+    return t(mode.value === "head" ? "diff.noChangesHead" : "diff.noChangesDisk");
+  }
+  return null;
 });
 
-const lines = computed(() => diffLines(referenceContent.value, props.editorContent));
-const hasChanges = computed(() => lines.value.some((line) => line.kind !== "same"));
+const SIGNS = { same: " ", add: "+", remove: "−" } as const;
 
-const modalTitle = computed(() =>
-  compareMode.value === "head" ? t("diff.titleHead") : t("diff.titleDisk"),
-);
-
-const emptyMessage = computed(() =>
-  compareMode.value === "head" ? t("diff.noChangesHead") : t("diff.noChangesDisk"),
-);
+function commit() {
+  emit("close");
+  commands.run("git.commit");
+}
 </script>
 
 <template>
-  <div v-if="open" class="diff-modal" role="dialog" aria-modal="true" :aria-label="modalTitle">
-    <button type="button" class="diff-modal__backdrop" :aria-label="t('modals.close')" @click="emit('close')" />
+  <AppDialog :title="t('diff.title', { name: basename(filePath) })" :width="760" @close="emit('close')">
+    <div class="diff__modes">
+      <span class="mh-hint">{{ t("diff.compareMode") }}</span>
+      <SegmentedControl v-model="mode" :label="t('diff.compareMode')" :segments="modes" />
+    </div>
 
-    <section class="diff-modal__panel bg-surface-raised border rounded-md">
-      <header class="diff-modal__header p-4 border-b">
-        <div class="diff-modal__header-row flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <h2 class="text-base font-bold m-0">{{ modalTitle }}</h2>
-            <p class="text-secondary text-sm m-0 mt-1">{{ fileName }}</p>
-          </div>
-
-          <div class="diff-modal__modes flex gap-1" role="tablist" :aria-label="t('diff.compareMode')">
-            <button
-              type="button"
-              class="diff-modal__mode"
-              :class="{ 'diff-modal__mode--active': compareMode === 'disk' }"
-              role="tab"
-              :aria-selected="compareMode === 'disk'"
-              @click="compareMode = 'disk'"
-            >
-              {{ t("diff.compareDisk") }}
-            </button>
-            <button
-              type="button"
-              class="diff-modal__mode"
-              :class="{ 'diff-modal__mode--active': compareMode === 'head' }"
-              role="tab"
-              :aria-selected="compareMode === 'head'"
-              @click="compareMode = 'head'"
-            >
-              {{ t("diff.compareHead") }}
-            </button>
-          </div>
+    <p v-if="message" class="mh-hint">{{ message }}</p>
+    <div v-else class="diff__content">
+      <div v-for="(hunk, index) in hunks" :key="index" class="diff__hunk">
+        <div v-for="(line, row) in hunk" :key="row" class="diff__line" :class="`diff__line--${line.kind}`">
+          <span class="diff__number">{{ line.newLine ?? line.oldLine }}</span>
+          <span class="diff__sign">{{ SIGNS[line.kind] }}</span>
+          <span class="diff__text">{{ line.text }}</span>
         </div>
-      </header>
-
-      <div class="diff-modal__body p-4">
-        <p v-if="headLoading" class="text-secondary text-sm m-0">{{ t("diff.loadingHead") }}</p>
-        <p v-else-if="compareMode === 'head' && headContent === null" class="text-secondary text-sm m-0">
-          {{ t("diff.noHeadVersion") }}
-        </p>
-        <p v-else-if="!hasChanges" class="text-secondary text-sm m-0">{{ emptyMessage }}</p>
-        <pre v-else class="diff-modal__content"><code><span
-          v-for="(line, index) in lines"
-          :key="index"
-          class="diff-modal__line"
-          :class="`diff-modal__line--${line.kind}`"
-        >{{ line.kind === "remove" ? "- " : line.kind === "add" ? "+ " : "  " }}{{ line.text }}
-</span></code></pre>
       </div>
+    </div>
 
-      <footer class="diff-modal__footer flex justify-end gap-2 p-4 border-t">
-        <GTButton size="sm" variant="outlined" type="button" @click="emit('close')">{{ t("modals.close") }}</GTButton>
-      </footer>
-    </section>
-  </div>
+    <template #footer>
+      <GTButton size="sm" variant="outlined" @click="emit('close')">{{ t("modals.close") }}</GTButton>
+      <GTButton v-if="hasGit" size="sm" :disabled="!commands.isEnabled('git.commit')" @click="commit">
+        {{ t("git.commit") }}
+      </GTButton>
+    </template>
+  </AppDialog>
 </template>
 
 <style scoped lang="scss">
-.diff-modal {
-  position: fixed;
-  inset: 0;
-  z-index: 48;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-}
-
-.diff-modal__backdrop {
-  position: absolute;
-  inset: 0;
-  border: none;
-  background: rgb(0 0 0 / 0.35);
-  cursor: pointer;
-}
-
-.diff-modal__panel {
-  position: relative;
-  z-index: 1;
-  width: min(56rem, 100%);
-  max-height: min(80vh, 42rem);
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 12px 40px rgb(0 0 0 / 0.18);
-}
-
-.diff-modal__body {
-  overflow: auto;
-  min-height: 0;
-}
-
-.diff-modal__modes {
-  border: 1px solid var(--color-border-light, #e4e4ec);
-  border-radius: 8px;
-  padding: 2px;
-  background: var(--color-surface, #fff);
-}
-
-.diff-modal__mode {
-  border: none;
-  background: transparent;
-  color: var(--color-text-secondary, #5c5c6f);
-  font-size: 0.8rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 6px;
-  cursor: pointer;
-
-  &--active {
-    background: var(--color-primary, #5b4cdb);
-    color: #fff;
+.diff {
+  &__modes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
   }
-}
 
-.diff-modal__content {
-  margin: 0;
-  font-family: var(--font-family-mono, ui-monospace, monospace);
-  font-size: 0.8rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
+  &__content {
+    max-height: 55vh;
+    overflow: auto;
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    background: var(--color-background);
+    font-family: var(--font-family-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
 
-.diff-modal__line--remove {
-  color: #b42318;
-  background: rgb(180 35 24 / 0.08);
-}
+  &__hunk + &__hunk {
+    border-top: 1px dashed var(--color-border-medium);
+  }
 
-.diff-modal__line--add {
-  color: #027a48;
-  background: rgb(2 122 72 / 0.08);
+  &__line {
+    display: flex;
+    gap: 8px;
+    padding: 0 10px;
+
+    &--add {
+      background: var(--diff-add);
+    }
+
+    &--remove {
+      background: var(--diff-remove);
+    }
+  }
+
+  &__number {
+    flex: none;
+    width: 32px;
+    color: var(--color-text-secondary);
+    text-align: right;
+    user-select: none;
+  }
+
+  &__sign {
+    flex: none;
+    width: 8px;
+  }
+
+  &__text {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

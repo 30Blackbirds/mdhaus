@@ -1,21 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Updates homebrew-tap/Casks/open-mdhaus.rb with sha256 checksums from a GitHub release.
-# Usage: ./scripts/update-cask-sha.sh v0.1.0
+# Updates the version and the sha256 checksums in the Homebrew cask from a GitHub release.
+# Usage: ./scripts/update-cask-sha.sh v0.2.0 path/to/homebrew-tap/Casks/open-mdhaus.rb
 
 TAG="${1:-}"
-REPO="KlangHaus/mdhaus"
-CASK_FILE="homebrew-tap/Casks/open-mdhaus.rb"
+REPO="30Blackbirds/mdhaus"
+CASK_FILE="${2:-}"
 
-if [[ -z "$TAG" ]]; then
-  echo "Usage: $0 vX.Y.Z" >&2
+if [[ -z "$TAG" || -z "$CASK_FILE" ]]; then
+  echo "Usage: $0 vX.Y.Z path/to/open-mdhaus.rb" >&2
   exit 1
 fi
 
 VERSION="${TAG#v}"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$ROOT"
 
 if [[ ! -f "$CASK_FILE" ]]; then
   echo "Missing $CASK_FILE" >&2
@@ -24,7 +22,7 @@ fi
 
 fetch_sha() {
   local arch="$1"
-  local url="https://github.com/${REPO}/releases/download/${TAG}/open%20mdHaus_${VERSION}_${arch}.dmg"
+  local url="https://github.com/${REPO}/releases/download/${TAG}/open.mdHaus_${VERSION}_${arch}.dmg"
   curl -fsSL "$url" | shasum -a 256 | awk '{print $1}'
 }
 

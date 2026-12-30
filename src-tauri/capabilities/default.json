@@ -22,10 +22,18 @@
     "allow-read-markdown-file",
     "allow-write-markdown-file",
     "allow-list-markdown-tree",
+    "allow-read-docs-config",
+    "allow-prepare-example",
     "allow-search-markdown-content",
     "allow-workspace-watch",
     "allow-rename-markdown-path",
     "allow-create-markdown-folder",
-    "allow-delete-markdown-path"
+    "allow-delete-markdown-path",
+    "allow-open-in-app",
+    "allow-close-guard",
+    "allow-github-login",
+    "allow-github-new-repository",
+    "allow-github-open-repository",
+    "allow-github-publish-folder"
   ]
 }

@@ -97,6 +97,28 @@ function findNextSectionLine(lines: string[], startIndex: number): number | null
   return null;
 }
 
+/** Which lines are inside a fenced code block, where "#" and "---" are just text. */
+function codeLines(lines: string[]): boolean[] {
+  let fence: string | null = null;
+  return lines.map((line) => {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence === null) {
+      fence = marker ?? null;
+      return marker !== undefined;
+    }
+    if (marker?.startsWith(fence) && line.trim() === marker) {
+      fence = null;
+    }
+    return true;
+  });
+}
+
+/** Takes the id out of a heading such as "Install {#install}". */
+export function splitHeadingId(text: string): { text: string; id: string | null } {
+  const match = /^(.*?)\s*\{#([\w-]+)\}$/.exec(text);
+  return match ? { text: match[1]!, id: match[2]! } : { text, id: null };
+}
+
 /** Build TOC entries from ATX headings, YAML title, and `---` section breaks. */
 export function buildDocumentOutline(source: string): OutlineEntry[] {
   const lines = source.split("\n");
@@ -105,7 +127,9 @@ export function buildDocumentOutline(source: string): OutlineEntry[] {
   const { title, closingLineIndex } = parseYamlFrontMatter(source);
   let frontMatterClosed = closingLineIndex === -1;
 
-  if (title) {
+  // Many documents repeat the title as their first heading. It is still one heading.
+  const firstHeading = lines.slice(closingLineIndex + 1).find((line) => /^#{1,6}\s/.test(line));
+  if (title && firstHeading?.replace(/^#\s+/, "").trim() !== title) {
     outline.push({
       level: 1,
       text: title,
@@ -115,15 +139,20 @@ export function buildDocumentOutline(source: string): OutlineEntry[] {
     });
   }
 
+  const inCode = codeLines(lines);
   for (let index = 0; index < lines.length; index++) {
+    if (inCode[index]) {
+      continue;
+    }
+
     const line = lines[index];
     const atxMatch = /^(#{1,6})\s+(.+?)\s*$/.exec(line);
     if (atxMatch) {
-      const text = atxMatch[2].replace(/\s+#+\s*$/, "").trim();
+      const { text, id } = splitHeadingId(atxMatch[2].replace(/\s+#+\s*$/, "").trim());
       outline.push({
         level: atxMatch[1].length,
         text,
-        id: nextHeadingId(text, slugCounts),
+        id: id ?? nextHeadingId(text, slugCounts),
         line: index + 1,
         kind: "atx",
       });
@@ -231,11 +260,12 @@ export function injectSectionAnchors(body: string, outline: OutlineEntry[]): str
   let sectionIndex = 0;
   const lines = body.split("\n");
   const result: string[] = [];
+  const inCode = codeLines(lines);
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     result.push(line);
 
-    if (line.trim() !== "---" || sectionIndex >= sections.length) {
+    if (inCode[index] || line.trim() !== "---" || sectionIndex >= sections.length) {
       continue;
     }
 

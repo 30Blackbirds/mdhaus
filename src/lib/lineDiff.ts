@@ -54,3 +54,25 @@ export function diffLines(oldText: string, newText: string): DiffLine[] {
 
   return result;
 }
+
+/** The changed lines with a few unchanged ones around them, one group per place in the file. */
+export function diffHunks(oldText: string, newText: string, context = 2): DiffLine[][] {
+  const lines = diffLines(oldText, newText);
+  const hunks: DiffLine[][] = [];
+  let lastShown = -1;
+
+  lines.forEach((line, index) => {
+    if (line.kind === "same") {
+      return;
+    }
+    const from = Math.max(lastShown + 1, index - context);
+    if (lastShown === -1 || from > lastShown + 1) {
+      hunks.push([]);
+    }
+    const to = Math.min(lines.length - 1, index + context);
+    hunks[hunks.length - 1]!.push(...lines.slice(from, to + 1));
+    lastShown = Math.max(lastShown, to);
+  });
+
+  return hunks;
+}

@@ -1,0 +1,144 @@
+/* What a VitePress page has beyond markdown, for the preview, print and exported HTML.
+   The fallback colours are for exported HTML, which has no theme. */
+.markdown-content .docs-box {
+  --box: var(--color-info, #2563eb);
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--box) 45%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--box) 8%, transparent);
+}
+
+.markdown-content .docs-box > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content .docs-box__title {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.markdown-content .docs-box--tip {
+  --box: var(--color-success, #15803d);
+}
+
+.markdown-content .docs-box--warning {
+  --box: var(--color-warning, #b45309);
+}
+
+.markdown-content .docs-box--important {
+  --box: var(--color-primary, #5b4cdb);
+}
+
+.markdown-content .docs-box--danger,
+.markdown-content .docs-box--caution {
+  --box: var(--color-error, #dc2626);
+}
+
+.markdown-content .docs-box--details {
+  --box: var(--color-text-secondary, #5c5c6f);
+}
+
+.markdown-content .docs-box--details summary {
+  cursor: pointer;
+}
+
+.markdown-content .docs-box--details:not([open]) summary {
+  margin-bottom: 0;
+}
+
+.markdown-content .docs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.markdown-content .docs-tabs pre {
+  display: none;
+  order: 1;
+  width: 100%;
+  margin: 0;
+}
+
+.markdown-content .docs-tabs .docs-tabs__tab:has(:checked) + pre {
+  display: block;
+}
+
+.markdown-content .docs-tabs__tab {
+  padding: 0.35rem 0.75rem;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-secondary, #5c5c6f);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.markdown-content .docs-tabs__tab:has(:checked) {
+  border-color: var(--color-primary, #5b4cdb);
+  color: var(--color-text, #111118);
+  font-weight: 600;
+}
+
+.markdown-content .docs-tabs__tab:has(:focus-visible) {
+  outline: 2px solid var(--color-focus, #5b4cdb);
+}
+
+.markdown-content .docs-tabs__tab input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.markdown-content .docs-component {
+  margin: 1rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--color-text-secondary, #5c5c6f);
+  border-radius: 0.5rem;
+}
+
+.markdown-content .docs-component .docs-component {
+  margin: 0.5rem 0;
+}
+
+.markdown-content .docs-component__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.markdown-content .docs-component__name {
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--color-surface-alt, #f4f4f8);
+  color: var(--color-text, #111118);
+  font-family: var(--font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.markdown-content .docs-component__attributes {
+  min-width: 0;
+  background: none;
+  color: var(--color-text-secondary, #5c5c6f);
+  font-family: var(--font-family-mono, ui-monospace, Menlo, monospace);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.markdown-content .docs-component__body {
+  margin-top: 0.5rem;
+}
+
+.markdown-content .docs-component__body > :last-child {
+  margin-bottom: 0;
+}
+
+@media print {
+  .markdown-content .docs-tabs {
+    display: block;
+  }
+  .markdown-content .docs-tabs pre {
+    display: block;
+  }
+}

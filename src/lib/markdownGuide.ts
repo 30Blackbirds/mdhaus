@@ -89,6 +89,11 @@ const guides: GuideByLocale = {
           syntax: "```mermaid\nflowchart LR\n  A[Skriv] --> B[Preview]\n  B --> C[Gem]\n```",
         },
         {
+          title: "Farver",
+          description: "En farve i kode får en farveprik i preview. :::colors viser en palet.",
+          syntax: "`#3b82f6`\n\n:::colors\n#ef4444 #22c55e #3b82f6\n:::",
+        },
+        {
           title: "Matematik (KaTeX)",
           description: "Inline med $...$ og blok med $$...$$. Renderes i preview.",
           syntax: "Inline: $E = mc^2$\n\nBlok:\n$$\n\\int_0^1 x^2 \\, dx = \\frac{1}{3}\n$$",
@@ -209,6 +214,11 @@ const guides: GuideByLocale = {
           title: "Mermaid diagrams",
           description: "Rendered as SVG in the preview.",
           syntax: "```mermaid\nflowchart LR\n  A[Write] --> B[Preview]\n  B --> C[Save]\n```",
+        },
+        {
+          title: "Colors",
+          description: "A color in code gets a swatch in the preview. :::colors shows a palette.",
+          syntax: "`#3b82f6`\n\n:::colors\n#ef4444 #22c55e #3b82f6\n:::",
         },
         {
           title: "Math (KaTeX)",
@@ -333,6 +343,11 @@ const guides: GuideByLocale = {
           syntax: "```mermaid\nflowchart LR\n  A[Schreiben] --> B[Vorschau]\n  B --> C[Speichern]\n```",
         },
         {
+          title: "Farben",
+          description: "Eine Farbe im Code bekommt in der Vorschau ein Farbfeld. :::colors zeigt eine Palette.",
+          syntax: "`#3b82f6`\n\n:::colors\n#ef4444 #22c55e #3b82f6\n:::",
+        },
+        {
           title: "Mathematik (KaTeX)",
           description: "Inline mit $...$ und Block mit $$...$$. Wird in der Vorschau gerendert.",
           syntax: "Inline: $E = mc^2$\n\nBlock:\n$$\n\\int_0^1 x^2 \\, dx = \\frac{1}{3}\n$$",
@@ -453,6 +468,11 @@ const guides: GuideByLocale = {
           title: "Diagramas Mermaid",
           description: "Se renderizan como SVG en la vista previa.",
           syntax: "```mermaid\nflowchart LR\n  A[Escribir] --> B[Vista previa]\n  B --> C[Guardar]\n```",
+        },
+        {
+          title: "Colores",
+          description: "Un color en código lleva una muestra en la vista previa. :::colors muestra una paleta.",
+          syntax: "`#3b82f6`\n\n:::colors\n#ef4444 #22c55e #3b82f6\n:::",
         },
         {
           title: "Matemáticas (KaTeX)",
@@ -577,6 +597,11 @@ const guides: GuideByLocale = {
           syntax: "```mermaid\nflowchart LR\n  A[Skriv] --> B[Forhåndsvisning]\n  B --> C[Lagre]\n```",
         },
         {
+          title: "Farger",
+          description: "En farge i kode får en fargeprikk i forhåndsvisningen. :::colors viser en palett.",
+          syntax: "`#3b82f6`\n\n:::colors\n#ef4444 #22c55e #3b82f6\n:::",
+        },
+        {
           title: "Matematikk (KaTeX)",
           description: "Inline med $...$ og blokk med $$...$$. Renderes i forhåndsvisning.",
           syntax: "Inline: $E = mc^2$\n\nBlokk:\n$$\n\\int_0^1 x^2 \\, dx = \\frac{1}{3}\n$$",
@@ -697,6 +722,11 @@ const guides: GuideByLocale = {
           title: "Mermaid-diagram",
           description: "Renderas som SVG i förhandsvisningen.",
           syntax: "```mermaid\nflowchart LR\n  A[Skriv] --> B[Förhandsvisning]\n  B --> C[Spara]\n```",
+        },
+        {
+          title: "Färger",
+          description: "En färg i kod får en färgprick i förhandsvisningen. :::colors visar en palett.",
+          syntax: "`#3b82f6`\n\n:::colors\n#ef4444 #22c55e #3b82f6\n:::",
         },
         {
           title: "Matematik (KaTeX)",

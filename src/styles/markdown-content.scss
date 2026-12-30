@@ -66,9 +66,8 @@
   }
 
   .markdown-wikilink--missing {
-    color: var(--color-text-secondary, #5c5c6f);
-    text-decoration: underline dotted;
-    cursor: default;
+    color: var(--color-error-dark);
+    text-decoration-style: dashed;
   }
 
   .mermaid-diagram {

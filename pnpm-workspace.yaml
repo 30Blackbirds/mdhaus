@@ -4,12 +4,11 @@ packages:
 # pnpm 10
 onlyBuiltDependencies:
   - "@parcel/watcher"
-  - esbuild
 
 # pnpm 11+
 allowBuilds:
   "@parcel/watcher": true
-  esbuild: true
 
 overrides:
   "mermaid>katex": ^0.18.2
+  "mermaid>es-toolkit": ^1.53.1

@@ -3,9 +3,15 @@ export interface FileTreeNode {
   path: string;
   kind: "dir" | "file";
   children: FileTreeNode[];
+  /** A folder that starts closed. */
+  closed?: boolean;
+  /** A page in a sidebar without a file. */
+  missing?: boolean;
 }
 
 export interface MarkdownDocument {
   path: string;
   content: string;
+  /** Why the backup before a save failed. The save itself went well. */
+  backupError?: string;
 }

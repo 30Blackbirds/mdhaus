@@ -1,5 +1,5 @@
 export const FILES_SIDEBAR_OPEN_KEY = "open-mdhaus-files-sidebar-open";
-export const TOC_SIDEBAR_OPEN_KEY = "open-mdhaus-toc-sidebar-open";
+export const DOCUMENT_PANEL_OPEN_KEY = "open-mdhaus-document-panel-open";
 
 export function loadSidebarOpen(storageKey: string, defaultOpen = true): boolean {
   const stored = localStorage.getItem(storageKey);

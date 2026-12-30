@@ -8,6 +8,7 @@ import {
   replaceRecentFilePath,
   type RecentFileEntry,
 } from "../types/recent";
+import { dirname } from "./paths";
 
 export function recordRecentFolder(path: string): string[] {
   return pushRecentFolder(path);
@@ -40,9 +41,4 @@ export function getRecentFolders(): string[] {
 
 export function getRecentFiles(): RecentFileEntry[] {
   return loadRecentFiles();
-}
-
-function dirname(filePath: string): string {
-  const lastSlash = filePath.lastIndexOf("/");
-  return lastSlash === -1 ? "" : filePath.slice(0, lastSlash);
 }

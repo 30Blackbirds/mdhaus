@@ -1,3 +1,5 @@
+import { dirname } from "../lib/paths";
+
 export const RECENT_FOLDERS_KEY = "open-mdhaus-recent-folders";
 export const RECENT_FILES_KEY = "open-mdhaus-recent-files";
 export const MAX_RECENT_FOLDERS = 5;
@@ -60,11 +62,6 @@ function parseRecentFiles(raw: string | null): RecentFileEntry[] {
   } catch {
     return [];
   }
-}
-
-function dirname(filePath: string): string {
-  const lastSlash = filePath.lastIndexOf("/");
-  return lastSlash === -1 ? "" : filePath.slice(0, lastSlash);
 }
 
 export function loadRecentFolders(): string[] {
@@ -131,25 +128,4 @@ export function replaceRecentFilePath(from: string, to: string): RecentFileEntry
   );
   saveRecentFiles(next);
   return next;
-}
-
-export function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
-
-export function recentFileSubtitle(entry: RecentFileEntry): string {
-  const rootPrefix = `${entry.workspaceRoot}/`;
-  if (entry.path.startsWith(rootPrefix)) {
-    const relative = entry.path.slice(rootPrefix.length);
-    const slash = relative.lastIndexOf("/");
-    if (slash === -1) {
-      return basename(entry.workspaceRoot);
-    }
-
-    return relative.slice(0, slash);
-  }
-
-  const parent = dirname(entry.path);
-  return parent.length > 0 ? basename(parent) : basename(entry.path);
 }

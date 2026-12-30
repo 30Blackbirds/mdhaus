@@ -1,0 +1,7 @@
+# Settings for `cargo audit`. Keep a reason next to every ignored advisory.
+[advisories]
+ignore = [
+    # zbus, fixed in 6.9.0. It only comes in through tauri-plugin-opener on Linux and is not part
+    # of the macOS app. Remove this line when tauri-plugin-opener uses zbus 6.9.0 or newer.
+    "RUSTSEC-2026-0724",
+]

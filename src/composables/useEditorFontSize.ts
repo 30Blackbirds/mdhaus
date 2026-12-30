@@ -1,4 +1,4 @@
-import { readonly, ref } from "vue";
+import { computed, readonly, ref } from "vue";
 import {
   clampEditorFontSize,
   loadEditorFontSize,
@@ -8,6 +8,8 @@ import {
 } from "../types/editorFontSize";
 
 const fontSize = ref(loadEditorFontSize());
+const canIncreaseFontSize = computed(() => fontSize.value < MAX_EDITOR_FONT_SIZE);
+const canDecreaseFontSize = computed(() => fontSize.value > MIN_EDITOR_FONT_SIZE);
 
 export function useEditorFontSize() {
   function setFontSize(size: number) {
@@ -17,7 +19,7 @@ export function useEditorFontSize() {
   }
 
   function increaseFontSize() {
-    if (fontSize.value >= MAX_EDITOR_FONT_SIZE) {
+    if (!canIncreaseFontSize.value) {
       return;
     }
 
@@ -25,7 +27,7 @@ export function useEditorFontSize() {
   }
 
   function decreaseFontSize() {
-    if (fontSize.value <= MIN_EDITOR_FONT_SIZE) {
+    if (!canDecreaseFontSize.value) {
       return;
     }
 
@@ -34,8 +36,8 @@ export function useEditorFontSize() {
 
   return {
     fontSize: readonly(fontSize),
-    minFontSize: MIN_EDITOR_FONT_SIZE,
-    maxFontSize: MAX_EDITOR_FONT_SIZE,
+    canIncreaseFontSize,
+    canDecreaseFontSize,
     setFontSize,
     increaseFontSize,
     decreaseFontSize,

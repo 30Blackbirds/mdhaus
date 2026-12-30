@@ -124,9 +124,3 @@ export function listWorkspaceTags(sources: Record<string, string>): TagEntry[] {
     .map(([tag, paths]) => ({ tag, paths, count: paths.length }))
     .sort((left, right) => right.count - left.count || left.tag.localeCompare(right.tag));
 }
-
-export function fileMatchesTag(path: string, tag: string, sources: Record<string, string>): boolean {
-  const normalized = normalizeTag(tag);
-  const fileTags = extractTagsFromMarkdown(sources[path] ?? "");
-  return fileTags.includes(normalized);
-}

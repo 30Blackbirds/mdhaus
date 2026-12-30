@@ -1,5 +1,18 @@
+mod ai_apps;
 mod backup;
+mod cloned_repository;
+mod close_guard;
+mod docs_site;
+mod earlier_settings;
+mod example_folder;
 mod git_info;
+mod github;
+mod new_repository;
+mod published_folder;
+mod save;
+mod temp_folder;
+#[cfg(test)]
+mod test_dir;
 mod watcher;
 mod workspace_scan;
 
@@ -21,9 +34,13 @@ use watcher::{notify_file_saved, start_workspace_watch, stop_workspace_watch, Wa
 use workspace_scan::{build_markdown_tree, collect_markdown_file_paths};
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 struct MarkdownDocument {
     path: String,
     content: String,
+    /// Why the backup before a save failed. The save itself went well.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    backup_error: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -39,7 +56,11 @@ struct FileTreeNode {
 fn read_markdown_file(path: String) -> Result<MarkdownDocument, String> {
     let content = std::fs::read_to_string(&path).map_err(|error| error.to_string())?;
 
-    Ok(MarkdownDocument { path, content })
+    Ok(MarkdownDocument {
+        path,
+        content,
+        backup_error: None,
+    })
 }
 
 /// Write binary file bytes to disk, creating parent directories when needed.
@@ -69,13 +90,19 @@ fn write_markdown_file(
         std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
 
-    if backup {
-        let _ = backup::backup_markdown_file(&path);
-    }
+    let backup_error = if backup {
+        backup::backup_markdown_file(&path).err()
+    } else {
+        None
+    };
 
-    std::fs::write(&path, &content).map_err(|error| error.to_string())?;
+    save::write_text(Path::new(&path), &content).map_err(|error| error.to_string())?;
 
-    Ok(MarkdownDocument { path, content })
+    Ok(MarkdownDocument {
+        path,
+        content,
+        backup_error,
+    })
 }
 
 /// Search markdown file contents under a workspace root (case-insensitive substring).
@@ -206,17 +233,37 @@ fn read_file_git_head_content(file_path: String) -> Result<Option<String>, Strin
 
 /// Push the current branch to its configured remote.
 #[tauri::command]
-fn git_push_workspace(workspace_path: String) -> Result<String, String> {
-    run_git_push_workspace(&workspace_path)
+async fn git_push_workspace(
+    github: tauri::State<'_, github::GitHub>,
+    workspace_path: String,
+) -> Result<String, String> {
+    github.sync(workspace_path, run_git_push_workspace).await
 }
 
 /// Fast-forward pull from the configured remote branch.
 #[tauri::command]
-fn git_pull_workspace(workspace_path: String) -> Result<String, String> {
-    run_git_pull_workspace(&workspace_path)
+async fn git_pull_workspace(
+    github: tauri::State<'_, github::GitHub>,
+    workspace_path: String,
+) -> Result<String, String> {
+    github.sync(workspace_path, run_git_pull_workspace).await
+}
+
+/// Open a markdown file or folder in one of the AI apps mdHaus knows.
+#[tauri::command]
+fn open_in_app(app_id: String, path: String, picked_app: Option<String>) -> Result<(), String> {
+    ai_apps::open_in_app(&app_id, &path, picked_app.as_deref())
+}
+
+/// The AI apps mdHaus knows that are on this Mac.
+#[tauri::command]
+fn installed_ai_apps() -> Vec<&'static str> {
+    ai_apps::installed()
 }
 
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let new_file_item = MenuItem::with_id(app, "new_file", "New File…", true, Some("CmdOrCtrl+N"))?;
+    let settings_item = MenuItem::with_id(app, "settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
     let open_item = MenuItem::with_id(app, "open", "Open…", true, Some("CmdOrCtrl+O"))?;
     let open_folder_item = MenuItem::with_id(
         app,
@@ -256,13 +303,14 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         Some("CmdOrCtrl+\\"),
     )?;
     let instructions_item =
-        MenuItem::with_id(app, "instructions", "Instructions…", true, None::<&str>)?;
+        MenuItem::with_id(app, "instructions", "mdHaus Help", true, None::<&str>)?;
 
     let file_menu = Submenu::with_items(
         app,
         "File",
         true,
         &[
+            &new_file_item,
             &open_item,
             &open_folder_item,
             &save_item,
@@ -329,6 +377,8 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
                 &[
                     &PredefinedMenuItem::about(app, Some("open mdHaus"), None)?,
                     &PredefinedMenuItem::separator(app)?,
+                    &settings_item,
+                    &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::services(app, None)?,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::hide(app, None)?,
@@ -350,10 +400,14 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    earlier_settings::bring_along(&context.config().identifier);
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(WatcherState::new()))
+        .manage(github::GitHub::new())
         .invoke_handler(tauri::generate_handler![
             read_markdown_file,
             write_binary_file,
@@ -362,6 +416,8 @@ pub fn run() {
             create_markdown_folder,
             delete_markdown_path,
             list_markdown_tree,
+            docs_site::read_docs_config,
+            example_folder::prepare_example,
             search_markdown_content,
             read_workspace_git_info,
             read_workspace_git_changed_paths,
@@ -375,10 +431,29 @@ pub fn run() {
             start_workspace_watch,
             stop_workspace_watch,
             notify_file_saved,
+            open_in_app,
+            installed_ai_apps,
+            github::github_start_login,
+            github::github_wait_for_login,
+            github::github_cancel_login,
+            github::github_account,
+            github::github_disconnect,
+            github::github_accounts,
+            github::github_create_repository,
+            github::github_start_repository,
+            github::can_publish_folder,
+            github::files_to_publish,
+            github::github_publish_folder,
+            github::github_repositories,
+            github::github_clone_repository,
+            close_guard::set_unsaved_changes,
+            close_guard::close_window,
         ])
+        .on_window_event(close_guard::on_window_event)
         .setup(|app| {
             let menu = build_menu(app.handle())?;
             app.set_menu(menu)?;
+            close_guard::ask_before_quit(app.handle());
 
             app.on_menu_event(|app, event| {
                 let window = match app.get_webview_window("main") {
@@ -387,6 +462,8 @@ pub fn run() {
                 };
 
                 let event_name = match event.id().as_ref() {
+                    "new_file" => Some("menu-new-file"),
+                    "settings" => Some("menu-settings"),
                     "open" => Some("menu-open"),
                     "open_folder" => Some("menu-open-folder"),
                     "prev_file" => Some("menu-prev-file"),
@@ -409,6 +486,6 @@ pub fn run() {
 
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

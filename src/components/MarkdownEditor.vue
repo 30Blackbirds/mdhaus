@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Annotation, Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
@@ -8,21 +8,31 @@ import { languages } from "@codemirror/language-data";
 import { openSearchPanel, search, searchKeymap } from "@codemirror/search";
 import { useEditorFontSize } from "../composables/useEditorFontSize";
 import { createEditorTheme } from "../lib/editorTheme";
+import type { LineRange } from "../lib/aiReference";
+import { syntaxSuggestions, type SuggestionData } from "../lib/syntaxSuggestions";
 import { getScrollRatio, setScrollRatio } from "../lib/scrollSync";
 
 const { fontSize } = useEditorFontSize();
 const themeCompartment = new Compartment();
 const editabilityCompartment = new Compartment();
 const spellcheckCompartment = new Compartment();
+const suggestionCompartment = new Compartment();
+/** Marks text that came in through `modelValue`, so it is not sent back as a user edit. */
+const externalUpdate = Annotation.define<boolean>();
 
 const props = withDefaults(
   defineProps<{
     modelValue: string;
+    /** Changes when another document is opened. Each document gets its own undo history. */
+    documentId: number;
     readonly?: boolean;
     spellcheck?: boolean;
+    /** What the list at the caret can suggest. Null turns it off. */
+    suggestions?: SuggestionData | null;
   }>(),
   {
     spellcheck: true,
+    suggestions: null,
   },
 );
 
@@ -30,6 +40,8 @@ const emit = defineEmits<{
   "update:modelValue": [value: string];
   scroll: [ratio: number];
   "image-drop": [file: File];
+  /** The lines with selected text; null when nothing is selected. */
+  selection: [lines: LineRange | null];
 }>();
 
 const host = ref<HTMLDivElement | null>(null);
@@ -118,6 +130,60 @@ defineExpose({
   },
 });
 
+function selectedLines(state: EditorState): LineRange | null {
+  const { main } = state.selection;
+  if (main.empty) {
+    return null;
+  }
+  // Selecting a whole line ends at the start of the next one, which is not part of it.
+  return { from: state.doc.lineAt(main.from).number, to: state.doc.lineAt(main.to - 1).number };
+}
+
+function suggestionExtension() {
+  return props.suggestions
+    ? [
+        syntaxSuggestions(() => props.suggestions!),
+        EditorView.editorAttributes.of({
+          style: `--suggestion-help: ${JSON.stringify(props.suggestions.t("suggestions.help"))}`,
+        }),
+      ]
+    : [];
+}
+
+function createState(doc: string) {
+  return EditorState.create({
+    doc,
+    extensions: [
+      lineNumbers(),
+      history(),
+      markdown({ base: markdownLanguage, codeLanguages: languages }),
+      search({ top: true }),
+      suggestionCompartment.of(suggestionExtension()),
+      keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
+      EditorView.lineWrapping,
+      editabilityCompartment.of([
+        EditorState.readOnly.of(!!props.readonly),
+        EditorView.editable.of(!props.readonly),
+      ]),
+      spellcheckCompartment.of(
+        EditorView.contentAttributes.of({
+          spellcheck: props.spellcheck ? "true" : "false",
+        }),
+      ),
+      themeCompartment.of(createEditorTheme(fontSize.value)),
+      EditorView.updateListener.of((update) => {
+        const isExternal = update.transactions.some((tr) => tr.annotation(externalUpdate));
+        if (update.docChanged && !isExternal) {
+          emit("update:modelValue", update.state.doc.toString());
+        }
+        if (update.docChanged || update.selectionSet) {
+          emit("selection", selectedLines(update.state));
+        }
+      }),
+    ],
+  });
+}
+
 onMounted(() => {
   if (!host.value) {
     return;
@@ -125,32 +191,7 @@ onMounted(() => {
 
   view = new EditorView({
     parent: host.value,
-    state: EditorState.create({
-      doc: props.modelValue,
-      extensions: [
-        lineNumbers(),
-        history(),
-        markdown({ base: markdownLanguage, codeLanguages: languages }),
-        search({ top: true }),
-        keymap.of([...searchKeymap, ...defaultKeymap, ...historyKeymap]),
-        EditorView.lineWrapping,
-        editabilityCompartment.of([
-          EditorState.readOnly.of(!!props.readonly),
-          EditorView.editable.of(!props.readonly),
-        ]),
-        spellcheckCompartment.of(
-          EditorView.contentAttributes.of({
-            spellcheck: props.spellcheck ? "true" : "false",
-          }),
-        ),
-        themeCompartment.of(createEditorTheme(fontSize.value)),
-        EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
-            emit("update:modelValue", update.state.doc.toString());
-          }
-        }),
-      ],
-    }),
+    state: createState(props.modelValue),
   });
 
   const scroller = view.scrollDOM;
@@ -159,9 +200,16 @@ onMounted(() => {
 });
 
 watch(
-  () => props.modelValue,
-  (value) => {
+  () => [props.documentId, props.modelValue] as const,
+  ([id, value], [previousId]) => {
     if (!view) {
+      return;
+    }
+
+    if (id !== previousId) {
+      // A new state, not an edit: undo must never bring back the previous document's text.
+      view.setState(createState(value));
+      emit("selection", null);
       return;
     }
 
@@ -169,9 +217,15 @@ watch(
     if (current !== value) {
       view.dispatch({
         changes: { from: 0, to: current.length, insert: value },
+        annotations: externalUpdate.of(true),
       });
     }
   },
+);
+
+watch(
+  () => [props.suggestions !== null, props.suggestions?.t("suggestions.help")],
+  () => view?.dispatch({ effects: suggestionCompartment.reconfigure(suggestionExtension()) }),
 );
 
 watch(fontSize, (size) => {
@@ -239,8 +293,8 @@ onBeforeUnmount(() => {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--color-surface-raised, #ffffff);
-  color: var(--color-text, #111118);
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 .markdown-editor :deep(.cm-editor) {

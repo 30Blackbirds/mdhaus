@@ -22,6 +22,7 @@ pub fn should_skip_dir(name: &str) -> bool {
             | ".vscode"
             | ".turbo"
             | ".pnpm-store"
+            | crate::backup::BACKUP_DIR
             | "node_modules"
             | "target"
             | "dist"

@@ -1,4 +1,5 @@
 import { parseWikilinkInner, resolveWikilinkPath } from "./wikilinks";
+import { basename } from "./paths";
 
 const WIKILINK_PATTERN = /\[\[([^\]\n]+)\]\]/g;
 const CODE_REGION_PATTERN = /(```[\s\S]*?```|`[^`\n]+`)/g;
@@ -6,6 +7,24 @@ const CODE_REGION_PATTERN = /(```[\s\S]*?```|`[^`\n]+`)/g;
 export interface BacklinkEntry {
   path: string;
   label: string;
+  /** The first line that links to the file, without link and list markup. */
+  line: string;
+}
+
+function lineAt(source: string, index: number): string {
+  const start = source.lastIndexOf("\n", index - 1) + 1;
+  const end = source.indexOf("\n", index);
+  return source.slice(start, end === -1 ? undefined : end);
+}
+
+function plainLine(line: string): string {
+  return line
+    .replace(WIKILINK_PATTERN, (_match, inner: string) => {
+      const parsed = parseWikilinkInner(inner);
+      return parsed.alias ?? parsed.target;
+    })
+    .replace(/^\s*(?:(?:[-*+]|\d+\.|>|#{1,6})\s+)*(?:\[[ xX]\]\s+)?/, "")
+    .trim();
 }
 
 function protectCodeRegions(source: string): { text: string; slots: string[] } {
@@ -22,11 +41,6 @@ function restoreCodeRegions(text: string, slots: string[]): string {
   return text.replace(/\u0000BL_SLOT_(\d+)\u0000/g, (_match, index: string) => {
     return slots[Number.parseInt(index, 10)] ?? "";
   });
-}
-
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
 }
 
 function stripExtension(name: string): string {
@@ -47,7 +61,7 @@ export function findBacklinksForFile(
     }
 
     const { text, slots } = protectCodeRegions(source);
-    let matched = false;
+    let matchedAt: number | null = null;
 
     for (const match of text.matchAll(WIKILINK_PATTERN)) {
       const inner = match[1];
@@ -58,23 +72,22 @@ export function findBacklinksForFile(
       const parsed = parseWikilinkInner(inner);
       const resolved = resolveWikilinkPath(parsed.target, workspaceFiles, path);
       if (resolved === targetPath) {
-        matched = true;
+        matchedAt = match.index;
         break;
       }
 
       const normalized = stripExtension(parsed.target.trim()).toLowerCase();
       const normalizedBasename = basename(normalized);
       if (normalizedBasename === targetStem || normalized === targetStem) {
-        matched = true;
+        matchedAt = match.index;
         break;
       }
     }
 
-    if (matched) {
-      entries.push({ path, label: basename(path) });
+    if (matchedAt !== null) {
+      const line = plainLine(restoreCodeRegions(lineAt(text, matchedAt), slots));
+      entries.push({ path, label: basename(path), line });
     }
-
-    restoreCodeRegions(text, slots);
   }
 
   return entries.sort((left, right) => left.label.localeCompare(right.label));

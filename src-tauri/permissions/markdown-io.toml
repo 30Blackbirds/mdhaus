@@ -59,6 +59,16 @@ description = "Enables the list_markdown_tree command."
 commands.allow = ["list_markdown_tree"]
 
 [[permission]]
+identifier = "allow-read-docs-config"
+description = "Enables the read_docs_config command."
+commands.allow = ["read_docs_config"]
+
+[[permission]]
+identifier = "allow-prepare-example"
+description = "Enables making the example folder in the app's own data."
+commands.allow = ["prepare_example"]
+
+[[permission]]
 identifier = "allow-search-markdown-content"
 description = "Enables the search_markdown_content command."
 commands.allow = ["search_markdown_content"]
@@ -82,3 +92,39 @@ commands.allow = ["create_markdown_folder"]
 identifier = "allow-delete-markdown-path"
 description = "Enables the delete_markdown_path command."
 commands.allow = ["delete_markdown_path"]
+
+[[permission]]
+identifier = "allow-open-in-app"
+description = "Enables the commands that find and open AI apps."
+commands.allow = ["open_in_app", "installed_ai_apps"]
+
+[[permission]]
+identifier = "allow-close-guard"
+description = "Enables the commands that ask before unsaved changes are lost."
+commands.allow = ["set_unsaved_changes", "close_window"]
+
+[[permission]]
+identifier = "allow-github-login"
+description = "Enables signing in to and out of GitHub."
+commands.allow = [
+  "github_start_login",
+  "github_wait_for_login",
+  "github_cancel_login",
+  "github_account",
+  "github_disconnect",
+]
+
+[[permission]]
+identifier = "allow-github-new-repository"
+description = "Enables creating a repository on GitHub with its first files."
+commands.allow = ["github_accounts", "github_create_repository", "github_start_repository"]
+
+[[permission]]
+identifier = "allow-github-open-repository"
+description = "Enables listing the repositories on GitHub and getting one."
+commands.allow = ["github_repositories", "github_clone_repository"]
+
+[[permission]]
+identifier = "allow-github-publish-folder"
+description = "Enables sending a folder on this Mac to a new repository on GitHub."
+commands.allow = ["can_publish_folder", "files_to_publish", "github_publish_folder"]

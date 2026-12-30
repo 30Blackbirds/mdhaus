@@ -1,13 +1,13 @@
 use serde::Serialize;
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 #[derive(Debug, Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct FileGitAuthor {
     pub name: String,
     pub email: String,
-    pub committed_relative: String,
     pub committed_at: String,
 }
 
@@ -31,19 +31,97 @@ pub struct WorkspaceGitInfo {
     pub github_url: Option<String>,
 }
 
-fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
-    let output = Command::new("git")
-        .arg("-C")
-        .arg(workspace)
-        .args(args)
-        .output()
-        .map_err(|error| error.to_string())?;
+/// What Git answered, without the line break at the end.
+pub fn run_git(workspace: &Path, args: &[&str]) -> Result<String, String> {
+    git_output(workspace, args).map(|output| output.trim().to_string())
+}
+
+/// Exactly what Git answered, for output where spaces and line breaks matter.
+pub fn git_output(workspace: &Path, args: &[&str]) -> Result<String, String> {
+    git_answer(git_command(workspace).args(args))
+}
+
+fn git_command(workspace: &Path) -> Command {
+    let mut command = Command::new("git");
+    command.arg("-C").arg(workspace);
+    command
+}
+
+fn git_answer(command: &mut Command) -> Result<String, String> {
+    let output = command.output().map_err(|error| error.to_string())?;
 
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
     }
 
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// The same for a command that reads this text.
+fn git_answer_to(command: &mut Command, input: &str) -> Result<(), String> {
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    // Git can stop before it has read it all. Its own message tells why.
+    let written = child
+        .stdin
+        .take()
+        .map_or(Ok(()), |mut stdin| stdin.write_all(input.as_bytes()));
+    let output = child
+        .wait_with_output()
+        .map_err(|error| error.to_string())?;
+    if !output.status.success() {
+        return Err(String::from_utf8_lossy(&output.stderr).trim().to_string());
+    }
+    written.map_err(|error| error.to_string())
+}
+
+/// Set in repositories mdHaus made or got from GitHub. Others keep using the sign-in Git already has.
+const APP_ACCESS_KEY: &str = "mdhaus.github";
+const TOKEN_VARIABLE: &str = "MDHAUS_GITHUB_TOKEN";
+
+pub fn use_app_access(repository: &Path) -> Result<(), String> {
+    run_git(repository, &["config", APP_ACCESS_KEY, "true"]).map(|_| ())
+}
+
+pub fn uses_app_access(workspace_path: &str) -> bool {
+    run_git(
+        Path::new(workspace_path),
+        &["config", "--type=bool", APP_ACCESS_KEY],
+    )
+    .is_ok_and(|value| value == "true")
+}
+
+/// Git that talks to a remote. A token is used for github.com only, and in place of every other
+/// helper: those would save it, and it stops working after some hours.
+fn remote_git_command(workspace: &Path, token: Option<&str>) -> Command {
+    let mut command = git_command(workspace);
+    // There is no terminal to ask in.
+    command.env("GIT_TERMINAL_PROMPT", "0");
+    if let Some(token) = token {
+        let helper =
+            format!("!echo username=x-access-token; echo \"password=${TOKEN_VARIABLE}\"; :");
+        command
+            .args(["-c", "credential.https://github.com.helper="])
+            .arg("-c")
+            .arg(format!("credential.https://github.com.helper={helper}"))
+            .env(TOKEN_VARIABLE, token);
+    }
+    command
+}
+
+/// Get a repository into an empty folder.
+pub fn clone_repository(url: &str, folder: &Path, token: Option<&str>) -> Result<(), String> {
+    git_answer(remote_git_command(folder, token).args(["clone", "-q", "--", url, "."])).map(|_| ())
+}
+
+/// The `owner/name` a folder has as its origin on GitHub.
+pub fn github_repository(folder: &Path) -> Option<String> {
+    let url = run_git(folder, &["remote", "get-url", "origin"]).ok()?;
+    parse_github_repo(&url).map(|(repository, _)| repository)
 }
 
 fn canonicalize_path(path: &Path) -> Result<PathBuf, String> {
@@ -169,27 +247,24 @@ pub fn get_workspace_git_changed_paths(workspace_path: &str) -> Result<Vec<Strin
 
     let workspace_canonical = canonicalize_path(&workspace)?;
     let repository_canonical = canonicalize_path(&repository_root)?;
-    let status = run_git(
+    // With -z, names are not quoted, and each entry ends with a zero byte.
+    let status = git_output(
         &workspace_canonical,
-        &["status", "--porcelain", "--untracked-files=all"],
+        &["status", "--porcelain", "-z", "--untracked-files=all"],
     )?;
 
     let mut changed = Vec::new();
     let workspace_prefix = workspace_canonical.to_string_lossy().to_string();
+    let mut entries = status.split('\0');
 
-    for line in status.lines() {
-        if line.len() < 4 {
+    while let Some(entry) = entries.next() {
+        // Two letters for the state and a space, then the path.
+        let (Some(state), Some(relative)) = (entry.get(..2), entry.get(3..)) else {
             continue;
-        }
-
-        let candidate = &line[3..];
-        let relative = candidate
-            .split(" -> ")
-            .last()
-            .map(str::trim)
-            .unwrap_or_default();
-        if relative.is_empty() {
-            continue;
+        };
+        if state.contains(['R', 'C']) {
+            // The old name comes as an entry of its own.
+            entries.next();
         }
 
         let full_path = repository_canonical.join(relative);
@@ -228,15 +303,14 @@ fn parse_file_git_author(output: &str) -> Result<Option<FileGitAuthor>, String> 
     }
 
     let parts: Vec<&str> = line.split('\t').collect();
-    if parts.len() != 4 {
+    if parts.len() != 3 {
         return Err("Unexpected git log format.".to_string());
     }
 
     Ok(Some(FileGitAuthor {
         name: parts[0].trim().to_string(),
         email: parts[1].trim().to_string(),
-        committed_relative: parts[2].trim().to_string(),
-        committed_at: parts[3].trim().to_string(),
+        committed_at: parts[2].trim().to_string(),
     }))
 }
 
@@ -289,7 +363,7 @@ pub fn get_file_last_author(file_path: &str) -> Result<Option<FileGitAuthor>, St
             "log",
             "-1",
             "--follow",
-            "--format=%an\t%ae\t%ar\t%ci",
+            "--format=%an\t%ae\t%cI",
             "--",
             &relative,
         ],
@@ -419,6 +493,25 @@ pub fn git_commit_file(file_path: &str, message: &str) -> Result<String, String>
     Ok(summary)
 }
 
+/// Commit exactly these files, and what is changed or removed in those Git knows already.
+/// Does nothing when all of it is committed.
+pub fn commit_listed_files(
+    repository: &Path,
+    files: &[String],
+    message: &str,
+) -> Result<(), String> {
+    run_git(repository, &["add", "--update"])?;
+    // The names go in as text: there can be more than fit in a command.
+    let mut command = git_command(repository);
+    command.args(["--literal-pathspecs", "add"]);
+    command.args(["--pathspec-from-file=-", "--pathspec-file-nul"]);
+    git_answer_to(&mut command, &files.join("\0"))?;
+    if run_git(repository, &["diff", "--cached", "--quiet"]).is_err() {
+        run_git(repository, &["commit", "-q", "-m", message])?;
+    }
+    Ok(())
+}
+
 struct WorkspaceGitRemote {
     repository: PathBuf,
     remote_name: String,
@@ -463,25 +556,31 @@ fn workspace_git_remote(workspace_path: &str) -> Result<Option<WorkspaceGitRemot
     }))
 }
 
-pub fn git_push_workspace(workspace_path: &str) -> Result<String, String> {
+pub fn git_push_workspace(workspace_path: &str, token: Option<&str>) -> Result<String, String> {
     let Some(ctx) = workspace_git_remote(workspace_path)? else {
         return Err("Not a git repository with a remote.".to_string());
     };
 
-    run_git(&ctx.repository, &["push", &ctx.remote_name, &ctx.branch])?;
+    git_answer(remote_git_command(&ctx.repository, token).args([
+        "push",
+        &ctx.remote_name,
+        &ctx.branch,
+    ]))?;
 
     Ok(format!("Pushed to {}/{}", ctx.remote_name, ctx.branch))
 }
 
-pub fn git_pull_workspace(workspace_path: &str) -> Result<String, String> {
+pub fn git_pull_workspace(workspace_path: &str, token: Option<&str>) -> Result<String, String> {
     let Some(ctx) = workspace_git_remote(workspace_path)? else {
         return Err("Not a git repository with a remote.".to_string());
     };
 
-    run_git(
-        &ctx.repository,
-        &["pull", "--ff-only", &ctx.remote_name, &ctx.branch],
-    )?;
+    git_answer(remote_git_command(&ctx.repository, token).args([
+        "pull",
+        "--ff-only",
+        &ctx.remote_name,
+        &ctx.branch,
+    ]))?;
 
     Ok(format!("Pulled from {}/{}", ctx.remote_name, ctx.branch))
 }
@@ -504,7 +603,7 @@ pub fn get_file_content_at_head(file_path: &str) -> Result<Option<String>, Strin
     };
 
     let spec = format!("HEAD:{relative}");
-    match run_git(&repo_canonical, &["show", &spec]) {
+    match git_output(&repo_canonical, &["show", &spec]) {
         Ok(content) => Ok(Some(content)),
         Err(_) => Ok(None),
     }
@@ -512,30 +611,129 @@ pub fn get_file_content_at_head(file_path: &str) -> Result<Option<String>, Strin
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_file_git_author, parse_github_repo, parse_shortlog_line};
+    use super::*;
+    use crate::test_dir::TestDir;
+
+    /// A repository with these files committed.
+    fn repository(name: &str, files: &[&str]) -> TestDir {
+        let dir = TestDir::new(name);
+        git(&dir, &["init", "-q"]);
+        for file in files {
+            dir.write(file, "first\n\n");
+        }
+        git(&dir, &["add", "."]);
+        git(&dir, &["commit", "-q", "-m", "docs: add songs"]);
+        dir
+    }
+
+    fn git(dir: &TestDir, args: &[&str]) {
+        let identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"];
+        run_git(dir.path(), &[&identity, args].concat()).unwrap();
+    }
+
+    fn changed(dir: &TestDir) -> Vec<String> {
+        let root = format!("{}/", dir.path().display());
+        let mut paths: Vec<String> = get_workspace_git_changed_paths(dir.path().to_str().unwrap())
+            .unwrap()
+            .iter()
+            .map(|path| path.strip_prefix(&root).unwrap().to_string())
+            .collect();
+        paths.sort();
+        paths
+    }
+
+    /// What Git would sign in to this host with. Never asks the sign-ins of the person testing.
+    fn credentials(dir: &TestDir, host: &str, token: Option<&str>) -> Result<String, String> {
+        dir.write("ask", &format!("protocol=https\nhost={host}\n\n"));
+        let ask = std::fs::File::open(dir.path().join("ask")).unwrap();
+        git_answer(
+            remote_git_command(dir.path(), token)
+                .args(["credential", "fill"])
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_ASKPASS", "false")
+                .stdin(ask),
+        )
+    }
+
+    #[test]
+    fn signs_in_to_github_with_the_token_and_nowhere_else() {
+        let dir = repository("git-token", &["a.md"]);
+        let own = "!echo username=ronja; echo password=own; :";
+        git(&dir, &["config", "credential.helper", own]);
+        git(
+            &dir,
+            &["config", "credential.https://github.com.helper", own],
+        );
+
+        let github = credentials(&dir, "github.com", Some("secret")).unwrap();
+        assert!(github.contains("username=x-access-token\npassword=secret"));
+        for (host, token) in [("example.com", Some("secret")), ("github.com", None)] {
+            let answer = credentials(&dir, host, token).unwrap();
+            assert!(answer.contains("password=own"), "{host}");
+        }
+    }
+
+    #[test]
+    fn uses_the_app_access_only_where_it_was_asked_for() {
+        let dir = repository("git-access", &["a.md"]);
+        let path = dir.path().to_string_lossy().to_string();
+        assert!(!uses_app_access(&path));
+        use_app_access(dir.path()).unwrap();
+        assert!(uses_app_access(&path));
+    }
+
+    #[test]
+    fn lists_changed_files_with_their_full_path() {
+        let dir = repository("git-changed", &["album/storm.md", "tour/river.md"]);
+        dir.write("album/storm.md", "second");
+        dir.write("tour/river.md", "second");
+        assert_eq!(changed(&dir), ["album/storm.md", "tour/river.md"]);
+    }
+
+    #[test]
+    fn lists_names_with_spaces_and_danish_letters() {
+        let dir = repository("git-names", &["storm.md"]);
+        dir.write("sorte får.md", "new");
+        assert_eq!(changed(&dir), ["sorte får.md"]);
+    }
+
+    #[test]
+    fn lists_the_new_name_of_a_renamed_file() {
+        let dir = repository("git-renamed", &["storm.md"]);
+        git(&dir, &["mv", "storm.md", "river -> sea.md"]);
+        assert_eq!(changed(&dir), ["river -> sea.md"]);
+    }
+
+    #[test]
+    fn reads_the_committed_text_unchanged() {
+        let dir = repository("git-head", &["storm.md"]);
+        let file = dir.path().join("storm.md");
+        let text = get_file_content_at_head(file.to_str().unwrap()).unwrap();
+        assert_eq!(text.unwrap(), "first\n\n");
+    }
 
     #[test]
     fn parses_https_github_remote() {
-        let parsed = parse_github_repo("https://github.com/klanghaus/docs.git").unwrap();
-        assert_eq!(parsed.0, "klanghaus/docs");
-        assert_eq!(parsed.1, "https://github.com/klanghaus/docs");
+        let parsed = parse_github_repo("https://github.com/riff-arkivet/docs.git").unwrap();
+        assert_eq!(parsed.0, "riff-arkivet/docs");
+        assert_eq!(parsed.1, "https://github.com/riff-arkivet/docs");
     }
 
     #[test]
     fn parses_ssh_github_remote() {
-        let parsed = parse_github_repo("git@github.com:klanghaus/docs.git").unwrap();
-        assert_eq!(parsed.0, "klanghaus/docs");
+        let parsed = parse_github_repo("git@github.com:riff-arkivet/docs.git").unwrap();
+        assert_eq!(parsed.0, "riff-arkivet/docs");
     }
 
     #[test]
     fn parses_git_log_author_line() {
-        let parsed =
-            parse_file_git_author("Allan\ta@example.com\t2 days ago\t2026-06-23 10:00:00 +0200")
-                .unwrap()
-                .unwrap();
+        let parsed = parse_file_git_author("Allan\ta@example.com\t2026-06-23T10:00:00+02:00")
+            .unwrap()
+            .unwrap();
         assert_eq!(parsed.name, "Allan");
         assert_eq!(parsed.email, "a@example.com");
-        assert_eq!(parsed.committed_relative, "2 days ago");
+        assert_eq!(parsed.committed_at, "2026-06-23T10:00:00+02:00");
     }
 
     #[test]

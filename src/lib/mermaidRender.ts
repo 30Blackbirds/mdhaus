@@ -1,42 +1,84 @@
 import mermaid from "mermaid";
 
-let initialized = false;
-let currentTheme: "neutral" | "dark" = "neutral";
+const BLOCKS = "pre[data-language='mermaid'] code, pre.mermaid code";
 
-function resolveMermaidTheme(): "neutral" | "dark" {
-  const root = document.documentElement;
-  if (root.classList.contains("dark") || root.dataset.theme === "dark") {
-    return "dark";
-  }
+/** The colors of `export-html.css`. Paper is white, also when the app is dark. */
+const PAPER = {
+  darkMode: false,
+  background: "#ffffff",
+  primaryColor: "#ffffff",
+  primaryBorderColor: "#5c5c6f",
+  primaryTextColor: "#111118",
+  secondaryColor: "#f4f4f8",
+  tertiaryColor: "#f4f4f8",
+  lineColor: "#5c5c6f",
+  textColor: "#111118",
+};
 
-  if (root.dataset.theme === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    return "dark";
-  }
+/** Mermaid needs the values of the app's colors, not the variables. */
+function screenColors() {
+  const styles = getComputedStyle(document.documentElement);
+  const token = (name: string) => styles.getPropertyValue(name).trim() || undefined;
 
-  return "neutral";
+  return {
+    darkMode: document.documentElement.dataset.colorMode === "dark",
+    background: token("--color-background"),
+    primaryColor: token("--color-background"),
+    primaryBorderColor: token("--color-border-strong"),
+    primaryTextColor: token("--color-text"),
+    secondaryColor: token("--color-surface-alt"),
+    tertiaryColor: token("--color-surface"),
+    lineColor: token("--color-text-secondary"),
+    textColor: token("--color-text"),
+  };
 }
 
-function ensureMermaid() {
-  const theme = resolveMermaidTheme();
-  if (initialized && theme === currentTheme) {
-    return;
-  }
-
+function configureMermaid(themeVariables: Record<string, unknown>, fontFamily: string) {
   mermaid.initialize({
     startOnLoad: false,
-    theme,
+    theme: "base",
     securityLevel: "strict",
-    fontFamily: "var(--font-family-base, system-ui, sans-serif)",
+    fontFamily,
+    themeVariables,
   });
-  initialized = true;
-  currentTheme = theme;
+}
+
+async function draw(source: string): Promise<HTMLElement> {
+  const { svg } = await mermaid.render(`mermaid-${Math.random().toString(36).slice(2, 10)}`, source);
+  const diagram = document.createElement("div");
+  diagram.className = "mermaid-diagram";
+  diagram.dataset.mermaidRendered = "true";
+  diagram.innerHTML = svg;
+  return diagram;
+}
+
+/**
+ * Draws the diagrams in a document that leaves the app: on paper or as a file.
+ * One that cannot be drawn is left as code.
+ */
+export async function drawDiagramsForPaper(html: string): Promise<string> {
+  const page = document.createElement("template");
+  page.innerHTML = html;
+  const blocks = page.content.querySelectorAll<HTMLElement>(BLOCKS);
+  if (blocks.length === 0) {
+    return html;
+  }
+
+  configureMermaid(PAPER, "system-ui, sans-serif");
+  for (const code of blocks) {
+    try {
+      code.parentElement?.replaceWith(await draw(code.textContent?.trim() ?? ""));
+    } catch {
+      // The code is still there, so nothing is lost.
+    }
+  }
+
+  return page.innerHTML;
 }
 
 export async function renderMermaidBlocks(container: HTMLElement): Promise<void> {
-  ensureMermaid();
-  const blocks = container.querySelectorAll<HTMLElement>(
-    "pre[data-language='mermaid'] code, pre.mermaid code",
-  );
+  configureMermaid(screenColors(), "var(--font-family-base, system-ui, sans-serif)");
+  const blocks = container.querySelectorAll<HTMLElement>(BLOCKS);
 
   for (const code of blocks) {
     const pre = code.parentElement;
@@ -49,14 +91,8 @@ export async function renderMermaidBlocks(container: HTMLElement): Promise<void>
       continue;
     }
 
-    const id = `mermaid-${Math.random().toString(36).slice(2, 10)}`;
     try {
-      const { svg } = await mermaid.render(id, source);
-      const wrapper = document.createElement("div");
-      wrapper.className = "mermaid-diagram";
-      wrapper.dataset.mermaidRendered = "true";
-      wrapper.innerHTML = svg;
-      pre.replaceWith(wrapper);
+      pre.replaceWith(await draw(source));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const errorBlock = document.createElement("pre");
@@ -65,8 +101,4 @@ export async function renderMermaidBlocks(container: HTMLElement): Promise<void>
       pre.replaceWith(errorBlock);
     }
   }
-}
-
-export function resetMermaidTheme() {
-  initialized = false;
 }

@@ -94,6 +94,10 @@ Track planned and completed features. Mark done items with `[x]`.
 - [x] Last author and contributors (read-only git log)
 - [x] Commit current file to git
 - [x] Git push and pull from UI
+- [x] Connect a GitHub account with a code, access in the keychain
+- [x] Create a docs repository on GitHub with its first files
+- [x] Find a repository on GitHub and open it on the Mac
+- [x] Publish a folder on the Mac to a new repository on GitHub
 
 ## Platform and distribution
 
@@ -105,7 +109,7 @@ Track planned and completed features. Mark done items with `[x]`.
 
 ## Documentation and onboarding
 
-- [x] In-app instructions modal
+- [x] Help page in the app with every function, in all languages
 - [x] README for developers
 - [ ] User guide on website / docs site
 
@@ -114,7 +118,9 @@ Track planned and completed features. Mark done items with `[x]`.
 - [ ] Unit tests for markdown renderer
 - [ ] E2E smoke test (open folder, edit, save)
 - [ ] Crash reporting (optional, opt-in)
-- [x] Optional auto-backup to `.open-mdhaus-backup/`
+- [x] Optional auto-backup to `.open-mdhaus-backup/`, with several copies per file
+- [x] Ask before closing or quitting with unsaved changes
+- [x] Saves that never leave half a file
 
 ## Nice-to-have / later
 

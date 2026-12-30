@@ -1,5 +1,5 @@
 use notify::RecursiveMode;
-use notify_debouncer_full::{new_debouncer, DebounceEventResult, Debouncer, FileIdMap};
+use notify_debouncer_full::{new_debouncer, DebounceEventResult, Debouncer, RecommendedCache};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 pub struct WatcherState {
-    debouncer: Option<Debouncer<notify::RecommendedWatcher, FileIdMap>>,
+    debouncer: Option<Debouncer<notify::RecommendedWatcher, RecommendedCache>>,
     ignored_writes: Mutex<HashMap<PathBuf, Instant>>,
 }
 
@@ -40,7 +40,14 @@ fn should_skip_watch_path(path: &Path) -> bool {
         let name = component.as_os_str().to_string_lossy();
         matches!(
             name.as_ref(),
-            ".git" | ".idea" | ".vscode" | "node_modules" | "target" | "dist" | "src-tauri"
+            ".git"
+                | ".idea"
+                | ".vscode"
+                | "node_modules"
+                | "target"
+                | "dist"
+                | "src-tauri"
+                | crate::backup::BACKUP_DIR
         )
     })
 }
@@ -136,6 +143,12 @@ pub fn start_workspace_watch(
                     }
 
                     if path.is_dir() {
+                        tree_changed = true;
+                        continue;
+                    }
+
+                    // The order of the pages may be new.
+                    if crate::docs_site::is_docs_config(path) {
                         tree_changed = true;
                         continue;
                     }

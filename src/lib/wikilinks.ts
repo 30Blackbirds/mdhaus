@@ -1,4 +1,5 @@
 import { escapeHtml } from "./sanitizeHtml";
+import { basename, dirname } from "./paths";
 
 export interface ParsedWikilink {
   target: string;
@@ -15,17 +16,7 @@ const WIKILINK_PATTERN = /\[\[([^\]\n]+)\]\]/g;
 const CODE_REGION_PATTERN = /(```[\s\S]*?```|`[^`\n]+`)/g;
 const MARKDOWN_EXTENSIONS = ["md", "markdown", "mdx", "txt"];
 
-function dirname(filePath: string): string {
-  const lastSlash = filePath.lastIndexOf("/");
-  return lastSlash === -1 ? "" : filePath.slice(0, lastSlash);
-}
-
-function basename(filePath: string): string {
-  const parts = filePath.split("/");
-  return parts[parts.length - 1] ?? filePath;
-}
-
-function stripExtension(name: string): string {
+export function stripExtension(name: string): string {
   return name.replace(/\.(md|markdown|mdx|txt)$/i, "");
 }
 
@@ -33,7 +24,7 @@ function normalizeTarget(target: string): string {
   return stripExtension(target.trim());
 }
 
-function fileStem(filePath: string): string {
+export function fileStem(filePath: string): string {
   return stripExtension(basename(filePath));
 }
 
