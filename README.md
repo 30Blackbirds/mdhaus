@@ -15,6 +15,8 @@ Open-source macOS markdown editor with a split-pane live preview. Built with **T
 - Commit, push, pull and compare with the last commit
 - **Suggestions while you write:** type `/` for syntax, `[[` for notes, or three backticks for code languages
 - A lamp on every file: unsaved, saved, or committed
+- **Unread files are marked** when another app, an AI or a pull has changed them
+- Open markdown files from Finder, and get deleted files back from the Trash
 - Reading mode that locks the document, and focus mode that shows only the text
 - Light and dark theme
 - **Live disk sync** — external changes reload automatically (with conflict prompt when unsaved)

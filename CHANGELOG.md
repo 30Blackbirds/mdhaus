@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0
+
 ### Added
 
 - Open a markdown file from Finder: double-click it, choose mdHaus under **Open With**, or drag it to the Dock icon.
