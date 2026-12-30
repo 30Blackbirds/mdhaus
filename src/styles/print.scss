@@ -17,8 +17,7 @@
   }
 
   body.mdhaus-printing {
-    background: var(--color-background, #f8f8fb);
-    color: var(--color-text, #111118);
+    background: #ffffff;
   }
 
   body.mdhaus-printing > *:not(#mdhaus-print-root) {
@@ -27,6 +26,7 @@
 
   body.mdhaus-printing #mdhaus-print-root {
     display: block !important;
+    color: var(--color-text);
     position: static !important;
     width: 100% !important;
     height: auto !important;
@@ -64,6 +64,7 @@
 
   #mdhaus-print-root .markdown-content pre,
   #mdhaus-print-root .markdown-content .markdown-table,
+  #mdhaus-print-root .markdown-content .mermaid-diagram,
   #mdhaus-print-root .markdown-content img {
     break-inside: avoid;
     page-break-inside: avoid;

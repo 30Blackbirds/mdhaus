@@ -1,9 +1,10 @@
-import colorPreviewStyles from "vitepress-plugin-color-preview/style.css?raw";
+import colorPreviewStyles from "markdown-swatches/style.css?raw";
 import colorSwatchStyles from "../styles/color-swatches.css?raw";
 import exportHtmlStyles from "../styles/export-html.css?raw";
 import vitePressStyles from "../styles/vitepress-content.css?raw";
 import { parseFrontMatterDocument } from "./frontMatter";
 import { renderMarkdown, type RenderMarkdownOptions } from "./markdown";
+import { drawDiagramsForPaper } from "./mermaidRender";
 import { MARKDOWN_CONTENT_CLASS } from "./printDocument";
 import { escapeHtml } from "./sanitizeHtml";
 
@@ -40,11 +41,12 @@ export async function buildHtmlDocument(options: {
     throw new ExportHtmlDocumentError("empty");
   }
 
-  const bodyHtml = await renderMarkdown(options.markdown, {
+  const rendered = await renderMarkdown(options.markdown, {
     workspaceFiles: options.workspaceFiles ?? [],
     currentFilePath: options.currentFilePath ?? null,
     site: options.site,
   });
+  const bodyHtml = await drawDiagramsForPaper(rendered);
   const parsed = parseFrontMatterDocument(options.markdown);
   const pageTitle = parsed.fields.title.trim() || options.title;
   const lang = escapeHtml(options.lang ?? "en");

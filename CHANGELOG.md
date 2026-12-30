@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed
+
+- Diagrams are drawn in print, PDF and exported HTML. Before, they were shown as code.
+- Print has dark text on white paper, also when mdHaus is dark. Before, the text was pale and hard to read.
+- The date field in the metadata panel has the same height as the other fields.
+- A placeholder such as `<song_name>` is shown in the preview. Before, it disappeared.
+
+## 0.5.0
+
 ### Added
 
 - Read a VitePress site in mdHaus. The files are listed in the order of the site's sidebar, boxes such as
@@ -10,6 +19,7 @@
 - Colors in the preview: a color in inline code, such as `#3b82f6`, gets a swatch in front of it, and `:::colors`
   blocks are shown as palettes and tables. It also works in print and exported HTML. Type `/` in the editor to
   insert them.
+- Contrast between colors: `:::colors-contrast` shows the ratio of each pair, and whether it meets WCAG AA or AAA.
 - An example project opens the first time you start mdHaus: six short pages you can change, in all six languages.
   Find it again on the start page, or as **Open the example** in the command palette.
 - A help page with everything mdHaus can do, in all six languages. Open it from the **Help** menu, the
@@ -28,6 +38,8 @@
 - A link in the preview opens the file it points to, or your browser. Before, it could replace the whole app
   window.
 - Paragraphs in the preview have space between them.
+- The menu of a file near the bottom of the list opens upwards, so all of it can be seen.
+- A double-click on a button that closes a dialog no longer clicks what is under it.
 - A click in the outline no longer pushes the top of the window out of view when the file list is long.
 - Comments in code blocks no longer show up as headings in the outline.
 - A long file name no longer runs under the copy button in the title bar of the editor.

@@ -110,6 +110,10 @@ describe("renderMarkdown keeps preview features", () => {
     const root = parse(await renderMarkdown("[site](https://example.com/page)"));
     expect(root.querySelector("a")?.getAttribute("href")).toBe("https://example.com/page");
   });
+
+  it("shows a placeholder that is not HTML", async () => {
+    expect(await renderMarkdown("Play <song_name> first")).toContain("Play &lt;song_name&gt; first");
+  });
 });
 
 describe.each([
@@ -133,6 +137,14 @@ describe.each([
       const root = await render(":::: tip\n:::colors\n#ef4444\n:::\n::::");
       expect(root.querySelector(".docs-box--tip .color-palette")).not.toBeNull();
     }
+  });
+
+  it("are shown in pairs with their contrast", async () => {
+    const root = await render(
+      ":::colors-contrast\n| Foreground | Background | Usage |\n|---|---|---|\n| #ffffff | #2563eb | Title |\n| #999999 | #ffffff | Hint |\n:::",
+    );
+    const ratios = [...root.querySelectorAll(".color-contrast-cell")].map((cell) => cell.textContent);
+    expect(ratios).toEqual(["5.17:1 AA", "2.85:1 Fail"]);
   });
 
   it("are left as text in a code block", async () => {
