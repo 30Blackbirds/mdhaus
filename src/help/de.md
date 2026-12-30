@@ -38,11 +38,12 @@ Schreibe im Editor. Die Vorschau folgt beim Schreiben, und beide Seiten scrollen
 - {file.new}: Wähle zwischen einer leeren Datei, einer Notiz, einer Besprechungsnotiz und einem Blogbeitrag.
 - {folder.new}: Erstelle einen Ordner im geöffneten Ordner.
 - {file.rename}: Schreibe einen neuen Ordner vor den Namen, um die Datei zu verschieben.
-- {file.delete}: mdHaus fragt vorher. Eine gelöschte Datei lässt sich in mdHaus nicht zurückholen.
+- {file.delete}: mdHaus fragt vorher und legt die Datei in den Papierkorb. Du kannst sie im Finder zurückholen.
 - {file.favourite}: Favoriten stehen oben in der Dateiliste.
 - {file.next} und {file.previous}: Gehe durch die Dateien im Ordner.
 - {file.copyPath} und {file.copyFullPath}: Kopiere den Pfad der Datei, um ihn anderswo einzufügen.
 - {folder.files}: Zeige die Dateiliste.
+- **Ungelesen:** Die Datei ist neu oder wurde von einer anderen App, einer KI oder {git.pull} geändert, seit du sie zuletzt geöffnet hast. Die Markierung verschwindet, wenn du die Datei öffnest.
 - {folder.close}: Schließe den Ordner. Die Dateien bleiben auf deinem Mac.
 
 Geöffnete Dateien liegen als Tabs über dem Text. Dateien, die `.gitignore` ausschließt, werden nicht angezeigt.

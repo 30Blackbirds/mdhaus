@@ -13,6 +13,7 @@ mod save;
 mod temp_folder;
 #[cfg(test)]
 mod test_dir;
+mod trash;
 mod watcher;
 mod workspace_scan;
 
@@ -49,6 +50,9 @@ struct FileTreeNode {
     path: String,
     kind: String,
     children: Vec<FileTreeNode>,
+    /// When a file was changed, in milliseconds since 1970.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    modified: Option<u64>,
 }
 
 /// Read a markdown file from disk and return its path and UTF-8 contents.
@@ -164,7 +168,7 @@ fn create_markdown_folder(path: String) -> Result<String, String> {
     Ok(path)
 }
 
-/// Delete a markdown file from disk.
+/// Move a markdown file to the Trash.
 #[tauri::command]
 fn delete_markdown_path(path: String) -> Result<(), String> {
     let meta = std::fs::metadata(&path).map_err(|error| error.to_string())?;
@@ -172,7 +176,7 @@ fn delete_markdown_path(path: String) -> Result<(), String> {
         return Err("Cannot delete directories.".to_string());
     }
 
-    std::fs::remove_file(&path).map_err(|error| error.to_string())?;
+    trash::move_to_trash(Path::new(&path))?;
 
     Ok(())
 }

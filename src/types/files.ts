@@ -3,6 +3,8 @@ export interface FileTreeNode {
   path: string;
   kind: "dir" | "file";
   children: FileTreeNode[];
+  /** When a file was changed on disk, in milliseconds since 1970. */
+  modified?: number;
   /** A folder that starts closed. */
   closed?: boolean;
   /** A page in a sidebar without a file. */

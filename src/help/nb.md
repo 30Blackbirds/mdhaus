@@ -38,11 +38,12 @@ Skriv i editoren. Forhåndsvisningen oppdateres mens du skriver, og de to sidene
 - {file.new}: velg mellom en tom fil, et notat, et møtenotat og et blogginnlegg.
 - {folder.new}: opprett en mappe i den åpne mappen.
 - {file.rename}: skriv en ny mappe foran navnet for å flytte filen.
-- {file.delete}: mdHaus spør først. En slettet fil kan ikke hentes tilbake i mdHaus.
+- {file.delete}: mdHaus spør først og flytter filen til papirkurven. Du kan hente den tilbake i Finder.
 - {file.favourite}: favoritter ligger øverst i fillisten.
 - {file.next} og {file.previous}: gå gjennom filene i mappen.
 - {file.copyPath} og {file.copyFullPath}: få stien til filen, så du kan lime den inn et annet sted.
 - {folder.files}: vis fillisten.
+- **Ulest:** filen er ny eller endret av en annen app, en AI eller {git.pull} siden du sist åpnet den. Merket forsvinner når du åpner filen.
 - {folder.close}: lukk mappen. Filene blir liggende på Mac-en.
 
 Åpne filer ligger som faner over teksten. Filer som `.gitignore` utelater, vises ikke.

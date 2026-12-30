@@ -109,6 +109,7 @@ const {
   exportDocumentToc,
   externalChange,
   favouriteFiles,
+  markAllRead,
   fileGitAuthor,
   filePath,
   fileTree,
@@ -144,6 +145,7 @@ const {
   tagsLoading,
   title,
   toggleFavourite,
+  unread,
   unsavedFiles,
   workspaceFiles,
   workspaceGitChangedPaths,
@@ -888,7 +890,7 @@ onUnmounted(() => {
       <template v-if="!focusMode">
         <ActivityRail
           :active="leftPanelOpen ? leftPanel : null"
-          :changed-count="changedFiles.length"
+          :counts="{ files: unread.size, git: changedFiles.length }"
           @toggle="toggleLeftPanel"
         />
 
@@ -908,6 +910,7 @@ onUnmounted(() => {
             :active-path="filePath"
             :loading-path="loadingPath"
             :save-state="saveStateFor"
+            :unread="unread"
             :has-git="workspaceGitInfo !== null"
             :favourite-paths="favouritePaths"
             :favourites="favouritesInTree"
@@ -918,6 +921,7 @@ onUnmounted(() => {
             @select="openDocument"
             @open-recent="openRecentFile"
             @clear-tag="activeTag = null"
+            @mark-all-read="markAllRead"
           />
           <SearchPanel
             v-else-if="leftPanel === 'search'"

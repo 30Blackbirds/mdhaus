@@ -1,6 +1,7 @@
 use ignore::{DirEntry, WalkBuilder};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 use crate::FileTreeNode;
 
@@ -109,6 +110,12 @@ fn filter_workspace_entry(entry: &DirEntry) -> bool {
     !should_skip_dir(&name)
 }
 
+fn modified_at(path: &Path) -> Option<u64> {
+    let modified = path.metadata().ok()?.modified().ok()?;
+    let since_1970 = modified.duration_since(UNIX_EPOCH).ok()?;
+    Some(since_1970.as_millis() as u64)
+}
+
 fn build_tree_at(directory: &Path, scan: &WorkspaceScan) -> Vec<FileTreeNode> {
     let mut nodes = Vec::new();
 
@@ -127,6 +134,7 @@ fn build_tree_at(directory: &Path, scan: &WorkspaceScan) -> Vec<FileTreeNode> {
             path: path.to_string_lossy().to_string(),
             kind: "dir".to_string(),
             children: build_tree_at(path, scan),
+            modified: None,
         });
     }
 
@@ -145,6 +153,7 @@ fn build_tree_at(directory: &Path, scan: &WorkspaceScan) -> Vec<FileTreeNode> {
             path: path.to_string_lossy().to_string(),
             kind: "file".to_string(),
             children: Vec::new(),
+            modified: modified_at(path),
         });
     }
 
@@ -160,4 +169,25 @@ pub fn build_markdown_tree(root: &Path) -> Result<Vec<FileTreeNode>, String> {
 pub fn collect_markdown_file_paths(root: &Path) -> Result<Vec<PathBuf>, String> {
     let scan = walk_workspace(root)?;
     Ok(scan.files)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_dir::TestDir;
+    use std::time::{Duration, SystemTime};
+
+    #[test]
+    fn says_when_each_file_was_changed() {
+        let dir = TestDir::new("modified");
+        let file = dir.write("1980/Ace of Spades.md", "# Ace of Spades");
+        let released = SystemTime::UNIX_EPOCH + Duration::from_millis(342_576_000_123);
+        let opened = std::fs::File::options().write(true).open(file).unwrap();
+        opened.set_modified(released).unwrap();
+
+        let tree = build_markdown_tree(dir.path()).unwrap();
+
+        assert_eq!(tree[0].modified, None);
+        assert_eq!(tree[0].children[0].modified, Some(342_576_000_123));
+    }
 }

@@ -38,11 +38,12 @@ Escribe en el editor. La vista previa se actualiza mientras escribes, y los dos 
 - {file.new}: elige entre un archivo en blanco, una nota, notas de reunión y una entrada de blog.
 - {folder.new}: crea una carpeta dentro de la carpeta abierta.
 - {file.rename}: escribe otra carpeta delante del nombre para mover el archivo.
-- {file.delete}: mdHaus pregunta antes. Un archivo eliminado no se puede recuperar en mdHaus.
+- {file.delete}: mdHaus pregunta antes y mueve el archivo a la papelera. Puedes recuperarlo en el Finder.
 - {file.favourite}: los favoritos están al principio de la lista de archivos.
 - {file.next} y {file.previous}: recorre los archivos de la carpeta.
 - {file.copyPath} y {file.copyFullPath}: copia la ruta del archivo para pegarla en otro sitio.
 - {folder.files}: muestra la lista de archivos.
+- **Sin leer:** el archivo es nuevo, o lo cambió otra app, una IA o {git.pull}, desde la última vez que lo abriste. La marca desaparece al abrir el archivo.
 - {folder.close}: cierra la carpeta. Los archivos se quedan en tu Mac.
 
 Los archivos abiertos son pestañas encima del texto. Los archivos que excluye `.gitignore` no se muestran.
