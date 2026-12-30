@@ -43,6 +43,7 @@ Skriv i editoren. Forhåndsvisningen oppdateres mens du skriver, og de to sidene
 - {file.next} og {file.previous}: gå gjennom filene i mappen.
 - {file.copyPath} og {file.copyFullPath}: få stien til filen, så du kan lime den inn et annet sted.
 - {folder.files}: vis fillisten.
+- **Ulest:** filen er ny eller endret av en annen app, en AI eller {git.pull} siden du sist åpnet den. Merket forsvinner når du åpner filen.
 - {folder.close}: lukk mappen. Filene blir liggende på Mac-en.
 
 Åpne filer ligger som faner over teksten. Filer som `.gitignore` utelater, vises ikke.

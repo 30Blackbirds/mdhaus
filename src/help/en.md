@@ -43,6 +43,7 @@ Write in the editor. The preview follows while you write, and the two sides scro
 - {file.next} and {file.previous}: go through the files in the folder.
 - {file.copyPath} and {file.copyFullPath}: get the path of the file, ready to paste somewhere else.
 - {folder.files}: show the file list.
+- **Unread:** the file is new, or was changed by another app, an AI or {git.pull}, since you last opened it. The mark goes away when you open the file.
 - {folder.close}: close the folder. The files stay on your Mac.
 
 Open files are tabs above the text. Files that `.gitignore` leaves out are not shown.

@@ -63,6 +63,10 @@ export interface MessageSchema {
     noFolder: string;
     favourite: string;
     favourites: string;
+    unread: string;
+    unreadHint: string;
+    unreadCount: string;
+    markAllRead: string;
     rename: string;
     delete: string;
     renameTitle: string;

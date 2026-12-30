@@ -5,10 +5,10 @@ export type FilesView = "site" | "folders";
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { GTIcon } from "@grundtone/vue";
+import { GTBadge, GTIcon } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
 import { useI18n } from "../i18n/useI18n";
-import { buildTreeRows, filterFileTreeByPaths, foldersAround } from "../lib/fileTree";
+import { buildTreeRows, filterFileTreeByPaths, flattenMarkdownFiles, foldersAround } from "../lib/fileTree";
 import { basename, displayFolder, relativePath } from "../lib/paths";
 import type { SaveState } from "../lib/saveState";
 import type { DocsSite } from "../lib/vitepress/site";
@@ -25,6 +25,8 @@ const props = defineProps<{
   activePath: string | null;
   loadingPath: string | null;
   saveState: (path: string) => SaveState;
+  /** Changed by something other than mdHaus since they were last open. */
+  unread: ReadonlySet<string>;
   hasGit: boolean;
   favouritePaths: Record<string, boolean>;
   favourites: string[];
@@ -39,6 +41,7 @@ const emit = defineEmits<{
   select: [path: string];
   "open-recent": [entry: RecentFileEntry];
   "clear-tag": [];
+  "mark-all-read": [];
 }>();
 
 /** Null until the user has chosen how to see the files of a VitePress site. */
@@ -72,6 +75,11 @@ const recent = computed(() => props.recentFiles.slice(0, MAX_RECENT));
 
 function toggleFolder(path: string, expanded: boolean) {
   toggled.value = { ...toggled.value, [path]: !expanded };
+}
+
+/** A closed folder hides its files, so it says how many of them are unread. */
+function unreadInside(folder: FileTreeNode): number {
+  return flattenMarkdownFiles(folder.children).filter((path) => props.unread.has(path)).length;
 }
 
 function indent(depth: number, folder: boolean) {
@@ -137,6 +145,11 @@ watch(
     <button type="button" class="mh-link" @click="emit('clear-tag')">{{ t("files.clearFilter") }}</button>
   </div>
 
+  <div v-if="unread.size > 0" class="files__unread">
+    <span>{{ t("files.unreadCount", { count: unread.size }) }}</span>
+    <button type="button" class="mh-link" @click="emit('mark-all-read')">{{ t("files.markAllRead") }}</button>
+  </div>
+
   <div ref="list" class="files__list">
     <template v-if="!tag">
       <template v-if="favourites.length > 0">
@@ -191,6 +204,9 @@ watch(
         >
           <GTIcon :name="expanded ? 'chevron-down' : 'chevron-right'" size="sm" />
           <span class="mh-row__name">{{ node.name }}</span>
+          <GTBadge v-if="!expanded && unreadInside(node)" size="sm" variant="info">
+            {{ t("files.unreadCount", { count: unreadInside(node) }) }}
+          </GTBadge>
           <span class="mh-row__detail">{{ fileCount }}</span>
         </button>
 
@@ -218,6 +234,9 @@ watch(
             <GTIcon name="file-text" size="sm" />
             <span class="mh-row__name" :title="relativePath(node.path, workspaceRoot)">{{ node.name }}</span>
             <span v-if="favouritePaths[node.path]" class="files__favourite">{{ t("files.favourite") }}</span>
+            <GTBadge v-if="unread.has(node.path)" size="sm" variant="info" :title="t('files.unreadHint')">
+              {{ t("files.unread") }}
+            </GTBadge>
             <SaveLamp :state="saveState(node.path)" />
           </button>
           <ActionMenu
@@ -299,6 +318,14 @@ watch(
     span {
       flex: 1;
     }
+  }
+
+  &__unread {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 6px;
+    font-size: 12px;
   }
 
   &__list {

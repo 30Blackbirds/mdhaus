@@ -4,6 +4,8 @@
 
 ### Added
 
+- A file is marked **Unread** in the file list when another app, an AI or a pull has changed it since you last
+  opened it, also while mdHaus was closed. The number of them is on the Files icon.
 - What's new in each version, in the app. Open it from the **Help** menu or the command palette.
 
 ### Changed

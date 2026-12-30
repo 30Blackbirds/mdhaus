@@ -6,7 +6,8 @@ import { LEFT_PANELS, type LeftPanel } from "../types/shell";
 
 defineProps<{
   active: LeftPanel | null;
-  changedCount: number;
+  /** Shown on the icon: files to read, and files to commit. */
+  counts: Partial<Record<LeftPanel, number>>;
 }>();
 
 const emit = defineEmits<{
@@ -41,7 +42,7 @@ function title(panel: LeftPanel): string {
       @click="emit('toggle', panel)"
     >
       <GTIcon :name="ICONS[panel]" size="sm" />
-      <span v-if="panel === 'git' && changedCount" class="rail__count">{{ changedCount }}</span>
+      <span v-if="counts[panel]" class="rail__count">{{ counts[panel] }}</span>
       {{ t(`panels.${panel}`) }}
     </button>
   </nav>

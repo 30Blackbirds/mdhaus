@@ -43,6 +43,7 @@ Skriv i editorn. Förhandsgranskningen uppdateras medan du skriver, och de två 
 - {file.next} och {file.previous}: gå igenom filerna i mappen.
 - {file.copyPath} och {file.copyFullPath}: få sökvägen till filen, så att du kan klistra in den någon annanstans.
 - {folder.files}: visa fillistan.
+- **Oläst:** filen är ny eller ändrad av en annan app, en AI eller {git.pull} sedan du senast öppnade den. Märket försvinner när du öppnar filen.
 - {folder.close}: stäng mappen. Filerna finns kvar på din Mac.
 
 Öppna filer ligger som flikar ovanför texten. Filer som `.gitignore` utelämnar visas inte.
