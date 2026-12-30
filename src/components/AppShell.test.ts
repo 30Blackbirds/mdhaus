@@ -204,12 +204,20 @@ describe("AppShell", () => {
 
   it("opens the help from the native menu, and shows the topic that is chosen", async () => {
     await emit("menu-instructions");
-    await vi.waitUntil(() => document.querySelector(".help__page .markdown-content li"));
-    document.querySelectorAll<HTMLElement>(".help__topics button")[2]!.click();
-    await vi.waitUntil(() => document.querySelector(".help__page")!.textContent!.includes(".gitignore"));
-    expect(document.querySelector(".help__topics [aria-current]")!.textContent).toContain(
-      document.querySelector(".help__page h3")!.textContent,
+    await vi.waitUntil(() => document.querySelector(".topics__page .markdown-content li"));
+    document.querySelectorAll<HTMLElement>(".topics__list button")[2]!.click();
+    await vi.waitUntil(() => document.querySelector(".topics__page")!.textContent!.includes(".gitignore"));
+    expect(document.querySelector(".topics__list [aria-current]")!.textContent).toContain(
+      document.querySelector(".topics__page h3")!.textContent,
     );
+  });
+
+  it("shows what is new in each version, without breaking the lines of the changelog", async () => {
+    await emit("menu-news");
+    await vi.waitUntil(() => document.querySelector(".topics__page .markdown-content li"));
+    expect(document.querySelector(".topics__page h3")!.textContent).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(document.querySelector(".topics__page br")).toBeNull();
+    expect(document.querySelector(".topics__page .markdown-content")!.getAttribute("lang")).toBe("en");
   });
 
   it("asks for the AI the first time something is sent, and copies the text for a chat", async () => {

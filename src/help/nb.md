@@ -16,6 +16,7 @@ Tre hurtigtaster er gode å kunne:
 
 - {help.palette}: finn alle funksjoner og alle filer. Skriv noen bokstaver av det du leter etter.
 - {help.shortcuts}: se alle hurtigtastene.
+- {help.news}: se hva som er nytt i hver versjon. Teksten er på engelsk.
 - {view.closePanel}: lukk det som er åpent.
 
 Du finner alltid denne siden igjen under {help.guide}.

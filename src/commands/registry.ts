@@ -573,6 +573,13 @@ export function createCommands(ctx: CommandContext): Command[] {
       run: () => ctx.openDialog("guide"),
     },
     {
+      id: "help.news",
+      group: "help",
+      labelKey: "toolbar.news",
+      icon: "history",
+      run: () => ctx.openDialog("news"),
+    },
+    {
       id: "help.example",
       group: "help",
       labelKey: "start.example",
@@ -607,4 +614,5 @@ export const NATIVE_MENU_COMMANDS: Record<string, string> = {
   "menu-export-toc": "export.toc",
   "menu-toggle-syntax": "view.syntax",
   "menu-instructions": "help.guide",
+  "menu-news": "help.news",
 };

@@ -28,6 +28,8 @@ const sv: MessageSchema = {
     exportHtml: "Exportera HTML",
     layout: "Layout",
     instructions: "Hjälp för mdHaus",
+    news: "Nyheter i mdHaus",
+    newsLanguage: "Texten är på engelska.",
     shortcuts: "Kortkommandon",
     language: "Språk",
     theme: "Tema",

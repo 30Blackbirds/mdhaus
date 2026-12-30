@@ -16,6 +16,7 @@ Der er tre genveje, som er gode at kunne:
 
 - {help.palette}: find enhver funktion og enhver fil. Skriv et par bogstaver af det, du leder efter.
 - {help.shortcuts}: se alle genvejstaster.
+- {help.news}: se, hvad der er nyt i hver version. Teksten er på engelsk.
 - {view.closePanel}: luk det, der er åbent.
 
 Du finder altid denne side igen under {help.guide}.
