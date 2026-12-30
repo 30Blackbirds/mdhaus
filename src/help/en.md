@@ -16,6 +16,7 @@ Three shortcuts are good to know:
 
 - {help.palette}: find every function and every file. Type a few letters of what you are looking for.
 - {help.shortcuts}: see all shortcuts.
+- {help.news}: see what is new in each version.
 - {view.closePanel}: close what is open.
 
 You can always find this page again under {help.guide}.

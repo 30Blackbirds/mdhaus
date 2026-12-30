@@ -16,6 +16,7 @@ Conviene conocer tres atajos:
 
 - {help.palette}: encuentra cualquier función y cualquier archivo. Escribe unas letras de lo que buscas.
 - {help.shortcuts}: mira todos los atajos.
+- {help.news}: mira las novedades de cada versión. El texto está en inglés.
 - {view.closePanel}: cierra lo que esté abierto.
 
 Siempre puedes volver a esta página en {help.guide}.

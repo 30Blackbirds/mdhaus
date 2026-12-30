@@ -62,6 +62,7 @@ import OpenFromGithubModal from "./OpenFromGithubModal.vue";
 import PublishFolderModal from "./PublishFolderModal.vue";
 import GitPanel from "./GitPanel.vue";
 import HelpModal from "./HelpModal.vue";
+import NewsModal from "./NewsModal.vue";
 import MarkdownEditor from "./MarkdownEditor.vue";
 import MarkdownGuide from "./MarkdownGuide.vue";
 import MarkdownPreview from "./MarkdownPreview.vue";
@@ -1134,6 +1135,7 @@ onUnmounted(() => {
     />
     <ShortcutsModal v-else-if="dialog === 'shortcuts'" :commands="commands" @close="closeDialog" />
     <HelpModal v-else-if="dialog === 'guide'" :commands="commands" @close="closeDialog" />
+    <NewsModal v-else-if="dialog === 'news'" @close="closeDialog" />
     <AppDialog
       v-else-if="dialog === 'syntaxGuide'"
       :title="t('syntax.title')"

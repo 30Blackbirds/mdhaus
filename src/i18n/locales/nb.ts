@@ -28,6 +28,8 @@ const nb: MessageSchema = {
     exportHtml: "Eksporter HTML",
     layout: "Layout",
     instructions: "Hjelp for mdHaus",
+    news: "Nyheter i mdHaus",
+    newsLanguage: "Teksten er på engelsk.",
     shortcuts: "Hurtigtaster",
     language: "Språk",
     theme: "Tema",

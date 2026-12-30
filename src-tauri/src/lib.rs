@@ -304,6 +304,13 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     )?;
     let instructions_item =
         MenuItem::with_id(app, "instructions", "mdHaus Help", true, None::<&str>)?;
+    let news_item = MenuItem::with_id(
+        app,
+        "news",
+        "What\u{2019}s New in mdHaus",
+        true,
+        None::<&str>,
+    )?;
 
     let file_menu = Submenu::with_items(
         app,
@@ -353,7 +360,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         ],
     )?;
 
-    let help_menu = Submenu::with_items(app, "Help", true, &[&instructions_item])?;
+    let help_menu = Submenu::with_items(app, "Help", true, &[&instructions_item, &news_item])?;
 
     let window_menu = Submenu::with_items(
         app,
@@ -470,6 +477,7 @@ pub fn run() {
                     "next_file" => Some("menu-next-file"),
                     "toggle_syntax" => Some("menu-toggle-syntax"),
                     "instructions" => Some("menu-instructions"),
+                    "news" => Some("menu-news"),
                     "save" => Some("menu-save"),
                     "save_as" => Some("menu-save-as"),
                     "print" => Some("menu-print"),

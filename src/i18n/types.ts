@@ -27,6 +27,8 @@ export interface MessageSchema {
     exportHtml: string;
     layout: string;
     instructions: string;
+    news: string;
+    newsLanguage: string;
     shortcuts: string;
     language: string;
     theme: string;

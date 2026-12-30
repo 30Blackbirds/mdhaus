@@ -16,6 +16,7 @@ Drei Tastenkürzel solltest du kennen:
 
 - {help.palette}: Finde jede Funktion und jede Datei. Tippe ein paar Buchstaben von dem, was du suchst.
 - {help.shortcuts}: Sieh dir alle Tastenkürzel an.
+- {help.news}: Sieh dir an, was in jeder Version neu ist. Der Text ist auf Englisch.
 - {view.closePanel}: Schließe, was gerade offen ist.
 
 Diese Seite findest du immer unter {help.guide}.

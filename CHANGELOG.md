@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- What's new in each version, in the app. Open it from the **Help** menu or the command palette.
+
 ### Fixed
 
 - Diagrams are drawn in print, PDF and exported HTML. Before, they were shown as code.

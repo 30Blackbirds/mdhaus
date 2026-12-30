@@ -28,6 +28,8 @@ const en: MessageSchema = {
     exportHtml: "Export HTML",
     layout: "Layout",
     instructions: "mdHaus help",
+    news: "What's new in mdHaus",
+    newsLanguage: "The text is in English.",
     shortcuts: "Keyboard shortcuts",
     language: "Language",
     theme: "Theme",

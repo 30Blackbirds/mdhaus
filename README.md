@@ -85,7 +85,8 @@ pnpm tauri icon app-icon.png
 ### Release (maintainers)
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and
-   `src-tauri/Cargo.lock`, and give it a heading in `CHANGELOG.md`. A test checks that they match.
+   `src-tauri/Cargo.lock`, and give it a heading in `CHANGELOG.md`. A test checks that they match. The app
+   shows the changelog under **What's new**, except what is under `Unreleased`.
 2. When that is on `main`, tag it and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`
 3. The [Release workflow](.github/workflows/release.yml) builds and publishes the release.
 4. In a checkout of [the tap](https://github.com/30Blackbirds/homebrew-tap), update the version and the

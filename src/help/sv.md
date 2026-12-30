@@ -16,6 +16,7 @@ Tre kortkommandon är bra att kunna:
 
 - {help.palette}: hitta alla funktioner och alla filer. Skriv några bokstäver av det du söker.
 - {help.shortcuts}: se alla kortkommandon.
+- {help.news}: se vad som är nytt i varje version. Texten är på engelska.
 - {view.closePanel}: stäng det som är öppet.
 
 Du hittar alltid den här sidan igen under {help.guide}.
