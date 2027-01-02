@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useTheme } from "@grundtone/vue";
+import { useReadingAid } from "../composables/useReadingAid";
 import { renderMarkdown, type RenderMarkdownOptions } from "../lib/markdown";
 import { renderMermaidBlocks } from "../lib/mermaidRender";
 import { getScrollRatio, setScrollRatio } from "../lib/scrollSync";
@@ -11,6 +12,8 @@ const props = defineProps<{
   workspaceFiles: string[];
   currentFilePath: string | null;
   site: RenderMarkdownOptions["site"];
+  /** Dim everything but the paragraph that is being read. */
+  readingAid?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -29,6 +32,12 @@ const loading = ref(false);
 const articleRef = ref<HTMLElement | null>(null);
 const previewRef = ref<HTMLElement | null>(null);
 let ignoreNextScroll = false;
+
+const readingAid = useReadingAid({
+  scroller: previewRef,
+  article: articleRef,
+  enabled: () => props.readingAid,
+});
 
 const isEmpty = computed(() => props.source.trim().length === 0);
 
@@ -79,6 +88,7 @@ async function refreshPreview() {
   if (articleRef.value) {
     await renderMermaidBlocks(articleRef.value);
   }
+  readingAid.refresh();
 }
 
 function onVisualThemeChange() {
@@ -109,7 +119,11 @@ onMounted(() => {
 
 function scrollToHeading(id: string) {
   nextTick(() => {
-    articleRef.value?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const heading = articleRef.value?.querySelector(`#${CSS.escape(id)}`);
+    if (heading) {
+      readingAid.choose(heading);
+      heading.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 }
 
@@ -188,6 +202,15 @@ function onArticleClick(event: MouseEvent) {
   margin: 0 auto;
   font-size: 16px;
   line-height: 1.65;
+
+  :deep(> *),
+  :deep(> :is(ul, ol) > li) {
+    transition: opacity 0.2s ease;
+  }
+
+  :deep(.is-dimmed) {
+    opacity: 0.3;
+  }
 
   :deep(:is(h1, h2, h3, h4, h5, h6)) {
     cursor: pointer;

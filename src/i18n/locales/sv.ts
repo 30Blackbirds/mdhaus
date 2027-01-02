@@ -394,6 +394,8 @@ const sv: MessageSchema = {
   },
   readMode: {
     exit: "Sluta läsa (Esc)",
+    aid: "Tona ned resten",
+    aidOff: "Visa allt",
   },
   focusMode: {
     exit: "Avsluta fokus (Esc)",

@@ -10,6 +10,7 @@ describe("preferences", () => {
       spellcheck: false,
       suggestSyntax: true,
       autoBackup: true,
+      readingAid: true,
       aiApp: null,
       aiMode: "copy",
       aiOtherApp: null,

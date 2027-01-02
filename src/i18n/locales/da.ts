@@ -394,6 +394,8 @@ const da: MessageSchema = {
   },
   readMode: {
     exit: "Afslut læsning (Esc)",
+    aid: "Dæmp det andet",
+    aidOff: "Vis det hele",
   },
   focusMode: {
     exit: "Afslut fokus (Esc)",

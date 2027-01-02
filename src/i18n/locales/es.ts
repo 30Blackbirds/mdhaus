@@ -394,6 +394,8 @@ const es: MessageSchema = {
   },
   readMode: {
     exit: "Terminar de leer (Esc)",
+    aid: "Atenuar el resto",
+    aidOff: "Mostrar todo",
   },
   focusMode: {
     exit: "Salir del enfoque (Esc)",

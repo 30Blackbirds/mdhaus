@@ -296,6 +296,35 @@ describe("AppShell", () => {
     expect(document.querySelector(".shell__left")).not.toBeNull();
   });
 
+  it("dims everything but the paragraph that is read, and remembers when it is turned off", async () => {
+    Element.prototype.scrollBy = vi.fn();
+    disk[`${ROOT}/${FIRST}`] = `# ${FIRST}\n\nVerse\n\n- Chorus\n- Bridge\n\nOutro\n`;
+    await openFirstFile();
+    const parts = () => all(".markdown-preview__article > :not(ul), .markdown-preview__article li");
+    const lit = () =>
+      parts().filter((part) => !part.classList.contains("is-dimmed")).map((part) => part.textContent!.trim());
+    await vi.waitUntil(() => parts().length === 5);
+    expect(lit()).toHaveLength(5);
+
+    byText(".document-bar button", "Read")!.click();
+    await vi.waitUntil(() => lit().length < 5);
+    byText(".markdown-preview li", "Bridge")!.click();
+    expect(lit()).toEqual(["Bridge"]);
+    press("ArrowUp");
+    expect(lit()).toEqual(["Chorus"]);
+    press("ArrowUp");
+    expect(lit()).toEqual([FIRST, "Verse"]);
+
+    await click(".shell__reading-actions button", "Show it all");
+    await vi.waitUntil(() => lit().length === 5);
+    await vi.waitUntil(() => document.activeElement?.classList.contains("markdown-preview"));
+    expect(JSON.parse(localStorage.getItem("open-mdhaus-preferences")!).readingAid).toBe(false);
+    await click(".shell__reading-actions button", "Dim the rest");
+    await vi.waitUntil(() => lit().length < 5);
+    press("Escape");
+    await vi.waitUntil(() => lit().length === 5);
+  });
+
   it("hides a window with its close box, and closes the file with the last one", async () => {
     await openFirstFile();
     const closeBox = (label: string) => document.querySelector<HTMLElement>(`.mh-window [aria-label="${label}"]`);

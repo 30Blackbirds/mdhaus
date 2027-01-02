@@ -394,6 +394,8 @@ const en: MessageSchema = {
   },
   readMode: {
     exit: "Stop reading (Esc)",
+    aid: "Dim the rest",
+    aidOff: "Show it all",
   },
   focusMode: {
     exit: "Exit focus (Esc)",

@@ -33,6 +33,7 @@ export interface CommandContext {
   spellcheck: Ref<boolean>;
   suggestSyntax: Ref<boolean>;
   autoBackup: Ref<boolean>;
+  readingAid: Ref<boolean>;
   paletteOpen: Ref<boolean>;
 
   openFile: () => unknown;
@@ -256,6 +257,14 @@ export function createCommands(ctx: CommandContext): Command[] {
       shortcuts: ["shift+mod+r"],
       enabled: hasFile,
       run: ctx.toggleReadOnly,
+    },
+    {
+      id: "view.readingAid",
+      group: "view",
+      labelKey: "readMode.aid",
+      toggle: { isOn: () => ctx.readingAid.value, onLabelKey: "readMode.aidOff" },
+      enabled: () => ctx.readOnly.value,
+      run: flip(ctx.readingAid),
     },
     {
       id: "view.focus",

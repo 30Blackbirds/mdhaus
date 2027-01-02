@@ -136,6 +136,7 @@ Abre una carpeta con un sitio de VitePress y léelo como documentación en vez d
 
 - {view.layout.split}, {view.layout.editor} y {view.layout.preview}: elige qué quieres ver.
 - {view.readOnly}: muestra solo el texto, grande y tranquilo, sin paneles ni botones. Mientras tanto, el documento está bloqueado. Pulsa Esc cuando termines.
+- {view.readingAid}: la ayuda de lectura atenúa todo menos el párrafo que lees. Te sigue al desplazarte. Las flechas arriba y abajo avanzan párrafo a párrafo, y un clic elige un párrafo. El botón está abajo en el modo lectura.
 - {view.focus}: escribe sin paneles ni botones alrededor del texto.
 - {view.leftPanel}: muestra u oculta el panel de la izquierda.
 - {settings.fontSize.increase} y {settings.fontSize.decrease}: haz el texto del editor más grande o más pequeño.

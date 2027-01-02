@@ -393,6 +393,8 @@ export interface MessageSchema {
   };
   readMode: {
     exit: string;
+    aid: string;
+    aidOff: string;
   };
   focusMode: {
     exit: string;

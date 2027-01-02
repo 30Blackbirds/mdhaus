@@ -317,6 +317,16 @@ function toggleReadOnly() {
   }
 }
 
+// The button took the focus: give it back, so the arrow keys go on from the same place.
+watch(
+  () => preferences.readingAid,
+  () => {
+    if (readOnly.value) {
+      void nextTick(() => previewRef.value?.focus());
+    }
+  },
+);
+
 function leaveTextOnly() {
   readOnly.value = false;
   focusMode.value = false;
@@ -774,6 +784,7 @@ const commands = createCommands({
   spellcheck: toRef(preferences, "spellcheck"),
   suggestSyntax: toRef(preferences, "suggestSyntax"),
   autoBackup: toRef(preferences, "autoBackup"),
+  readingAid: toRef(preferences, "readingAid"),
   paletteOpen,
   openFile,
   save: () => saveFile(false),
@@ -1052,6 +1063,7 @@ onUnmounted(() => {
                   :workspace-files="workspaceFiles"
                   :current-file-path="filePath"
                   :site="openPageSite"
+                  :reading-aid="readOnly && preferences.readingAid"
                   @scroll="onPreviewScroll"
                   @heading-click="goToHeading"
                   @wikilink-click="openWikilink"
@@ -1076,9 +1088,12 @@ onUnmounted(() => {
             {{ t("focusMode.exit") }}
           </GTButton>
         </template>
-        <button v-if="readOnly" type="button" class="mh-button shell__reading-exit" @click="toggleReadOnly">
-          {{ t("readMode.exit") }}
-        </button>
+        <div v-if="readOnly" class="shell__reading-actions">
+          <button type="button" class="mh-button" @click="preferences.readingAid = !preferences.readingAid">
+            {{ t(preferences.readingAid ? "readMode.aidOff" : "readMode.aid") }}
+          </button>
+          <button type="button" class="mh-button" @click="toggleReadOnly">{{ t("readMode.exit") }}</button>
+        </div>
       </main>
 
       <DocumentPanel
@@ -1377,12 +1392,17 @@ onUnmounted(() => {
     }
   }
 
-  &__reading-exit {
+  &__reading-actions {
     position: absolute;
     right: 18px;
     bottom: 18px;
-    background: var(--color-background);
-    color: var(--color-text-secondary);
+    display: flex;
+    gap: 4px;
+
+    .mh-button {
+      background: var(--color-background);
+      color: var(--color-text-secondary);
+    }
   }
 
   &__focus-stats {

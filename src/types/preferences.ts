@@ -7,6 +7,8 @@ export interface AppPreferences {
   /** Suggest markdown syntax, notes and tags at the caret. */
   suggestSyntax: boolean;
   autoBackup: boolean;
+  /** Dim everything but the paragraph that is being read, in reading mode. */
+  readingAid: boolean;
   /** Null until the user has chosen: mdHaus does not favour one. */
   aiApp: AiAppId | null;
   aiMode: AiMode;
@@ -18,6 +20,7 @@ const DEFAULT_PREFERENCES: AppPreferences = {
   spellcheck: true,
   suggestSyntax: true,
   autoBackup: false,
+  readingAid: true,
   aiApp: null,
   aiMode: "copy",
   aiOtherApp: null,
@@ -35,6 +38,7 @@ export function loadPreferences(): AppPreferences {
       spellcheck: parsed.spellcheck !== false,
       suggestSyntax: parsed.suggestSyntax !== false,
       autoBackup: parsed.autoBackup === true,
+      readingAid: parsed.readingAid !== false,
       aiApp: isAiAppId(parsed.aiApp) ? parsed.aiApp : DEFAULT_PREFERENCES.aiApp,
       aiMode: isAiMode(parsed.aiMode) ? parsed.aiMode : DEFAULT_PREFERENCES.aiMode,
       aiOtherApp: typeof parsed.aiOtherApp === "string" ? parsed.aiOtherApp : null,
