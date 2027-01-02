@@ -18,6 +18,7 @@ import type { NewRepository } from "../composables/useNewDocsRepository";
 import type { SentRepository } from "../composables/useNewRepository";
 import type { OpenedRepository } from "../composables/useOpenFromGithub";
 import { useKeyboardShortcuts } from "../composables/useKeyboardShortcuts";
+import type { MenuSection } from "../composables/useMenuSections";
 import { useNotice } from "../composables/useNotice";
 import { usePreferences } from "../composables/usePreferences";
 import { useWorkspace } from "../composables/useWorkspace";
@@ -43,7 +44,6 @@ import {
   loadSidebarOpen,
   saveSidebarOpen,
 } from "../types/sidebar";
-import type { MenuSection } from "./ActionMenu.vue";
 import ActivityRail from "./ActivityRail.vue";
 import AppDialog from "./AppDialog.vue";
 import AppWindow from "./AppWindow.vue";

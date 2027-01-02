@@ -46,6 +46,8 @@ Skriv i editorn. Förhandsgranskningen uppdateras medan du skriver, och de två 
 - **Oläst:** filen är ny eller ändrad av en annan app, en AI eller {git.pull} sedan du senast öppnade den. Märket försvinner när du öppnar filen.
 - {folder.close}: stäng mappen. Filerna finns kvar på din Mac.
 
+Högerklicka på en fil för att se vad du kan göra med den. Högerklicka bredvid filerna för att skapa en ny.
+
 Öppna filer ligger som flikar ovanför texten. Filer som `.gitignore` utelämnar visas inte.
 
 ## Sök och hitta

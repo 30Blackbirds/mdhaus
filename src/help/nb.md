@@ -46,6 +46,8 @@ Skriv i editoren. Forhåndsvisningen oppdateres mens du skriver, og de to sidene
 - **Ulest:** filen er ny eller endret av en annen app, en AI eller {git.pull} siden du sist åpnet den. Merket forsvinner når du åpner filen.
 - {folder.close}: lukk mappen. Filene blir liggende på Mac-en.
 
+Høyreklikk på en fil for å se hva du kan gjøre med den. Høyreklikk ved siden av filene for å lage en ny.
+
 Åpne filer ligger som faner over teksten. Filer som `.gitignore` utelater, vises ikke.
 
 ## Søk og finn

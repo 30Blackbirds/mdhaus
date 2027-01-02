@@ -2,11 +2,12 @@
 import { computed, nextTick, ref, watch } from "vue";
 import { GTButton, GTIcon } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
+import type { MenuSection } from "../composables/useMenuSections";
 import { useI18n } from "../i18n/useI18n";
 import { basename } from "../lib/paths";
 import type { SaveState } from "../lib/saveState";
 import type { PaneLayout } from "../types/layout";
-import ActionMenu, { type MenuSection } from "./ActionMenu.vue";
+import ActionMenu from "./ActionMenu.vue";
 import CopyPathButton from "./CopyPathButton.vue";
 import SaveLamp from "./SaveLamp.vue";
 import SegmentedControl from "./SegmentedControl.vue";

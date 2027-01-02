@@ -211,6 +211,35 @@ describe("AppShell", () => {
     expect(document.querySelector(".start")).not.toBeNull();
   });
 
+  it("offers the same with a right-click on a file, and new files beside them", async () => {
+    await openFirstFile();
+    const items = () => all(".gt-overflow-menu__link").map((item) => item.textContent!.trim());
+    const rightClick = (element: Element) =>
+      element.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 9, clientY: 9 }));
+
+    byText(".files__file", SECOND)!.querySelector<HTMLElement>(".gt-overflow-menu__trigger")!.click();
+    await vi.waitUntil(() => items().length > 0);
+    const offered = items();
+    press("Escape");
+    await vi.waitUntil(() => items().length === 0);
+
+    rightClick(byText(".files__file .mh-row", SECOND)!);
+    await vi.waitUntil(() => items().length > 0);
+    expect(items()).toEqual(offered);
+    expect(document.querySelector("[role=menu]")!.getAttribute("aria-label")).toBe(`More actions for ${SECOND}`);
+    expect(all(".mh-row--pressed").map((row) => row.textContent)).toEqual([expect.stringContaining(SECOND)]);
+    await click(".gt-overflow-menu__link", "Move or rename");
+    await vi.waitUntil(dialog);
+    expect(dialog()!.querySelector("input")!.value).toContain(SECOND);
+    expect(document.querySelector(".mh-row--pressed")).toBeNull();
+    press("Escape");
+    await vi.waitUntil(() => dialog() === null);
+
+    rightClick(document.querySelector(".files__context")!);
+    await vi.waitUntil(() => items().length === 2);
+    expect(items()[0]).toContain("New file");
+  });
+
   it("asks before it deletes, and names the file of the menu, not the open one", async () => {
     await openFirstFile();
     const row = byText(".files__file", SECOND)!;

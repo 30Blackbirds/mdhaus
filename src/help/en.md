@@ -46,6 +46,8 @@ Write in the editor. The preview follows while you write, and the two sides scro
 - **Unread:** the file is new, or was changed by another app, an AI or {git.pull}, since you last opened it. The mark goes away when you open the file.
 - {folder.close}: close the folder. The files stay on your Mac.
 
+Right-click a file to see what you can do with it. Right-click beside the files to make a new one.
+
 Open files are tabs above the text. Files that `.gitignore` leaves out are not shown.
 
 ## Search and find
