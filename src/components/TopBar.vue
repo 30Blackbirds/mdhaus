@@ -4,9 +4,10 @@ import { GTIcon } from "@grundtone/vue";
 import logoDark from "../assets/logo-mark-dark.png";
 import logoLight from "../assets/logo-mark-light.png";
 import { useCommands } from "../composables/useCommands";
+import type { MenuSection } from "../composables/useMenuSections";
 import { useI18n } from "../i18n/useI18n";
 import { basename } from "../lib/paths";
-import ActionMenu, { type MenuSection } from "./ActionMenu.vue";
+import ActionMenu from "./ActionMenu.vue";
 
 const props = defineProps<{
   dark: boolean;

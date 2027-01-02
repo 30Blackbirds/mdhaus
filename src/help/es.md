@@ -46,6 +46,8 @@ Escribe en el editor. La vista previa se actualiza mientras escribes, y los dos 
 - **Sin leer:** el archivo es nuevo, o lo cambió otra app, una IA o {git.pull}, desde la última vez que lo abriste. La marca desaparece al abrir el archivo.
 - {folder.close}: cierra la carpeta. Los archivos se quedan en tu Mac.
 
+Haz clic derecho en un archivo para ver qué puedes hacer con él. Haz clic derecho junto a los archivos para crear uno nuevo.
+
 Los archivos abiertos son pestañas encima del texto. Los archivos que excluye `.gitignore` no se muestran.
 
 ## Buscar y encontrar

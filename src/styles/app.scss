@@ -109,6 +109,95 @@ body,
   }
 }
 
+// The look of every menu: the ones behind a button, and the one of a right-click.
+.mh-menu {
+  .gt-overflow-menu__panel {
+    width: var(--menu-width);
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    border-color: var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-hard);
+  }
+
+  .gt-overflow-menu__menu {
+    padding: 6px;
+  }
+
+  .gt-overflow-menu__list {
+    padding: 0;
+  }
+
+  .gt-overflow-menu__separator {
+    margin: 6px 4px;
+    border-color: var(--color-border-light);
+  }
+
+  .gt-overflow-menu__group-label {
+    padding: 4px 10px;
+    color: var(--color-text-secondary);
+  }
+
+  .gt-overflow-menu__link {
+    gap: 10px;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+
+  .gt-overflow-menu__link--danger {
+    color: var(--color-error-dark);
+  }
+
+  .gt-overflow-menu__link--rich {
+    min-height: 40px;
+    padding: 4px 10px;
+    line-height: 1.25;
+  }
+
+  .gt-overflow-menu__description {
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    text-overflow: ellipsis;
+  }
+
+  .gt-overflow-menu__icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .gt-overflow-menu__link:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+    background: var(--selected);
+    color: var(--on-selected);
+
+    .gt-overflow-menu__description {
+      color: inherit;
+    }
+  }
+
+  // Grundtone has no icon for every item; keep the texts in one column.
+  .gt-overflow-menu__list:has(.gt-overflow-menu__icon)
+    .gt-overflow-menu__link:not(:has(.gt-overflow-menu__icon))::before {
+    flex: none;
+    width: 16px;
+    content: "";
+  }
+
+  .gt-overflow-menu__hint {
+    padding: 2px 6px;
+    border: 1px solid var(--color-border-medium);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-family: var(--font-family-mono);
+    font-size: 11px;
+  }
+}
+
 .mh-row {
   display: flex;
   align-items: center;
@@ -138,6 +227,12 @@ body,
     .mh-row__detail {
       color: inherit;
     }
+  }
+
+  // What an open menu is about.
+  &--pressed {
+    outline: 1px solid var(--color-border-strong);
+    outline-offset: -1px;
   }
 
   // Name on top, details below, as in search results and backlinks.

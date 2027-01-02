@@ -7,6 +7,7 @@ export type FilesView = "site" | "folders";
 import { computed, nextTick, ref, watch } from "vue";
 import { GTBadge, GTIcon } from "@grundtone/vue";
 import { useCommands } from "../composables/useCommands";
+import type { MenuSection } from "../composables/useMenuSections";
 import { useI18n } from "../i18n/useI18n";
 import { buildTreeRows, filterFileTreeByPaths, flattenMarkdownFiles, foldersAround } from "../lib/fileTree";
 import { basename, displayFolder, relativePath } from "../lib/paths";
@@ -14,7 +15,8 @@ import type { SaveState } from "../lib/saveState";
 import type { DocsSite } from "../lib/vitepress/site";
 import type { FileTreeNode } from "../types/files";
 import type { RecentFileEntry } from "../types/recent";
-import ActionMenu, { type MenuSection } from "./ActionMenu.vue";
+import ActionMenu from "./ActionMenu.vue";
+import ContextMenu from "./ContextMenu.vue";
 import SaveLamp from "./SaveLamp.vue";
 import SegmentedControl from "./SegmentedControl.vue";
 
@@ -33,7 +35,7 @@ const props = defineProps<{
   recentFiles: RecentFileEntry[];
   tag: string | null;
   tagPaths: ReadonlySet<string> | null;
-  /** What the "more" menu of a file offers. */
+  /** What the "more" menu and a right-click on a file offer. */
   fileActions: (path: string) => MenuSection[];
 }>();
 
@@ -53,6 +55,8 @@ const { t } = useI18n();
 const commands = useCommands();
 const toggled = ref<Record<string, boolean>>({});
 const menuRow = ref<string | null>(null);
+/** The file that was right-clicked. */
+const pressedPath = ref<string | null>(null);
 const list = ref<HTMLElement | null>(null);
 
 const view = computed({
@@ -77,6 +81,15 @@ function toggleFolder(path: string, expanded: boolean) {
   toggled.value = { ...toggled.value, [path]: !expanded };
 }
 
+const pathOf = (target: HTMLElement) =>
+  target.closest<HTMLElement>("[data-file-path]")?.dataset.filePath ?? null;
+
+/** A right-click beside the files offers to make one. */
+function contextSections(target: HTMLElement): MenuSection[] {
+  const path = pathOf(target);
+  return path ? props.fileActions(path) : [{ items: ["file.new", "folder.new"] }];
+}
+
 /** A closed folder hides its files, so it says how many of them are unread. */
 function unreadInside(folder: FileTreeNode): number {
   return flattenMarkdownFiles(folder.children).filter((path) => props.unread.has(path)).length;
@@ -99,7 +112,7 @@ watch(
     }
     await nextTick();
     list.value
-      ?.querySelector(`[data-file-path="${CSS.escape(path)}"]`)
+      ?.querySelector(`li [data-file-path="${CSS.escape(path)}"]`)
       ?.scrollIntoView?.({ block: "nearest" });
   },
   { immediate: true },
@@ -151,108 +164,119 @@ watch(
   </div>
 
   <div ref="list" class="files__list">
-    <template v-if="!tag">
-      <template v-if="favourites.length > 0">
-        <h3 class="mh-section-label">{{ t("files.favourites") }}</h3>
-        <button
-          v-for="path in favourites"
-          :key="path"
-          type="button"
-          class="mh-row"
-          :class="{ 'mh-row--active': path === activePath }"
-          @click="emit('select', path)"
-        >
-          <GTIcon name="file-text" size="sm" />
-          <span class="mh-row__name">{{ basename(path) }}</span>
-        </button>
-      </template>
-
-      <template v-if="recent.length > 0">
-        <h3 class="mh-section-label">{{ t("files.recentFiles") }}</h3>
-        <button
-          v-for="entry in recent"
-          :key="entry.path"
-          type="button"
-          class="mh-row files__recent"
-          :title="entry.path"
-          @click="emit('open-recent', entry)"
-        >
-          <span class="mh-row__name">{{ basename(entry.path) }}</span>
-          <span class="mh-row__detail">{{ displayFolder(entry.path, workspaceRoot) }}</span>
-        </button>
-      </template>
-    </template>
-
-    <h3 v-if="pages" class="mh-section-label">{{ site?.name }} · VitePress</h3>
-    <h3 v-else class="mh-section-label">{{ basename(workspaceRoot) }}</h3>
-    <p v-if="site?.sidebarUnreadable" class="mh-hint mh-hint--small files__empty">
-      {{ t("files.sidebarUnreadable") }}
-    </p>
-    <p v-if="rows.length === 0" class="mh-hint files__empty">
-      {{ tag ? t("files.noMatch") : t("files.empty") }}
-    </p>
-
-    <ul>
-      <li v-for="{ node, depth, expanded, fileCount, key } in rows" :key="key">
-        <button
-          v-if="node.kind === 'dir'"
-          type="button"
-          class="mh-row files__folder"
-          :style="indent(depth, true)"
-          :aria-expanded="expanded"
-          @click="toggleFolder(node.path, expanded)"
-        >
-          <GTIcon :name="expanded ? 'chevron-down' : 'chevron-right'" size="sm" />
-          <span class="mh-row__name">{{ node.name }}</span>
-          <GTBadge v-if="!expanded && unreadInside(node)" size="sm" variant="info">
-            {{ t("files.unreadCount", { count: unreadInside(node) }) }}
-          </GTBadge>
-          <span class="mh-row__detail">{{ fileCount }}</span>
-        </button>
-
-        <p v-else-if="node.missing" class="mh-row files__missing" :style="indent(depth, false)" :title="node.path">
-          <GTIcon name="file-text" size="sm" />
-          <span class="mh-row__name">{{ node.name }}</span>
-          <span class="mh-row__detail">{{ t("files.missingPage") }}</span>
-        </p>
-
-        <div
-          v-else
-          class="files__file"
-          :data-file-path="node.path"
-          @contextmenu.prevent="menuRow = key"
-        >
+    <ContextMenu
+      class="files__context"
+      :sections="contextSections"
+      :name="pressedPath ? t('files.moreActions', { name: basename(pressedPath) }) : t('panels.files')"
+      :width="230"
+      @open="pressedPath = pathOf($event)"
+      @close="pressedPath = null"
+    >
+      <template v-if="!tag">
+        <template v-if="favourites.length > 0">
+          <h3 class="mh-section-label">{{ t("files.favourites") }}</h3>
           <button
+            v-for="path in favourites"
+            :key="path"
             type="button"
             class="mh-row"
-            :class="{ 'mh-row--active': node.path === activePath }"
-            :style="indent(depth, false)"
-            :aria-current="node.path === activePath ? 'true' : undefined"
-            :aria-busy="node.path === loadingPath"
-            @click="emit('select', node.path)"
+            :class="{ 'mh-row--active': path === activePath, 'mh-row--pressed': path === pressedPath }"
+            :data-file-path="path"
+            @click="emit('select', path)"
           >
             <GTIcon name="file-text" size="sm" />
-            <span class="mh-row__name" :title="relativePath(node.path, workspaceRoot)">{{ node.name }}</span>
-            <span v-if="favouritePaths[node.path]" class="files__favourite">{{ t("files.favourite") }}</span>
-            <GTBadge v-if="unread.has(node.path)" size="sm" variant="info" :title="t('files.unreadHint')">
-              {{ t("files.unread") }}
-            </GTBadge>
-            <SaveLamp :state="saveState(node.path)" />
+            <span class="mh-row__name">{{ basename(path) }}</span>
           </button>
-          <ActionMenu
-            class="mh-menu--square files__menu"
-            align="right"
-            :width="230"
-            :open="menuRow === key"
-            :sections="menuRow === key ? fileActions(node.path) : []"
-            :name="t('files.moreActions', { name: node.name })"
-            @update:open="menuRow = $event ? key : null"
+        </template>
+
+        <template v-if="recent.length > 0">
+          <h3 class="mh-section-label">{{ t("files.recentFiles") }}</h3>
+          <button
+            v-for="entry in recent"
+            :key="entry.path"
+            type="button"
+            class="mh-row files__recent"
+            :class="{ 'mh-row--pressed': entry.path === pressedPath }"
+            :data-file-path="entry.path.startsWith(`${workspaceRoot}/`) ? entry.path : undefined"
+            :title="entry.path"
+            @click="emit('open-recent', entry)"
           >
-            <GTIcon name="more-horizontal" size="sm" :label="t('files.moreActions', { name: node.name })" />
-          </ActionMenu>
-        </div>
-      </li>
-    </ul>
+            <span class="mh-row__name">{{ basename(entry.path) }}</span>
+            <span class="mh-row__detail">{{ displayFolder(entry.path, workspaceRoot) }}</span>
+          </button>
+        </template>
+      </template>
+
+      <h3 v-if="pages" class="mh-section-label">{{ site?.name }} · VitePress</h3>
+      <h3 v-else class="mh-section-label">{{ basename(workspaceRoot) }}</h3>
+      <p v-if="site?.sidebarUnreadable" class="mh-hint mh-hint--small files__empty">
+        {{ t("files.sidebarUnreadable") }}
+      </p>
+      <p v-if="rows.length === 0" class="mh-hint files__empty">
+        {{ tag ? t("files.noMatch") : t("files.empty") }}
+      </p>
+
+      <ul>
+        <li v-for="{ node, depth, expanded, fileCount, key } in rows" :key="key">
+          <button
+            v-if="node.kind === 'dir'"
+            type="button"
+            class="mh-row files__folder"
+            :style="indent(depth, true)"
+            :aria-expanded="expanded"
+            @click="toggleFolder(node.path, expanded)"
+          >
+            <GTIcon :name="expanded ? 'chevron-down' : 'chevron-right'" size="sm" />
+            <span class="mh-row__name">{{ node.name }}</span>
+            <GTBadge v-if="!expanded && unreadInside(node)" size="sm" variant="info">
+              {{ t("files.unreadCount", { count: unreadInside(node) }) }}
+            </GTBadge>
+            <span class="mh-row__detail">{{ fileCount }}</span>
+          </button>
+
+          <p v-else-if="node.missing" class="mh-row files__missing" :style="indent(depth, false)" :title="node.path">
+            <GTIcon name="file-text" size="sm" />
+            <span class="mh-row__name">{{ node.name }}</span>
+            <span class="mh-row__detail">{{ t("files.missingPage") }}</span>
+          </p>
+
+          <div
+            v-else
+            class="files__file"
+            :data-file-path="node.path"
+          >
+            <button
+              type="button"
+              class="mh-row"
+              :class="{ 'mh-row--active': node.path === activePath, 'mh-row--pressed': node.path === pressedPath }"
+              :style="indent(depth, false)"
+              :aria-current="node.path === activePath ? 'true' : undefined"
+              :aria-busy="node.path === loadingPath"
+              @click="emit('select', node.path)"
+            >
+              <GTIcon name="file-text" size="sm" />
+              <span class="mh-row__name" :title="relativePath(node.path, workspaceRoot)">{{ node.name }}</span>
+              <span v-if="favouritePaths[node.path]" class="files__favourite">{{ t("files.favourite") }}</span>
+              <GTBadge v-if="unread.has(node.path)" size="sm" variant="info" :title="t('files.unreadHint')">
+                {{ t("files.unread") }}
+              </GTBadge>
+              <SaveLamp :state="saveState(node.path)" />
+            </button>
+            <ActionMenu
+              class="mh-menu--square files__menu"
+              align="right"
+              :width="230"
+              :open="menuRow === key"
+              :sections="menuRow === key ? fileActions(node.path) : []"
+              :name="t('files.moreActions', { name: node.name })"
+              @update:open="menuRow = $event ? key : null"
+            >
+              <GTIcon name="more-horizontal" size="sm" :label="t('files.moreActions', { name: node.name })" />
+            </ActionMenu>
+          </div>
+        </li>
+      </ul>
+    </ContextMenu>
   </div>
 
   <ul class="files__legend" :aria-label="t('saveState.legend')">
@@ -356,6 +380,14 @@ watch(
         content: none;
       }
     }
+  }
+
+  // Also the empty space below the files can be right-clicked.
+  &__context {
+    min-height: 100%;
+    // A right-click would select a word of the name.
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   &__legend {

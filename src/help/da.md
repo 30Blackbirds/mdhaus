@@ -46,6 +46,8 @@ Skriv i editoren. Preview opdateres, mens du skriver, og de to sider ruller samm
 - **Ulæst:** filen er ny eller ændret af en anden app, en AI eller {git.pull}, siden du sidst åbnede den. Mærket forsvinder, når du åbner filen.
 - {folder.close}: luk mappen. Filerne bliver på din Mac.
 
+Højreklik på en fil for at se, hvad du kan gøre med den. Højreklik ved siden af filerne for at lave en ny.
+
 Åbne filer ligger som faner over teksten. Filer, som `.gitignore` udelader, vises ikke.
 
 ## Søg og find

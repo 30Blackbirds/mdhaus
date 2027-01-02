@@ -7,6 +7,11 @@
 - A reading aid in reading mode: everything but the paragraph you are reading is dimmed. It follows when you
   scroll, and the up and down arrows move one paragraph at a time. Choose **Show it all** to turn it off.
 
+### Changed
+
+- The right-click menu in the file list opens where you click, also on favourites and recent files. Right-click
+  beside the files to make a new file or folder.
+
 ## 0.6.0
 
 ### Added

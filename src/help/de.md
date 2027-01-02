@@ -46,6 +46,8 @@ Schreibe im Editor. Die Vorschau folgt beim Schreiben, und beide Seiten scrollen
 - **Ungelesen:** Die Datei ist neu oder wurde von einer anderen App, einer KI oder {git.pull} geändert, seit du sie zuletzt geöffnet hast. Die Markierung verschwindet, wenn du die Datei öffnest.
 - {folder.close}: Schließe den Ordner. Die Dateien bleiben auf deinem Mac.
 
+Klicke mit der rechten Maustaste auf eine Datei, um zu sehen, was du mit ihr tun kannst. Klicke mit der rechten Maustaste neben die Dateien, um eine neue anzulegen.
+
 Geöffnete Dateien liegen als Tabs über dem Text. Dateien, die `.gitignore` ausschließt, werden nicht angezeigt.
 
 ## Suchen und finden
