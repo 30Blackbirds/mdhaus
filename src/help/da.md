@@ -136,6 +136,7 @@ Er mappen et Git-repo, kan du gemme udgaver af filerne og dele dem.
 
 - {view.layout.split}, {view.layout.editor} og {view.layout.preview}: vælg, hvad du vil se.
 - {view.readOnly}: vis kun teksten, stor og rolig, uden paneler og knapper. Dokumentet er låst imens. Tryk Esc, når du er færdig.
+- {view.readingAid}: læsehjælpen dæmper alt undtagen det afsnit, du læser. Den følger med, når du scroller. Pil op og ned går et afsnit ad gangen, og et klik vælger et afsnit. Knappen er nederst i læsetilstand.
 - {view.focus}: skriv uden paneler og knapper omkring teksten.
 - {view.leftPanel}: vis eller skjul panelet til venstre.
 - {settings.fontSize.increase} og {settings.fontSize.decrease}: gør teksten i editoren større eller mindre.

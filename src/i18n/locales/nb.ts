@@ -394,6 +394,8 @@ const nb: MessageSchema = {
   },
   readMode: {
     exit: "Avslutt lesing (Esc)",
+    aid: "Demp resten",
+    aidOff: "Vis alt",
   },
   focusMode: {
     exit: "Avslutt fokus (Esc)",

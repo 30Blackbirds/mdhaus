@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- A reading aid in reading mode: everything but the paragraph you are reading is dimmed. It follows when you
+  scroll, and the up and down arrows move one paragraph at a time. Choose **Show it all** to turn it off.
+
 ## 0.6.0
 
 ### Added

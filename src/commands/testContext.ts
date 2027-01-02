@@ -25,6 +25,7 @@ export function createTestContext(overrides: Partial<CommandContext> = {}): Comm
     spellcheck: ref(false),
     suggestSyntax: ref(false),
     autoBackup: ref(false),
+    readingAid: ref(false),
     paletteOpen: ref(false),
     openFile: vi.fn(),
     save: vi.fn(),

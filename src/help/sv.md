@@ -136,6 +136,7 @@ mdHaus skickar inte själv din text någonstans. Det gör du när du klistrar in
 
 - {view.layout.split}, {view.layout.editor} och {view.layout.preview}: välj vad du vill se.
 - {view.readOnly}: visa bara texten, stor och lugn, utan paneler och knappar. Dokumentet är låst under tiden. Tryck på Esc när du är klar.
+- {view.readingAid}: läshjälpen tonar ned allt utom stycket du läser. Den följer med när du rullar. Pil upp och ned går ett stycke i taget, och ett klick väljer ett stycke. Knappen finns längst ned i läsläget.
 - {view.focus}: skriv utan paneler och knappar runt texten.
 - {view.leftPanel}: visa eller dölj panelen till vänster.
 - {settings.fontSize.increase} och {settings.fontSize.decrease}: gör texten i editorn större eller mindre.
